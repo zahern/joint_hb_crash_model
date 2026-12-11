@@ -1,0 +1,119 @@
+# Audit of the repository issues (2026-12-11)
+
+Ten issues were opened against `zahern/joint_hb_crash_model`. This file records
+what the code does today, which defects were fixed, and what is still open.
+Every claim below was checked by reading the code; the numbers are from the
+files in this folder, not from new fits.
+
+## What was fixed here
+
+| Issue | Change | Check |
+|-------|--------|-------|
+| #8 | One floor for both copula likelihoods. `copula_classic_fix.py`, `copula_extensions.py` and `copula_rp_tiers.py` now take `FLOOR` from `copula_numerics.py`; the independence baseline no longer floors at `1e-10` while the copula floors at `1e-300`. Each fit now reports `nclip_indep` and a `valid` flag. | `python test_copula_numerics.py` passes: identity gap 3.9e-12, mass 1.000000 for all four families, LR exactly 0 at the independence value |
+| #7 | `eb_posterior` takes an explicit `mode`. `prospective_eb` never sees the target; `retrospective_eb` does. `assert_no_target_leakage` permutes the target and raises `LeakageError` if the prediction changes. `eb_crossval.csv` now carries a `mode` column. | `python test_eb_leakage.py` passes |
+| #2 | New `hb_search/folds.py`: seeded folds by segment ID, leave-one-LGA-out, `check_partition` and `split` that refuse a shared segment. | `python hb_search/test_folds.py` passes |
+
+These tests do not need MetaCount, the data files or the cluster. They also do
+not re-fit anything, so no manuscript number changed.
+
+## Issue by issue
+
+### #1 - Cohorts, windows, exposure (open)
+Four loaders filter differently: `hb_vs_crash_prediction_search.py:153-184`,
+`nearmiss_crash_analysis.py:114-144`, `nearmiss_hb_analysis.py:186-225`, and
+`hb_search/validation.py:110`. There is no `data_manifest.json` and no
+`cohort_audit.csv`. Three exposure denominators are in use: `log_expo`
+(length x AADT x years, `exposure.py`), `log_len` (the whole validation layer,
+`hb_search/validation.py:109,190`), and `log_len + log(months)`
+(`validation.py:245-247`). `exposure.py` is imported only by
+`joint_mask_refit.py:28`. Offsets are clipped positive, so a zero or negative
+offset cannot occur.
+
+### #2 - Leakage-safe folds (partly fixed)
+`hb_search/validation.py:109-113` draws a fold label per row with
+`rng.integers(0, k, n)` and stores no segment IDs, so the split cannot be
+audited from `oos_kfold.csv`. Feature selection runs on the full sample before
+the split (`hb_vs_crash_prediction_search.py:1050-1051,1146-1148`) and the
+geometry features are z-scored on all rows first (`:173-175`), which leaks into
+the folds. The new `hb_search/folds.py` provides the split; the call sites are
+not yet switched to it.
+
+### #3 - Comparable baselines and likelihood tables (open)
+- The Poisson rows of `local_model_comparison_results.csv` print `k=12` and
+  `k=16`, but their own AIC and BIC were computed with `k=11` and `k=15`: the
+  generator counted a dispersion parameter that a Poisson fit does not have.
+- The "ECF Benchmark (offset-only)" row of `model_comparison.csv` is a scored
+  external prediction, not a fitted model. Its log-likelihood is 6,794 units
+  better than a nested 9-parameter NB fit, which no valid likelihood allows.
+  Every `delta_BIC` in that file is measured against it.
+- `model_comparison.csv` uses n=10,302 (`near_miss_ecf.csv`); all paper tables
+  use n=10,780.
+- Non-converged fits are not flagged: `nearmiss_crash_analysis.py:245` stores
+  `converged` and no writer reads it. `nearmiss_hb_analysis.py:325-355` can
+  keep `best_ll = -inf` and fall back to the last start.
+- `local_model_comparison.tex`, `model_comparison.csv` and
+  `best_models_master.tex` have no generator in the repository.
+
+### #4 - Incremental M0-M5 test (open, primary result)
+`hb_encompassing.tex`, `joint_hb_crash.py` and `nearmiss_hb_analysis.py` hold
+the current comparison, which is an in-sample nested LR, not the held-out
+M2-M1 endpoint the issue asks for.
+
+### #5 - Proportionality, stability, transfer (open)
+`hb_proportionality.csv` reports one point estimate (`k_hat`, `R2_prop`,
+`corr`) with no bootstrap, no constraint feasibility check and no seed
+stability. The synthetic null/alternative study the issue requires does not
+exist.
+
+### #6 - Leave-one-LGA-out screening (open)
+Implemented twice, differently: `hb_search/validation.py:200-206` keeps
+unlabelled segments in every training fold and never tests them (3,633 of
+10,780, per `transfer_spatial.csv`), while `nearmiss_hb_analysis.py:1636-1700`
+drops them and fits the transfer-index denominator on the held-out LGA itself.
+
+### #7 - EB outcome leakage (partly fixed)
+Confirmed in `trb_empirical_bayes.py` (CV loop) and `eb_searched_rp.py:745-770`:
+the value `eb_posterior(lam_te, wte, yte)` is scored against `yte`. So the
+RMSE 1.45 / 0.25 in `eb_crossval.csv` and 1.46 / 0.25 in
+`eb_searched_crossval.csv` are not forecast errors. `EB_ref` is degenerate:
+`EB_ref` equals `ExpCrashes` on all 10,780 rows, because
+`ref_prior_dispersion` clips alpha to 0 and the weight goes to 1. The manuscript
+also quotes two different weightings: 0.714 (`eb_results.tex`) and 0.20
+(`preprint_main.tex:754`). The guard and the labels are in place; the tables
+still need regenerating with the modes separated.
+
+### #8 - Copula rectangle likelihood (partly fixed)
+Flooring: 0 rows in `copula_classic.csv` (DE-spec margins), 21-30% of rows in
+the Candidate tier, 7.7% in Extreme, up to 61.5% with random-parameter margins
+(`copula_tiers.csv`, `copula_rp_all.csv`). With the old floors, one floored row
+cost 667.75 more in the copula likelihood: 6,632 floored rows times 667.75
+times 2 is 8,857,076, which is 99.98% of the reported Frank LR of -8,858,888.
+The floor is now shared and every fit reports its floor count, but the copula
+tables have not been regenerated, and the existing tables must be treated as
+withheld until they are.
+
+### #9 - Robustness and network diagnostics (open)
+No severity-weighted comparison on frozen cohorts, no fleet-coverage strata,
+and no exposure-aware permutations in `network_cross_k.py`.
+
+### #10 - Runner, registry, regeneration gate (open)
+No config-driven runner and no result registry. `HPC_RERUN_CHECKLIST.md` and the
+`.pbs` jobs are the current substitute.
+
+## What must happen next, in order
+
+1. Regenerate `eb_crossval.csv` and `eb_searched_crossval.csv` with the modes
+   separated, and change the manuscript to call the EB rows retrospective
+   screening (#7). Do not compare outcome-assisted EB against geometry-only
+   forecasts.
+2. Re-run the copula fits with the shared floor and drop every row whose
+   `valid` flag is false (#8).
+3. Add `cohorts.py` with one loader per named cohort and a manifest (#1), then
+   switch `kfold_oos` to `hb_search/folds.py` and move selection and scaling
+   inside the training fold (#2).
+4. Only then run the M0-M5 comparison (#4), the LGA transfer (#6) and the
+   structural tests (#5).
+5. Recreate the missing table generators, or mark those tables superseded (#3).
+
+Steps 1-3 need the data files listed in `README.md` and, for the permutations
+and the LGA loop, the cluster. None of them ran here.

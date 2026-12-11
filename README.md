@@ -26,6 +26,19 @@ The title page now includes an automated page count. Starting with the 2027 TRB 
 ## Automated submission date
 The included `latexmkrc` file ensures the submission date on the title page auto-populates according to TRB’s event clock: https://trb.secure-platform.com/a/page/TRBPaperReview/trbamfaq#due
 
+## Checks that run without the data
+
+Three test files run on a plain Python 3 with numpy and scipy:
+
+```bash
+python test_copula_numerics.py     # copula rectangle likelihood (issue #8)
+python test_eb_leakage.py          # EB leakage guard (issue #7, needs statsmodels)
+python hb_search/test_folds.py     # deterministic folds (issue #2)
+```
+
+`ISSUE_AUDIT.md` records what each repository issue found in the code and
+what is still open.
+
 ## Data files not in this repository
 
 The repository holds the code, the LaTeX sources, the small result tables and

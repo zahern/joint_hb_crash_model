@@ -79,7 +79,8 @@ TIERS = [("hb_candidate", "Candidate"), ("hb_critical", "Critical-Likely"),
          ("hb_extreme", "Extreme")]
 
 EPS = 1e-10
-FLOOR = 1e-300
+# One floor for both likelihoods (issue #8).
+from copula_numerics import FLOOR
 STARTS = {"frank": [0.5, 1.0, 3.0], "normal": [-0.3, 0.3, 0.6],
           "kimeldorf": [0.2, 0.5, 2.0], "joe": [1.5, 2.0, 4.0]}
 BOUNDS = dict(_COPULA_BOUNDS)
@@ -103,7 +104,8 @@ def _margins(df, nm_model, crash_model, nm_col):
     u2p = np.where(y2 > 0, np.clip(_nb_cdf(y2 - 1, mu2, alpha2), 0.0, 1 - EPS), 0.0)
     indep = _joint_pmf_vec(u1c, u1p, u2c, u2p, lambda u, v, t: u * v, 0.0)
     return dict(u1c=u1c, u1p=u1p, u2c=u2c, u2p=u2p, n=len(df_c),
-                ll_indep=float(np.sum(np.log(np.maximum(indep, EPS)))),
+                ll_indep=float(np.sum(np.log(np.maximum(indep, FLOOR)))),
+                nclip_indep=int((indep <= FLOOR * 1.000001).sum()),
                 k_indep=nm_model["k"] + crash_model["k"])
 
 
@@ -133,7 +135,9 @@ def fit_ifm(M, key, k_indep=None):
     lr = 2 * (ll - M["ll_indep"])
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=1))
     return {"theta": th, "ll": ll, "bic": bic, "dBIC": bic - bic0,
-            "lr": lr, "lr_p": p, "nclip": nclip, "n": n}
+            "lr": lr, "lr_p": p, "nclip": nclip, "n": n,
+            "nclip_indep": M["nclip_indep"],
+            "valid": bool(nclip == 0 and M["nclip_indep"] == 0)}
 
 
 def fit_mixture(M, k_indep=None):
@@ -146,7 +150,7 @@ def fit_mixture(M, k_indep=None):
         pg = _joint_pmf_vec(u1c, u1p, u2c, u2p, _normal_cop, rho)
         pj = _joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, thj)
         pmf = w * pg + (1 - w) * pj
-        return -float(np.sum(np.log(np.maximum(pmf, EPS))))
+        return -float(np.sum(np.log(np.maximum(pmf, FLOOR))))
     r = scipy_min(neg_mix, [0.5, 0.3, 2.0], method="L-BFGS-B",
                   bounds=[(0.01, 0.99), (-0.9, 0.9), (1.001, 20.0)],
                   options={"maxiter": 300})
@@ -158,7 +162,8 @@ def fit_mixture(M, k_indep=None):
     lr = 2 * (ll - M["ll_indep"])
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=3))
     return {"theta": f"w={w:.2f},rho={rho:.2f},thJ={thj:.2f}", "ll": ll,
-            "bic": bic, "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n}
+            "bic": bic, "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n,
+            "valid": bool(M["nclip_indep"] == 0)}
 
 
 def main():

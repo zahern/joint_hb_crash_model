@@ -34,6 +34,8 @@ CR_RDM = ["PSDS1T24:normal", "RSDSDG10:normal"]
 CR_RDM_COR = ["SL:normal", "RSDSDL5:normal"]
 
 EPS = 1e-10
+# Shared floor for both likelihoods (issue #8).
+from copula_numerics import FLOOR
 
 
 def _joe_cop(u, v, theta):
@@ -58,8 +60,10 @@ def _margins(df, nm_model, crash_model, nm_col="HB_Total"):
     u2p = np.where(y2 > 0, np.clip(_nb_cdf(y2 - 1, mu2, alpha2), 0.0, 1 - EPS), 0.0)
     n = len(df_c)
     indep = _joint_pmf_vec(u1c, u1p, u2c, u2p, lambda u, v, t: u * v, 0.0)
-    ll_indep = float(np.sum(np.log(np.maximum(indep, EPS))))
+    ll_indep = float(np.sum(np.log(np.maximum(indep, FLOOR))))
+    nclip_indep = int((indep <= FLOOR * 1.000001).sum())
     return dict(u1c=u1c, u1p=u1p, u2c=u2c, u2p=u2p, n=n, ll_indep=ll_indep,
+                nclip_indep=nclip_indep,
                 k_indep=nm_model["k"] + crash_model["k"])
 
 
@@ -71,7 +75,9 @@ def _fit_report(name, ll_joint, m, ndep):
     lr = 2 * (ll_joint - m["ll_indep"])
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=ndep))
     return {"model": name, "ll": ll_joint, "bic": bic, "k": k,
-            "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n}
+            "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n,
+            "nclip_indep": m.get("nclip_indep", 0),
+            "valid": bool(m.get("nclip_indep", 0) == 0)}
 
 
 def main():
@@ -112,7 +118,7 @@ def main():
         pg = _joint_pmf_vec(u1c, u1p, u2c, u2p, _normal_cop, rho)
         pj = _joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, thj)
         pmf = w * pg + (1 - w) * pj
-        return -float(np.sum(np.log(np.maximum(pmf, EPS))))
+        return -float(np.sum(np.log(np.maximum(pmf, FLOOR))))
     r = scipy_min(neg_mix, [0.5, 0.3, 2.0], method="L-BFGS-B",
                   bounds=[(0.01, 0.99), (-0.9, 0.9), (1.001, 20.0)],
                   options={"maxiter": 300})
@@ -133,7 +139,7 @@ def main():
         th = 1.0 + np.exp(g[0] + g[1] * Zc[:, 0] + g[2] * Zc[:, 1])
         c11 = _joe_cop(u1c, u2c, th); c10 = _joe_cop(u1c, u2p, th)
         c01 = _joe_cop(u1p, u2c, th); c00 = _joe_cop(u1p, u2p, th)
-        pmf = np.maximum(c11 - c10 - c01 + c00, EPS)
+        pmf = np.maximum(c11 - c10 - c01 + c00, FLOOR)
         return -float(np.sum(np.log(pmf)))
     r = scipy_min(neg_pjoe, [0.5, 0.0, 0.0], method="L-BFGS-B",
                   options={"maxiter": 300})
@@ -150,7 +156,7 @@ def main():
         pg = _joint_pmf_vec(v1c, v1p, v2c, v2p, _normal_cop, rho)
         pj = _joint_pmf_vec(v1c, v1p, v2c, v2p, _joe_cop, thj)
         pmf = w * pg + (1 - w) * pj
-        return -float(np.sum(np.log(np.maximum(pmf, EPS))))
+        return -float(np.sum(np.log(np.maximum(pmf, FLOOR))))
     r = scipy_min(neg_mixr, [0.5, 0.3, 2.0], method="L-BFGS-B",
                   bounds=[(0.01, 0.99), (-0.9, 0.9), (1.001, 20.0)],
                   options={"maxiter": 300})

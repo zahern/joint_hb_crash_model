@@ -30,7 +30,10 @@ HB_FEATS = ["AADT", "SL", "NL", "SKD_SP", "IC", "IP", "PA_COM1",
 CRASH_FEATS = ["AADT", "SL", "IP", "MEDSFBar", "PSDS1T24", "PSDSNIL",
                "IV_VL", "RSDSDG10", "RSDSO", "RSDSDL5"]
 EPS = 1e-10
-FLOOR = 1e-300
+# One floor for both likelihoods (issue #8). A 1e-10 floor on the independence
+# baseline and 1e-300 on the copula made each floored row cost 667.75 more in
+# the copula LL, which produced the large negative LRs.
+from copula_numerics import FLOOR
 
 
 def _margins(df, nm_model, crash_model, nm_col="HB_Total"):
@@ -51,7 +54,8 @@ def _margins(df, nm_model, crash_model, nm_col="HB_Total"):
 def fit_ifm(M, cop_fn, bounds, starts, ndep, k_indep):
     u1c, u1p, u2c, u2p = M["u1c"], M["u1p"], M["u2c"], M["u2p"]
     indep = _joint_pmf_vec(u1c, u1p, u2c, u2p, lambda u, v, t: u * v, 0.0)
-    ll_indep = float(np.sum(np.log(np.maximum(indep, EPS))))
+    ll_indep = float(np.sum(np.log(np.maximum(indep, FLOOR))))
+    nclip_indep = int((indep <= FLOOR * 1.000001).sum())
     n = M["n"]
 
     def neg_ll(t):
@@ -73,7 +77,9 @@ def fit_ifm(M, cop_fn, bounds, starts, ndep, k_indep):
     lr = 2 * (ll - ll_indep)
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=ndep))
     return {"theta": th, "ll": ll, "bic": bic, "dBIC": bic - bic0,
-            "lr": lr, "lr_p": p, "nclip": nclip, "ll_indep": ll_indep, "n": n}
+            "lr": lr, "lr_p": p, "nclip": nclip, "nclip_indep": nclip_indep,
+            "valid": bool(nclip == 0 and nclip_indep == 0),
+            "ll_indep": ll_indep, "n": n}
 
 
 def main():
@@ -101,12 +107,13 @@ def main():
         rows.append(r)
         print(f"{r['model']}: theta={r['theta']:.3f} LL={r['ll']:.1f} "
               f"dBIC={r['dBIC']:+.1f} LR={r['lr']:.1f} p={r['lr_p']:.4g} "
-              f"nclip={r['nclip']}", flush=True)
+              f"nclip={r['nclip']} nclip_indep={r['nclip_indep']} "
+              f"valid={r['valid']}", flush=True)
 
     # audit: worst observations under independence (tail drivers)
     indep = _joint_pmf_vec(M["u1c"], M["u1p"], M["u2c"], M["u2p"],
                            lambda u, v, t: u * v, 0.0)
-    ll_i = np.log(np.maximum(indep, EPS))
+    ll_i = np.log(np.maximum(indep, FLOOR))
     worst = np.argsort(ll_i)[:10]
     aud = pd.DataFrame({"idx": worst, "y_hb": M["y1"][worst],
                         "y_crash": M["y2"][worst],

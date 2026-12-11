@@ -103,7 +103,58 @@ def eb_weight(alpha, lam):
     return 1.0 / (1.0 + alpha * lam)
 
 
-def eb_posterior(lam, w, y):
+class LeakageError(RuntimeError):
+    """Raised when a scored value depends on the outcome it is scored against."""
+
+
+def prospective_eb(lam, w):
+    """No outcome information enters: the estimate is the prior mean.
+
+    This is what an EB forecast can use before the target period is observed.
+    """
+    lam = np.asarray(lam, dtype=float)
+    w = np.asarray(w, dtype=float)
+    return w * lam + (1.0 - w) * lam
+
+
+def retrospective_eb(lam, w, y):
+    """Screening estimate: the segment's own count enters its posterior.
+
+    Valid for ranking segments from historical counts. It is NOT a forecast,
+    so it must never be scored against the same count (issue #7).
+    """
+    return eb_posterior(lam, w, y)
+
+
+def assert_no_target_leakage(predict, y, rng=None, n_perm=3):
+    """Fail when a prediction changes after the target is permuted.
+
+    `predict` takes a target vector and returns predictions. A prior-only
+    predictor is invariant to the permutation; an EB posterior is not, so this
+    raises for it. Call it before scoring any 'out-of-sample' metric.
+    """
+    y = np.asarray(y, dtype=float)
+    rng = np.random.default_rng(0) if rng is None else rng
+    base = np.asarray(predict(y), dtype=float)
+    for _ in range(n_perm):
+        shuffled = rng.permutation(y)
+        got = np.asarray(predict(shuffled), dtype=float)
+        if not np.allclose(got, base, rtol=1e-12, atol=1e-12):
+            raise LeakageError(
+                "prediction depends on the target it is scored against; "
+                "this is retrospective EB, not a forecast")
+    return True
+
+
+def eb_posterior(lam, w, y=None, mode="retrospective"):
+    if mode not in ("retrospective", "prospective"):
+        raise ValueError(f"unknown EB mode {mode!r}")
+    if mode == "prospective":
+        if y is not None:
+            raise LeakageError("prospective EB must not receive the target y")
+        return prospective_eb(lam, w)
+    if y is None:
+        raise ValueError("retrospective EB needs the observed count y")
     return w * lam + (1.0 - w) * y
 
 
@@ -201,7 +252,9 @@ def main():
         lam_te = rc.predict(Xte, offset=ted["log_len"].values.astype(float))
         yte = ted["ObsCrashes"].values
         wte = eb_weight(alphc_tr, lam_te)
-        eb_te = eb_posterior(lam_te, wte, yte)
+        # Retrospective: the scored count enters its own posterior. Labelled
+        # as such in eb_crossval.csv; see issue #7.
+        eb_te = retrospective_eb(lam_te, wte, yte)
         ms["Observed"]["rmse"].append(np.sqrt(np.mean((yte - np.mean(yte))**2)))
         ms["Observed"]["mae"].append(np.mean(np.abs(yte - np.mean(yte))))
         ms["Observed"]["rho"].append(1.0)
@@ -219,11 +272,15 @@ def main():
         ref_te = pd.to_numeric(ted["ExpCrashes"], errors="coerce").values.astype(float)
         lr = ref_te.copy(); lr[lr <= 0] = np.nan
         wr = eb_weight(alphr_tr, lr[~np.isnan(lr)])
-        ebr = (wr * lr[~np.isnan(lr)] + (1-wr) * yte[~np.isnan(lr)])
+        ebr = retrospective_eb(lr[~np.isnan(lr)], wr, yte[~np.isnan(lr)])
         ms["EB(f=ref)"]["rmse"].append(np.sqrt(np.mean((yte[~np.isnan(lr)] - ebr)**2)))
         ms["EB(f=ref)"]["mae"].append(np.mean(np.abs(yte[~np.isnan(lr)] - ebr)))
         ms["EB(f=ref)"]["rho"].append(sps.spearmanr(yte[~np.isnan(lr)], ebr).statistic)
     cv = pd.DataFrame({k: {kk: float(np.mean(vv)) for kk, vv in v.items()} for k, v in ms.items()}).T
+    # Issue #7: the two EB rows put the scored count into its own posterior, so
+    # they are retrospective screening, not forecasts. State it in the table.
+    cv["mode"] = ["prospective" if k in ("Observed", "SPF") else "retrospective"
+                  for k in cv.index]
     cv.to_csv(os.path.join(DIR, "eb_crossval.csv"))
     print("\n5-fold CV (mean over folds):")
     print(cv.round(3).to_string())
