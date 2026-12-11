@@ -1,0 +1,2 @@
+gate_passed,hbproxy_dll,pos_folds,n_folds,n_cells,n_top,top_capture_pct,pai_top,weekend_weekday_ratio,shape_rho,regional_note
+True,61.54588720922289,9.0,11,168,16,10.845149893471042,1.0845149893471042,1.2115465775056102,,Moreton Bay City 26%; Brisbane City 25%; Gold Coast City 22% of window-hours (weighted by HB-proxy transfer gain)

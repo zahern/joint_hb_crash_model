@@ -1,0 +1,14 @@
+\begin{table}[!ht]
+  \caption{Joint structure search scored on penalised Joe-copula BIC (warm-started at DE masks)}\label{tab:copula_struct}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Specification & Joint BIC & pBIC & $\hat\theta_{Joe}$ \\
+      \midrule
+      DE masks (start) & 7,579,303.1 & 7,579,333.1 & 1.67 \\
+      Searched masks & 7,452,933.8 & 7,452,973.8 & 1.00 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Greedy best-improvement toggles over $J=30$ candidates per response (100 joint refits) on penalised joint BIC (BIC$+10\times$#insig across both margins). Searched HB (12): AADT, IC, IP, IV_M, IV_VL, NL, PA_COM1, PSDS1T24, PSDSG24, RSDSO, RSPSDL5, SKD_SP. Searched crash (10): AADT, IP, IV_VL, MEDSFBar, PSDS1T24, PSDSNIL, RSDSDG10, RSDSDL5, RSDSO, SL.
+\end{table}

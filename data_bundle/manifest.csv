@@ -1,0 +1,13 @@
+file,role,rows,columns,bytes,sha256
+near_miss_hb_ecf_year.csv,segment-level analysis table,10780,75,6711719,9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8
+near_miss_hb_panel_year.csv,segment x year-month HB panel,81495,3,2850142,6da123bde63c91e76861fa6c78979a9443abf552e09bd6d9401c184ec6310567
+summary_statistics.csv,per-column distribution summary,75,14,6630,6beb383e6ee2196189899e5f140881ddf1eca2ec746a96f5ab2d0e6e5ebfffb3
+summary_categories.csv,group summaries,90,7,4500,5ff88f4b9e894d48b9d7a69e542407139f7d9f0502f2f6a86136901c59dcfa16
+summary_panel_monthly.csv,monthly HB totals,17,4,515,07124793520aa45b81909090911fc8f277f3a20cb95e01dba870486025adfc45
+bundle_facts.csv,headline facts,34,2,1069,406c4b2b8a66c90202d3e46dfed67af98b241299510906896722a20726909118
+hb_year_provenance.csv,upstream event-aggregation receipt,,,309,87f068e100781a74b1b17494bf7a87efe0006c1f618692bc280b7903d827c7d1
+data_provenance.csv,fit-level receipts,,,2963,4f1f55238316a7565ea278e62dfb9e4a8b98d0327e6f927c5a91f321cb7e2fe7
+hard_braking_events_year.csv,upstream raw telematics feed (NOT bundled: 5.2 GB),,14,5170865407,not computed (too large to bundle; see hb_year_provenance.csv)
+"(analysis frame digest, values as shipped)",values hashed,10780,75,,af6935e3806ffa1b7fecd0ee5dcbd95f24f93a26e5a79005032bd89bdf45f8d8
+"(analysis frame digest, as modelled by load_data)",values hashed (matches prov_frame_sha256),10780,75,,234d9743cb551332db0a3e535c8982b6b640e407f86bb427b9d45b82bea18e74
+(panel frame digest),values hashed,81495,3,,f0f749baa19a061c80f6b01b2147bd72e354eebb0aace0d8580dc6f2c3655275

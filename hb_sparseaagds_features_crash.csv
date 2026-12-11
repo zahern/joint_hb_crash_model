@@ -1,0 +1,12 @@
+feature,response,step
+AADT,crash,sparsea-agds
+SL,crash,sparsea-agds
+IP,crash,sparsea-agds
+MEDSFBar,crash,sparsea-agds
+PSDS1T24,crash,sparsea-agds
+PSDSNIL,crash,sparsea-agds
+IV_VL,crash,sparsea-agds
+IV_L,crash,sparsea-agds
+RSDSDG10,crash,sparsea-agds
+RSDSO,crash,sparsea-agds
+RSDSDL5,crash,sparsea-agds

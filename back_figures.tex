@@ -1,0 +1,108 @@
+% ======================================================================
+% Figures collected from the trb_template.tex body (preprint format:
+% all floats placed after the references, per the preprint template).
+% Auto-generated from trb_template.tex -- do not edit by hand.
+% ======================================================================
+
+\newpage
+
+% ---- Convergence plots: Simulated Annealing ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{sa_convergence_combined.png}
+  \caption{Simulated Annealing convergence for hard braking (left) and crash (right) response models (earlier estimation run, $N = 10{,}302$). Red dashed line indicates the best penalised BIC achieved.}\label{fig:sa_conv}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sa_convergence_nm.png}
+    \caption{Hard braking response}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{sa_convergence_crash.png}
+    \caption{Crash response}
+  \end{subfigure}
+  \caption{Individual Simulated Annealing convergence traces (earlier estimation run, $N = 10{,}302$): (a) hard braking response, (b) crash response.}\label{fig:sa_conv_individual}
+\end{figure}
+
+% ---- Convergence plots: Differential Evolution ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{hb_de_convergence_nm.png}
+  \caption{Differential Evolution convergence for the hard-braking response model ($N = 10{,}780$): best penalised BIC versus generation. The search reaches its optimum by generation $\approx$18 and plateaus thereafter.}\label{fig:de_conv_hb}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{hb_de_convergence_crash.png}
+  \caption{Differential Evolution convergence for the crash response model ($N = 10{,}780$): best penalised BIC versus generation. The search reaches its optimum by generation $\approx$27 and terminates shortly after.}\label{fig:de_conv_crash}
+\end{figure}
+
+% ---- SparseEA-AGDS convergence (HPC job 25256286, seeds 42/43) ----
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{hb_sparseaagds_convergence_nm.png}
+    \caption{Hard braking (14 vars, BIC $97{,}771.38$)}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{hb_sparseaagds_convergence_crash.png}
+    \caption{Crashes (11 vars, BIC $33{,}530.23$)}
+  \end{subfigure}
+  \caption{SparseEA-AGDS single-run convergence: per-generation best penalised BIC (HPC job 25256286).}\label{fig:sparseaagds_conv}
+\end{figure}
+
+% ---- Coefficient proportionality ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\linewidth]{hb_coefficient_proportionality.png}
+  \caption{Coefficient proportionality test: scatter of standardized $\beta$ coefficients. Red dashed line shows OLS fit through origin ($k = 0.563$). Gray dotted line indicates 1:1 reference.}\label{fig:coef_prop}
+\end{figure}
+
+% ---- Copula search convergence ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{copula_search_convergence.png}
+  \caption{Convergence of the differential-evolution joint-model copula structure search over the combined NM+crash feature-selection space, scored against the full joint-MLE copula BIC.}\label{fig:copula_search_conv}
+\end{figure}
+
+% ---- Copula prediction comparison ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{copula_prediction_comparison.png}
+  \caption{Copula-based crash prediction comparison (IFM Kimeldorf, $\hat\theta=2.188$). Left: marginal NB model $E[\text{crashes} \mid \mathbf{X}]$ vs.\ observed. Centre: copula-conditional model $E[\text{crashes} \mid Y_{\text{NM}}, \mathbf{X}]$ vs.\ observed. Right: per-segment absolute-error improvement (positive = copula-conditional better). Hexbin colour intensity indicates segment count.}\label{fig:copula_pred}
+\end{figure}
+
+% ---- Time-based risk heatmap ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_time_intervention_heatmap.png}
+  \caption{Exposure-normalised hour $\times$ weekday hard-braking risk index (events per 10{,}000 GPS points). Outlined cells are the top-decile priority windows selected by the transferability-gated scheduler of \S\ref{sec:time-model}; weekend daytime cells dominate the per-exposure risk surface.}\label{fig:hb_time_heat}
+\end{figure}
+
+% ---- Random walk validation ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_randomwalk_trace.png}
+  \caption{Random-walk validation of the searched specifications (\S\ref{sec:randomwalk}). Top: penalised-BIC energy trace (thin) and running minimum (thick) over 600 Metropolis steps from the final condensed specifications. Bottom: inclusion probabilities $P(\text{include})$ under the Boltzmann distribution over specification space (top 15 variables shown); red bars mark variables belonging to the selected specifications.}\label{fig:randomwalk}
+\end{figure}
+
+% ---- State-space temporal model ----
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_state_space_trace.png}
+  \caption{State-space crash-risk estimation (\S\ref{sec:state-space}). Top: estimated latent crash risk $\hat\theta_t$ (blue line) with 95\% confidence band (shaded) from the Kalman filter applied to daily hard-braking counts across spatial grid cells. Bottom: observed daily HB event counts. The smoothed $\hat\theta_t$ ranges from $-0.43$ to $+0.06$ on the log-count scale, peaking around early March and declining thereafter.}\label{fig:ss_trace}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_state_space_temporal.png}
+  \caption{Temporal hard-braking risk patterns from the state-space model (\S\ref{sec:state-space}). (a) Hour-of-day risk profile: peak at 15:00, trough at 01:00. (b) Day-of-week risk profile: Tuesday peak, Sunday trough ($\approx$40\% lower than Monday). Fixed effects from the NB2 temporal model with DE-selected covariates.}\label{fig:ss_temporal}
+\end{figure}

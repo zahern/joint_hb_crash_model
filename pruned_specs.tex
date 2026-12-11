@@ -1,0 +1,41 @@
+% Condensed fixed-effect NB fits of the searched variable sets.
+% Headline: near_miss_hb_ecf_year.csv (full-year telematics table).
+% Robustness row: near_miss_hb_ecf.csv (intensive one-month March 2026 window).
+% Exposure offset: log(segment length) only.
+\begin{table}[!ht]
+  \caption{Fixed-effect NB re-estimation of the searched variable sets on the full-year telematics table ($N=10{,}780$), with the one-month extract retained as a robustness row}\label{tab:pruned_specs}
+  \begin{center}
+    \small
+    \begin{tabular}{llrrrrr}
+      \toprule
+      Table & Response & Vars & $k$ & $\log L$ & BIC & Min.\ $|z|$ \\
+      \midrule
+      Full year               & Hard braking & 11 & 13 & $-$56,128.34 & 112,377.39 & 1.95 \\
+      March 2026 (one month)  & Hard braking & 11 & 13 & $-$48,842.47 & 97,805.66 & 5.18 \\
+      Full year               & Crashes      &  8 & 10 & $-$16,735.12 & 33,563.09 & 3.65 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \footnotesize{Data: \file{near\_miss\_hb\_ecf\_year.csv}, the full-year
+  telematics table, with a log-segment-length exposure offset. The March~2026 row is the
+  intensive one-month hard-braking window of \file{near\_miss\_hb\_ecf.csv} on which the
+  specification search was run; it is retained for comparability and is the figure earlier
+  drafts quoted. The crash response is a static multi-year total, so its fit does not depend
+  on the telematics window: log-likelihood, BIC and min.\ $|z|$ agree to the reported
+  precision across the two tables.
+  Backward elimination required zero steps: no coefficient exceeds $p>0.10$
+  (significance-penalised objective BIC$^{*}$ = BIC + $10\times$(number of insignificant
+  coefficients) is minimised at step 0 for both responses). On the full-year table the two
+  weakest terms are RSDSO ($p=0.052$) and IP ($p=0.024$), so the minimum $|z|$ falls from
+  5.18 on the one-month extract to 1.95; both still clear the 0.10 retention threshold.
+  The roadside-severity block survives jointly: dropping RSDSO and RSDSDL5 together costs
+  208.78 in log-likelihood on two degrees of freedom (5\% critical value 5.99), whereas BIC
+  would drop the two individually weakest terms (RSDSO by 5.5, IP by 13.5), so their
+  retention reflects the sequential $p<0.10$ gate rather than an information criterion.
+  RSDSDL5 is observed on 1{,}316 of 10{,}780 segments and zero-filled elsewhere. Overdispersion
+  $\hat\alpha=8.35$ (hard braking, full year), $4.27$ (hard braking, March~2026) and $2.95$
+  (crashes), all $p<0.001$. These fits and those of Table~\ref{tab:spec_transfer} are now
+  estimated on the same full-year table, so a difference between the two sets of
+  log-likelihoods reflects specification (14 searched versus 11 condensed hard-braking
+  variables), not sample.}
+\end{table}

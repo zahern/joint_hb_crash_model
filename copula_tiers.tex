@@ -1,0 +1,27 @@
+\begin{table}[!ht]
+  \caption{Severity-tier copulas vs crashes (IFM, fixed NB tier margins, $N=10{,}780$)}\label{tab:copula_tiers}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Tier: model & $\log L$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Candidate: Frank & -2,285,603.6 & 4,571,476.4 & +4,275,651.9 & -4,275,642.6 & 1.000 \\
+      Candidate: Gaussian & -1,720,536.3 & 3,441,341.8 & +3,145,517.3 & -3,145,508.0 & 1.000 \\
+      Candidate: Kimeldorf--Sampson & -2,279,309.9 & 4,558,889.0 & +4,263,064.5 & -4,263,055.2 & 1.000 \\
+      Candidate: Joe & -2,248,134.8 & 4,496,539.0 & +4,200,714.4 & -4,200,705.2 & 1.000 \\
+      Candidate: Gaussian-Joe mixture & -141,867.8 & 284,023.5 & -11,801.1 & 11,828.9 & 0.000 \\
+      Critical-Likely: Frank & -807,740.7 & 1,615,750.7 & +1,462,012.5 & -1,462,003.2 & 1.000 \\
+      Critical-Likely: Gaussian & -787,885.3 & 1,576,039.9 & +1,422,301.6 & -1,422,292.4 & 1.000 \\
+      Critical-Likely: Kimeldorf--Sampson & -806,474.3 & 1,613,217.8 & +1,459,479.6 & -1,459,470.3 & 1.000 \\
+      Critical-Likely: Joe & -787,847.5 & 1,575,964.4 & +1,422,226.1 & -1,422,216.9 & 1.000 \\
+      Critical-Likely: Gaussian-Joe mixture & -73,607.3 & 147,502.5 & -6,235.7 & 6,263.6 & 0.000 \\
+      Extreme: Frank & -615,564.7 & 1,231,398.6 & +1,107,993.6 & -1,107,984.3 & 1.000 \\
+      Extreme: Gaussian & -613,532.7 & 1,227,334.7 & +1,103,929.8 & -1,103,920.5 & 1.000 \\
+      Extreme: Kimeldorf--Sampson & -614,842.2 & 1,229,953.8 & +1,106,548.8 & -1,106,539.5 & 1.000 \\
+      Extreme: Joe & -613,811.7 & 1,227,892.8 & +1,104,487.8 & -1,104,478.5 & 1.000 \\
+      Extreme: Gaussian-Joe mixture & -61,204.2 & 122,696.2 & -708.7 & 736.6 & 0.000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Tier margins use the DE hard-braking specification with tier counts as response; crash margin is the DE crash specification.
+\end{table}

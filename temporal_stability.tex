@@ -1,0 +1,17 @@
+\begin{table}[!ht]
+  \caption{Temporal instability: grid-cell HB counts by calendar quarter, Jan 2025--Mar 2026 (NB intercept-only per quarter)}\label{tab:temporal_stability}
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      Quarter & Cells & Mean count & $\hat\alpha$ & $\log L$ \\
+      \midrule
+      2025Q1 & 8,501 & 537.82 & 4.773 & -47,929.8 \\
+      2025Q2 & 8,771 & 557.77 & 4.788 & -49,661.1 \\
+      2025Q3 & 9,197 & 580.96 & 4.818 & -52,258.9 \\
+      2025Q4 & 9,938 & 596.71 & 4.778 & -56,932.3 \\
+      2026Q1 & 9,846 & 519.59 & 4.689 & -55,657.4 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Pooled NB: $\log L=-262,454.0$, $\hat\alpha=4.770$. Chow-type LR (separate vs.\ pooled): $28.7$ ($df=8$, $p=0.000361$); quarter-dummy LR: $25.4$ ($df=4$, $p=4.23e-05$). Crash counts are five-year totals without timestamps, so instability testing applies to the telematics panel only.
+\end{table}

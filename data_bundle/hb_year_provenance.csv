@@ -1,0 +1,14 @@
+metric,value
+events_read,26024698.0
+events_matched,14116580.0
+match_rate_pct,54.24
+segments_with_hb,6624.0
+segments_zero_hb,4156.0
+hb_total_year,14116580.0
+tier_candidate,14061988.0
+tier_critical,46090.0
+tier_extreme,8502.0
+veh_BUS,10883662.0
+veh_CAR,2834305.0
+veh_HCV,176194.0
+veh_LCV,222419.0

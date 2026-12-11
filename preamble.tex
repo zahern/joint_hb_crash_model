@@ -1,0 +1,79 @@
+% ======================================================================
+% Shared preamble for the TRB preprint and its supplement
+%
+% preamble.tex carries the document class, page geometry, fonts, macros
+% and title block for both drivers: preprint_main.tex (the manuscript)
+% and supplement_main.tex (the supplementary tables). Both \input this
+% file, so the two cannot drift apart in type area, font or macro set.
+% It ends at the title block and may not typeset text or open the
+% document: the drivers differ only in their bodies, and the supplement
+% additionally hooks its table labels to the manuscript's .aux.
+%
+% Companion files: local.sty (fonts, spacing, reference style), tab_*.tex
+% / fig_*.tex (tables and figures placed in order at first mention with
+% \FloatBarrier after each block).
+% Compile: pdflatex -> bibtex -> pdflatex x2 (manuscript); pdflatex x2
+% (supplement).
+% ======================================================================
+\documentclass[letterpaper,8pt]{extarticle}  % "extarticle" gives more global font size options. use 8pt with Montserrat
+\usepackage{import}
+\usepackage{local}
+\usepackage{placeins}
+\usepackage[left=.65in,top=.65in,bottom=.65in,right=.65in]{geometry}
+\usepackage{amssymb} % \checkmark used in the candidate-variable table
+
+% Float pages. local.sty sets \@fpsep to a full text height, so a float page
+% holds exactly one float; every short table and figure was promoted onto a
+% page of its own, which cost the manuscript six pages and left 34 supplement
+% tables spread over 35 pages. These are LaTeX's defaults except \@fpsep,
+% which is a fixed 12pt rather than 8pt plus 2fil so stacked floats sit
+% together instead of being spread to the page extremes. The override lives
+% here, not in local.sty, because one-float-per-page is the template's
+% documented behaviour and the format a TRB submission build needs back: a
+% driver that wants it simply drops this block.
+\makeatletter
+\setlength{\@fptop}{0pt plus 1fil}
+\setlength{\@fpsep}{12pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+% Long script and table names in \texttt cannot hyphenate, so a single name can
+% overflow the measure; \file{} adds a break opportunity after every escaped
+% underscore so a long name may wrap without changing how it is printed.
+\newcommand{\file}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+
+% Last-resort fallback: TeX consults \emergencystretch only on the final pass,
+% when no break sequence in a paragraph satisfies \tolerance. The slack it
+% supplies is absorbed at the end of the line (through \rightskip) rather than
+% by widening word spaces, so an affected line ends a little short of the
+% measure instead of running into the margin. Paragraphs that break normally
+% are untouched.
+\setlength{\emergencystretch}{3em}
+
+% Compatibility shim: local.sty loads xcolor with the "table" option, which
+% pulls in colortbl >= v1.0l. That version typesets p/m columns through
+% \insert@pcolumn, an internal that only exists in newer LaTeX kernels /
+% array v2.6. On older installations (e.g. MiKTeX 24.1 + array v2.5g) the
+% macro is undefined and every p{}-column tabular fails. Alias it to the
+% classic \insert@column; \providecommand makes this a no-op once the TeX
+% installation is updated.
+\makeatletter
+\providecommand{\insert@pcolumn}{\insert@column}
+\makeatother
+
+% The preprint template sets \setcounter{secnumdepth}{0} (unnumbered
+% headings). This paper cross-references sections extensively
+% (\S\ref{sec:...}, \cref{sec:...}), so section numbering is re-enabled.
+\setcounter{secnumdepth}{3}
+
+\title{Analysis of Hard Braking Events and Crash Counts:  Count Regression involving Metaheuristic Model Search}
+
+\author{%
+\textbf{Zeke Ahern \orcidlink{0000-0001-2345-6789}\textcolor{Accent}{\textsuperscript{1}}} %
+\textbf{Amalan Mahandren\textcolor{Accent}{\textsuperscript{1}}} %
+\textbf{Alexander Paz\textcolor{Accent}{\textsuperscript{1,*}}}\\
+\begin{small}\textcolor{Accent}{\textsuperscript{1}}School of Civil and Environmental Engineering, Queensland University of Technology, Brisbane, QLD, Australia \\
+\textcolor{Accent}{\textsuperscript{*}}Correspondence: \textcolor{Accent}{z.ahern@qut.edu.au} \\ \end{small}
+}
+
+\date{}

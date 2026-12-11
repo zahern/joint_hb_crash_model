@@ -1,0 +1,20 @@
+% Auto-generated role table from Part-S MCR deep searches: 1.0.154 rerun
+% (job 25455077; eb_search_mcr_role_HB.csv BIC=26,584.1 +
+% eb_search_mcr_role_Crash.csv BIC=9,098.7): 3 starts, 600 iters, N=3,000
+% subsample, searched HB-14 / crash-11 specs. Supersedes the 1.0.151/153
+% deep run (HB 26,599.6). Crash roles replicate exactly across versions.
+% Hand-built 2026-09-20; refresh from the CSVs when newer runs land.
+\begin{table}[!ht]
+  \caption{MCR random-parameter role search on the searched specs (deep search: 3 starts, $N=3{,}000$ subsample, metacountregressor 1.0.154)}\label{tab:eb_mcr_roles}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Response (search BIC) & Fixed & Random-independent & Random-correlated \\
+      \midrule
+      HB (26,584.1) & SL, PA\_COM1, IV\_VL & IC & AADT, IV\_M, RSDSO, RSDSDL5 \\
+      Crash (9,098.7) & AADT, SL, IP, RSDSDG10 & --- & PSDSNIL, RSDSO, RSDSDL5 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} All mixing distributions normal; one latent class throughout. Crash roles replicate exactly across the 1.0.151/153 and 1.0.154 searches (BIC $=9{,}098.7$ both). Consensus roles stable across the three role searches (shallow, deep, v154): PA\_COM1 fixed~(HB); \mbox{RSDSDL5} random (both responses); IC random (HB); AADT correlated-random (HB, deep + v154).
+\end{table}

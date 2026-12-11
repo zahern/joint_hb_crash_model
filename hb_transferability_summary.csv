@@ -1,0 +1,7 @@
+metric,value,note
+TI_mean,-2.116330000708814,Koppelman-Wilmot TI across leave-one-LGA-out folds (1=perfect transfer)
+TI_min,-5.610308039927324,worst-transferring region
+HBproxy_dLL_mean,61.54588720922289,mean LL gain of crash+HB-proxy transfer vs geometry-only (>0 is evidence)
+HBproxy_dLL_positive_folds,9.0,number of folds where HB proxy improved crash transfer
+RMSE_ratio_ref_vs_xfer_mean,0.6664374874895488,mean RMSE(refit)/RMSE(transferred); <1 means transfer matches local refit
+coef_median_abs_mean_over_std,7.170854603123484,median |mean|/SD of coefficients across folds; high => stable transfer

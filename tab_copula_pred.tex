@@ -1,0 +1,17 @@
+% Marginal vs copula-conditional prediction (moved here from back_tables.tex
+% so the table appears in order at its first mention in the Results section).
+\begin{table}[!ht]
+  \caption{Crash Prediction: Marginal NB vs.\ Copula-Conditional ($N=10{,}302$, IFM Kimeldorf)}\label{tab:copula_pred}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Metric & Marginal NB & Copula-Conditional & $\Delta$ \\
+      \midrule
+      Pearson $r$ & 0.39& 0.42& $+$0.028\\
+      Spearman $\rho$ & 0.37& 0.38& $+$0.011\\
+      MAE & 1.65& 1.71& $+$0.062\\
+      RMSE & 2.88& 2.48& $-$0.40\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}

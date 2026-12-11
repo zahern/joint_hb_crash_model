@@ -1,0 +1,67 @@
+============================================
+  HB full search  |  node cpu1n043  |  Sun Sep  6 11:34:36 PM AEST 2026
+  data  = /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/near_miss_hb_ecf_year.csv
+  panel = /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/near_miss_hb_panel_year.csv
+============================================
+mcr 1.0.51
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 508, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 274, in _check_cuda_versions
+    for d in range(cuda_versions.cuda_device_count())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:135: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+jax 0.10.2 cpu
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 508, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 370, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/home/ahernz/miniconda3/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 274, in _check_cuda_versions
+    for d in range(cuda_versions.cuda_device_count())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: jaxlib/cuda/versions_helpers.cc:135: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+=>> PBS: job killed: walltime 86425 exceeded limit 86400
+
+PBS Job 25218570.aqua
+CPU time         : 37:50:40
+Wall time        : 24:00:29
+Mem usage        : 2379224kb
+
+--- Job Runtime Information at 2026-09-07T23:34:40.082879---
+id               : 25218570.aqua
+Job_Name         : hb_full_search
+Job_Owner        : ahernz@aquarius01.ib0.hpc.qut.edu.au
+resources_used   : cput=37:50:40,mem=2379224kb,walltime=24:00:29,ncpus=8,cpupercent=201,vmem=8329592kb,cpus="0,1,2,3,4,5,6,7",ngpus=0
+job_state        : 5
+queue            : cpu_batch_exec
+server           : aqua
+Checkpoint       : u
+Error_Path       : aquarius01.ib0.hpc.qut.edu.au:/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/hb_search/hb_full_search.e25218570
+exec_host2       : cpu1n043.ib0.hpc.qut.edu.au:15002/7*8
+exec_vnode       : (cpu1n043[0]:ncpus=8:mem=64gb:ngpus=0:nfpgas=0)
+Join_Path        : oe
+Keep_Files       : n
+mtime            : 2026-09-07T23:34:35
+Output_Path      : aquarius01.ib0.hpc.qut.edu.au:/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/hb_search/run_full_search.log
+Resource_List    : mem=64gb,walltime=24:00:00,ncpus=8,place=free
+schedselect      : 1:ncpus=8:mem=64gb:ngpus=0:nfpgas=0:cpu_id=any:qlist=cpu_batch_exec
+stime            : 2026-09-06T23:34:09
+session_id       : 1343665
+substate         : 50
+Variable_List    : PBS_O_HOME=/home/ahernz,PBS_O_LANG=en_US.UTF-8,PBS_O_LOGNAME=ahernz,PBS_O_PATH=/home/ahernz/miniconda3/bin:/home/ahernz/miniconda3/condabin:/home/ahernz/.local/bin:/home/ahernz/bin:/opt/clmgr/sbin:/opt/clmgr/bin:/opt/sgi/sbin:/opt/sgi/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/c3/bin:/opt/pbs/bin:/sbin:/bin,PBS_O_MAIL=/var/spool/mail/ahernz,PBS_O_SHELL=/usr/local/qutsh/bin/qutsh,PBS_O_INTERACTIVE_AUTH_METHOD=resvport,PBS_O_HOST=aquarius01.ib0.hpc.qut.edu.au,PBS_O_WORKDIR=/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/hb_search,PBS_O_SYSTEM=Linux,PBS_O_QUEUE=cpu_batch
+euser            : ahernz
+egroup           : default
+hashname         : 25218570.aqua
+run_count        : 1
+job_kill_delay   : 10
+Exit_status      : -29
+project          : _pbs_project_default
+run_version      : 1
+Submit_Host      : aquarius01.ib0.hpc.qut.edu.au
+Submit_arguments : run_full_search.pbs 
+ctime            : 2026-09-05T10:44:19

@@ -1,0 +1,23 @@
+% Auto-generated risk-level calibration (no hard-braking counts used directly)
+\begin{table}[!ht]
+  \caption{Calibration of the Empirical-Bayes crash-risk level by decile ($N=10,780$)}\label{tab:risk_cal}
+  \begin{center}
+    \begin{tabular}{lrrrrrrr}
+      \toprule
+      Risk decile & Segments & Mean pred. & Mean obs. & Lift & Capture \% & Cum.\ \% & PAI \\
+      \midrule
+      D10 & 1,078 & 10.2 & 11.55 & 6.31 & 63.1 & 63.1 & 6.31 \\
+      D9 & 1,078 & 2.17 & 2.85 & 1.56 & 15.6 & 78.7 & 1.56 \\
+      D8 & 1,078 & 1.0 & 1.34 & 0.73 & 7.3 & 86.0 & 0.73 \\
+      D7 & 1,078 & 0.59 & 0.72 & 0.39 & 3.9 & 90.0 & 0.39 \\
+      D6 & 1,078 & 0.37 & 0.54 & 0.3 & 3.0 & 92.9 & 0.3 \\
+      D5 & 1,078 & 0.22 & 0.47 & 0.26 & 2.6 & 95.5 & 0.26 \\
+      D4 & 1,078 & 0.12 & 0.34 & 0.18 & 1.8 & 97.3 & 0.18 \\
+      D3 & 1,078 & 0.07 & 0.25 & 0.14 & 1.4 & 98.7 & 0.14 \\
+      D2 & 1,078 & 0.03 & 0.16 & 0.09 & 0.9 & 99.6 & 0.09 \\
+      D1 & 1,078 & 0.01 & 0.08 & 0.04 & 0.4 & 100.0 & 0.04 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \footnotesize{Segments ranked by the EB crash-risk posterior (D10 = riskiest tenth). Lift $=$ decile mean observed crashes $/$ sample mean; Capture$=$share of all observed crashes; PAI $=$ capture\,\%/segment\,\%. Summary: Pearson $r=0.963$, Spearman $\rho=0.699$, OLS calibration slope $=1.072$ (ideal $1.0$), calibration-in-the-large $=1.237$; PAI$=6.31$ (top 10\%), $3.94$ (top 20\%). SPF-prior-only ranking for comparison: $\rho=0.487$, PAI$_{10}=4.63$.}
+\end{table}

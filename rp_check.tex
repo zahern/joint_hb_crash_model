@@ -1,0 +1,16 @@
+\begin{table}[!ht]
+  \caption{Fixed vs.\ random-parameter NB on the DE benchmark specifications ($N=10{,}780$, $R=200$ Halton draws)}\label{tab:rp_check}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Model & LL & AIC & BIC & $k$ & $\Delta$BIC vs.\ fixed \\
+      \midrule
+      HB fixed & -48,811.4 & 97,654.8 & 97,771.4 & 16 & +0.0 \\
+      HB random & -47,761.0 & 95,580.0 & 95,791.3 & 29 & -1,980.1 \\
+      Crash fixed & -16,706.3 & 33,436.6 & 33,524.1 & 12 & +0.0 \\
+      Crash random & -16,105.5 & 32,253.0 & 32,406.0 & 21 & -1,118.1 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Random blocks follow the MCR role search: HB, random-independent IC/IV\_M plus random-correlated PA\_COM1/RSDSO/RSDSDL5; crashes, random-independent PSDS1T24/RSDSDG10 plus random-correlated SL/RSDSDL5. LR tests and SD significance are reported in \texttt{rp\_check.csv}.
+\end{table}

@@ -1,0 +1,2 @@
+name,peak_dev,peak_rel,rel_ref,peak_r_km,p_global,ref_km,p_ref,k_ref_m,ratio,capture,lift,n_points,n_perm,rho,crash_total,hb_total,coverage_crash,norm_value,norm_kind
+Hard braking: total,10607.388814926206,1.0186339109473206,0.3874080088200363,0.25,0.23,1.0,0.112,20794.63565774008,3.3334837545126352,0.21037906137184115,2.1035563385943896,8979,499,0.3278788901162957,11080.0,36935.0,1.0,50786282.51158015,network length (m)

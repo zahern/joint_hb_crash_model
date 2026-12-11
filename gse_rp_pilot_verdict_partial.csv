@@ -1,0 +1,3 @@
+model,verdict,ok_sd,ok_mean,disp_p
+HB-C-hetmeanvar,REJECT,False,True,0.0
+Crash-C-hetmeanvar,REJECT,False,True,0.0

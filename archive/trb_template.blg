@@ -1,0 +1,49 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: trb_template.aux
+Reallocating 'name_of_file' (item size: 1) to 4 items.
+The style file: trb.bst
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+Database file #1: trb_template.bib
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+You've used 26 entries,
+            3224 wiz_defined-function locations,
+            785 strings with 9217 characters,
+and the built_in function-call counts, 15500 in all, are:
+= -- 1236
+> -- 609
+< -- 65
++ -- 218
+- -- 154
+* -- 1150
+:= -- 2135
+add.period$ -- 51
+call.type$ -- 26
+change.case$ -- 104
+chr.to.int$ -- 26
+cite$ -- 26
+duplicate$ -- 1415
+empty$ -- 1028
+format.name$ -- 234
+if$ -- 3234
+int.to.chr$ -- 1
+int.to.str$ -- 27
+missing$ -- 250
+newline$ -- 82
+num.names$ -- 78
+pop$ -- 396
+preamble$ -- 1
+purify$ -- 130
+quote$ -- 0
+skip$ -- 588
+stack$ -- 0
+substring$ -- 723
+swap$ -- 901
+text.length$ -- 56
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 156
+warning$ -- 0
+while$ -- 92
+width$ -- 0
+write$ -- 308

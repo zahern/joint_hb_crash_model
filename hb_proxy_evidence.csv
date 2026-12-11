@@ -1,0 +1,15 @@
+Tag,Evidence,Data_file
+CON,"Coefficients NOT proportional: r=0.690, R2=0.477",near_miss_hb_ecf.csv
+PRO,"Searched unequal-model coefficients proportional: r=0.999, R2=0.994",near_miss_hb_ecf.csv
+CON,Low feature overlap: Jaccard=0.286,near_miss_hb_ecf.csv
+CON,HB spec degrades on crashes: dBIC=+71.1,near_miss_hb_ecf_year.csv
+PRO,"Predicted HB encompasses geometry: LR=148.9, p=0.0000",near_miss_hb_ecf_year.csv
+CON,Weak shared latent risk: partial r=0.147,near_miss_hb_ecf.csv
+CON,"Bivariate copula does NOT improve independence: LR=-100993.5, p=1.00e+00",near_miss_hb_ecf.csv
+PRO,"HB category 'hb_candidate' copula rejects independence: LR=4188.9, p=0.00e+00",near_miss_hb_ecf.csv
+PRO,"HB category 'hb_critical' copula rejects independence: LR=1629.4, p=0.00e+00",near_miss_hb_ecf.csv
+PRO,"HB category 'hb_extreme' copula rejects independence: LR=101.1, p=0.00e+00",near_miss_hb_ecf.csv
+CON,Poor spatial transferability: mean TI=-2.116 (crash model is region-specific),near_miss_hb_ecf.csv
+PRO,HB proxy transfers crash risk: mean dLL=+61.5 (9/11 folds),near_miss_hb_ecf.csv
+NET,net=+0 (6 PRO / 6 CON),mixed
+VERDICT,COMPLEMENTARY SIGNAL: mixed evidence - HB augments crash-risk screening but is not a structural surrogate for crash-count models,mixed

@@ -1,0 +1,18 @@
+% Tier-level Gaussian--Joe mixture results (converged optimizations only;
+% single-family rows underflowed and are withheld). Promoted to the main text
+% alongside the joint-search convergence plot.
+\begin{table}[!ht]
+  \caption{Severity-tier Gaussian--Joe mixture copulas vs crashes (IFM, fixed NB tier margins, $N=10{,}780$)}\label{tab:copula_tier_mix}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Tier: model & $\log L$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Candidate: Gaussian-Joe mixture & -141,867.8 & 284,023.5 & -11,801.1 & 11,828.9 & 0.000 \\
+      Critical-Likely: Gaussian-Joe mixture & -73,607.3 & 147,502.5 & -6,235.7 & 6,263.6 & 0.000 \\
+      Extreme: Gaussian-Joe mixture & -61,204.2 & 122,696.2 & -708.7 & 736.6 & 0.000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Tier margins use the DE hard-braking specification with tier counts as response; crash margin is the DE crash specification. All three optimizations converged; single-family tier rows floored 827--3,192 rectangle evaluations and are withheld. The Extreme row inherits its margin's significance caveat (six of ten covariates $p>0.10$, pending refit).
+\end{table}

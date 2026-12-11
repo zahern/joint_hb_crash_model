@@ -1,0 +1,14 @@
+metric,value,prov_data_file,prov_data_sha256,prov_frame_sha256,prov_n_rows
+HB-native BIC,112327.40,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Crash-native BIC,33524.07,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+HB-spec → Crashes BIC,33590.98,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+HB-spec → Crashes ΔBIC,+66.9,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Crash-spec → HB BIC,112453.11,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Crash-spec → HB ΔBIC,+125.7,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Symmetric transfer penalty,+96.3,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Transferability verdict,MODERATELY TRANSFERABLE,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Encompassing LR,70.4,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Encompassing p,0.000000,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Encompassing ΔBIC,-61.1,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Best copula,frank,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780
+Copula independence BIC,145675.3,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,10780

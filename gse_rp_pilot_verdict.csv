@@ -1,0 +1,9 @@
+model,verdict,ok_sd,ok_mean,disp_p
+HB-A-unstruct,"ERROR: SKIP: het helpers IV_VL,NL,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+HB-B-hetmean,"ERROR: SKIP: het helpers IV_VL,NL,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+HB-C-hetmeanvar,"ERROR: SKIP: het helpers IV_VL,NL,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+HB-D-gse,REJECT,False,True,0.0
+Crash-A-unstruct,"ERROR: SKIP: het helpers NL,SKD_SP,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+Crash-B-hetmean,"ERROR: SKIP: het helpers NL,SKD_SP,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+Crash-C-hetmeanvar,"ERROR: SKIP: het helpers NL,SKD_SP,IV_L overlap the fixed/random spec (1.0.177 role exclusivity)",,,
+Crash-D-gse,REJECT,False,True,0.0

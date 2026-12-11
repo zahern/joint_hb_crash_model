@@ -1,0 +1,23 @@
+{
+  "ref": {
+    "n_common": 3,
+    "names": "Annual Avg Daily Traffic (AADT); Intersection Present; Speed Limit (km/h)",
+    "k": 0.910307500828816,
+    "r": 0.9998348956577833,
+    "R2": 0.9889157644775541
+  },
+  "R": 25,
+  "reps": 3,
+  "alpha_gen": 6.934048399896214,
+  "obs_hb": 1415932.0,
+  "crash_beta_fe": {
+    "AADT": 0.597,
+    "IP": 0.2203,
+    "MEDSFBar": 0.1137,
+    "PSDS1T24": -0.2165,
+    "PSDSNIL": 0.1642,
+    "RSDSDG10": 0.112,
+    "RSDSDL5": -0.2218,
+    "SL": -0.4518
+  }
+}

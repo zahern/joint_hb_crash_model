@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Synthesis of Evidence: Can Hard-Braking Serve as a Crash Proxy?}\label{tab:synthesis}\small
+\begin{tabular}{lr}
+\hline
+Verdict & Evidence\\
+\hline
+CON & Coefficients NOT proportional: r=0.690, $R^2$ = 0.477\\
+NEUT & Searched common set gives near-unit $r$ (0.999, $R^2$ = 0.997), which a placebo built from exposure and geometry reproduces\\
+CON & Low feature overlap: Jaccard=0.267 (4 of 15 shared)\\
+CON & HB spec degrades on crashes: dBIC=+66.9\\
+PRO & Predicted HB encompasses geometry: LR=70.4, p=0.0000\\
+CON & Weak shared latent risk: partial r=0.147\\
+PRO & Aggregate copula rejects independence: mixture dBIC=$-11{,}753$; joint MLE converges $\times$3; identity holds (gap $0.0$)\\
+PRO & HB category Candidate copula rejects independence (LR=4188.9)\\
+PRO & HB category Critical-Likely copula rejects independence (LR=1629.4)\\
+PRO & HB category Extreme copula rejects independence (LR=101.1)\\
+CON & Poor spatial transferability: mean TI=-2.116 (crash model is region-specific)\\
+PRO & HB proxy transfers crash risk: mean dLL=+61.5 (9/11 LGAs)\\
+\hline
+\end{tabular}
+\footnotesize{Score: 6 PRO / 5 CON / 1 NEUTRAL / 0 PENDING (identity holds). Verdict: COMPLEMENTARY SIGNAL: mixed evidence - HB augments crash-risk screening but is not a structural surrogate for crash-count models.}
+\end{table}

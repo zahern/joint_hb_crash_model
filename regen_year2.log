@@ -1,0 +1,108 @@
+  Segments: 10,780 | Geometry features: 30
+  Crashes: 19,716 | HB: 14,116,580
+  Data provenance: near_miss_hb_ecf_year.csv (sha256 9f7d7f4963a3..., N=10,780, HB=14,116,580, crashes=19,716)
+  Interim: HB 14 feats, Crash 10 feats on 10,780 segments (full year)
+
+======================================================================
+  SPECIFICATION TRANSFER — HARD-BRAKING TRANSFERABILITY
+======================================================================
+
+  Model                                           BIC        AIC         LL    k
+  -----------------------------------------------------------------------------
+  HB-spec → HB (native)                     112567.60  112451.04  -56209.52   16
+  HB-spec → Crashes                          33715.54   33598.98  -16783.49   16
+  Crash-spec → HB                           112968.69  112881.26  -56428.63   12
+  Crash-spec → Crashes (native)              33644.42   33556.99  -16766.49   12
+
+  ╔══════════════════════════════════════════════════════════╗
+  ║  HARD-BRAKING TRANSFERABILITY ANALYSIS                 ║
+  ╠══════════════════════════════════════════════════════════╣
+  ║  HB-native BIC:               112567.60                    ║
+  ║  Crash-native BIC:             33644.42                    ║
+  ╠══════════════════════════════════════════════════════════╣
+  ║  HB-spec → Crashes:          33715.54  (ΔBIC +71.1)  ║
+  ║  Crash-spec → HB:           112968.69  (ΔBIC +401.1)  ║
+  ║  Symmetric penalty:            236.11                    ║
+  ╚══════════════════════════════════════════════════════════╝
+
+  Hard-braking transferability verdict: NOT TRANSFERABLE
+  (HB-spec on Crashes ΔBIC = +71.1)
+  (Crash-spec on HB ΔBIC = +401.1)
+
+======================================================================
+  ENCOMPASSING TEST: Does predicted HB encompass geometry?
+======================================================================
+  HB model: LL=-56209.52, BIC=112567.60
+  Restricted (Geo only): LL=-16766.49, BIC=33644.42
+  Unrestricted (+predHB): LL=-16692.07, BIC=33504.84
+  LR stat = 148.86 | df = 1 | p = 0.000000
+  ΔBIC = -139.57
+
+======================================================================
+  BIVARIATE COPULA ANALYSIS — Frank / Normal / Kimeldorf
+======================================================================
+    frank        ... θ=1.0000  LL=-76770.8  BIC=153810.9  LR=-7860.0  p=1.00e+00
+    normal       ... θ=0.3000  LL=-76861.4  BIC=153992.1  LR=-8041.2  p=1.00e+00
+    kimeldorf    ... θ=0.5000  LL=-76770.0  BIC=153809.3  LR=-7858.4  p=1.00e+00
+
+  Model                 θ     LL_joint        BIC     ΔBIC       LR         p-LR
+  --------------------------------------------------------------------------------
+  Independence        ---     -72840.8   145941.6        0      ---          ---
+  frank            1.0000     -76770.8   153810.9  +7869.3  -7860.0     1.00e+00
+  normal           0.3000     -76861.4   153992.1  +8050.5  -8041.2     1.00e+00
+  kimeldorf        0.5000     -76770.0   153809.3  +7867.7  -7858.4     1.00e+00  <-- BEST
+
+######################################################################
+  HELD-OUT PREDICTION (K-fold / spatial / temporal)
+######################################################################
+  [self_check] fitted LL=-56422.678  reconstructed LL=-56422.678  match=True
+  [HB] fold 0: OOS LL/obs=-5.2231 RMSE=36870.010 MAE=6859.643 r=0.041 rho=0.379
+  [HB] fold 1: OOS LL/obs=-5.2560 RMSE=52667.287 MAE=9185.734 r=0.043 rho=0.380
+  [HB] fold 2: OOS LL/obs=-5.1584 RMSE=33497.297 MAE=6037.127 r=0.116 rho=0.409
+  [HB] fold 3: OOS LL/obs=-5.5076 RMSE=69238.112 MAE=9721.667 r=0.047 rho=0.403
+  [HB] fold 4: OOS LL/obs=-5.1457 RMSE=52832.119 MAE=8016.689 r=0.038 rho=0.417
+  [CRASH] fold 0: OOS LL/obs=-1.6647 RMSE=47.450 MAE=8.318 r=0.311 rho=0.499
+  [CRASH] fold 1: OOS LL/obs=-1.5661 RMSE=43.452 MAE=8.292 r=0.345 rho=0.487
+  [CRASH] fold 2: OOS LL/obs=-1.4328 RMSE=56.543 MAE=7.460 r=0.167 rho=0.511
+  [CRASH] fold 3: OOS LL/obs=-1.5424 RMSE=59.727 MAE=8.436 r=0.244 rho=0.503
+  [CRASH] fold 4: OOS LL/obs=-1.5937 RMSE=62.906 MAE=8.352 r=0.161 rho=0.472
+  [HB] LGA Brisbane City: OOS LL/obs=-8.7188 dLL_vs_base=-250.2 rho=0.641
+  [HB] LGA Gold Coast City: OOS LL/obs=-7.6271 dLL_vs_base=+103.7 rho=0.627
+  [HB] LGA Ipswich City: OOS LL/obs=-8.6208 dLL_vs_base=-320.7 rho=0.545
+  [HB] LGA Lockyer Valley Regional: OOS LL/obs=-5.5017 dLL_vs_base=+19.7 rho=0.776
+  [HB] LGA Logan City: OOS LL/obs=-7.3201 dLL_vs_base=+29.7 rho=0.654
+  [HB] LGA Moreton Bay City: OOS LL/obs=-6.5453 dLL_vs_base=+80.6 rho=0.659
+  [HB] LGA Noosa Shire: OOS LL/obs=-5.5678 dLL_vs_base=+3.3 rho=0.645
+  [HB] LGA Redland City: OOS LL/obs=-6.7095 dLL_vs_base=+23.3 rho=0.736
+  [HB] LGA Scenic Rim Regional: OOS LL/obs=-10.6621 dLL_vs_base=-382.0 rho=0.642
+  [HB] LGA Somerset Regional: OOS LL/obs=-5.3183 dLL_vs_base=+4.4 rho=0.699
+  [HB] LGA Sunshine Coast Regional: OOS LL/obs=-7.1269 dLL_vs_base=+6.5 rho=0.529
+  [CRASH] LGA Brisbane City: OOS LL/obs=-1.7907 dLL_vs_base=+82.7 rho=0.459
+  [CRASH] LGA Gold Coast City: OOS LL/obs=-1.7011 dLL_vs_base=+69.5 rho=0.460
+  [CRASH] LGA Ipswich City: OOS LL/obs=-1.7670 dLL_vs_base=+48.5 rho=0.578
+  [CRASH] LGA Lockyer Valley Regional: OOS LL/obs=-1.2543 dLL_vs_base=+33.6 rho=0.630
+  [CRASH] LGA Logan City: OOS LL/obs=-2.1205 dLL_vs_base=+16.6 rho=0.515
+  [CRASH] LGA Moreton Bay City: OOS LL/obs=-1.8821 dLL_vs_base=-137.7 rho=0.372
+  [CRASH] LGA Noosa Shire: OOS LL/obs=-1.0826 dLL_vs_base=+17.1 rho=0.655
+  [CRASH] LGA Redland City: OOS LL/obs=-1.4529 dLL_vs_base=+33.7 rho=0.586
+  [CRASH] LGA Scenic Rim Regional: OOS LL/obs=-1.3527 dLL_vs_base=+25.2 rho=0.703
+  [CRASH] LGA Somerset Regional: OOS LL/obs=-1.6868 dLL_vs_base=+23.4 rho=0.735
+  [CRASH] LGA Sunshine Coast Regional: OOS LL/obs=-1.3089 dLL_vs_base=+128.1 rho=0.490
+  [temporal HB] train 2024-12..2025-09 -> test 2025-10..2026-04: r=0.054 rho=0.411 RMSE=20881.015
+
+######################################################################
+  MASTER BEST-MODELS TABLE
+######################################################################
+Traceback (most recent call last):
+  File "\\hpc-fs.qut.edu.au\ahernz\test_runs_tours\demand_\paper\Unofficial_Transportation_Research_Board__TRB__LaTeX_template\hb_search\make_interim_tables.py", line 59, in <module>
+    main()
+    ~~~~^^
+  File "\\hpc-fs.qut.edu.au\ahernz\test_runs_tours\demand_\paper\Unofficial_Transportation_Research_Board__TRB__LaTeX_template\hb_search\make_interim_tables.py", line 52, in main
+    finalize.build_master_table(df, hb_de, cr_de, hb_feats, cr_feats, st, encomp,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                copula, holdout, None, None, out_dir)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "\\hpc-fs.qut.edu.au\ahernz\test_runs_tours\demand_\paper\Unofficial_Transportation_Research_Board__TRB__LaTeX_template\hb_search\finalize.py", line 212, in build_master_table
+    tex = write_master_tex(master, joint_df, best_cn, fp, out_dir)
+                                   ^^^^^^^^
+NameError: name 'joint_df' is not defined

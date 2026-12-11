@@ -1,0 +1,14 @@
+offset=log_len: LL=-48855.1 BIC=97821.6 k=12 n=10780 converged=True
+                         Variable  Estimate  Std.Err          z            p        IRR
+                      (Intercept)  5.966034 0.020067 297.300183 0.000000e+00 389.956047
+  Annual Avg Daily Traffic (AADT)  0.538052 0.029506  18.235404 0.000000e+00   1.712667
+    Intersection Conflict Present  0.139395 0.026409   5.278308 1.303824e-07   1.149579
+             Intersection Present  0.168249 0.027256   6.172864 6.706393e-10   1.183231
+       Interaction Volume: Medium -0.167863 0.022305  -7.525664 5.240253e-14   0.845470
+      Parking Access (Commercial) -0.246295 0.020982 -11.738218 0.000000e+00   0.781692
+        Speed Differential: >24\%  0.193016 0.020757   9.298750 0.000000e+00   1.212902
+Roadside Severity: Ditch $\leq$5m  0.170345 0.021556   7.902291 2.664535e-15   1.185714
+         Roadside Severity: Other -0.202455 0.024801  -8.163292 2.220446e-16   0.816724
+          Skid Resistance Present  0.120773 0.021233   5.687887 1.286213e-08   1.128368
+               Speed Limit (km/h) -0.373001 0.024774 -15.055955 0.000000e+00   0.688664
+               ln(overdispersion)  4.265032 0.056088  76.042234 0.000000e+00        NaN

@@ -1,0 +1,12 @@
+{
+  "profiled_rep0": {
+    "n_common": 3.0,
+    "names": "Annual Avg Daily Traffic (AADT); Intersection Present; Speed Limit (km/h)",
+    "p_hb": "0; 7.33e-15; 0",
+    "z_hb": "13.95; 7.78; -15.08",
+    "k": 1.0042760991939634,
+    "r": 0.9962002302672596,
+    "R2": 0.9889105148422072,
+    "alpha_fit": 1151.469963470224
+  }
+}

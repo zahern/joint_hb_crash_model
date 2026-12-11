@@ -1,0 +1,2 @@
+margins,n,best_copula,theta,dBIC,lr,lr_p,resid_spearman,resid_p
+fixed,10780,Gaussian-Joe mixture,"w=0.84,rho=0.41,thJ=1.54",-3602.0680427849875,3629.924386318424,0.0,0.3029113518824692,1.442976489566655e-227

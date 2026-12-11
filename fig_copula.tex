@@ -1,0 +1,13 @@
+% Copula structure-search and prediction figures
+% (moved here from back_figures.tex so the figures appear in order).
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{copula_search_convergence.png}
+  \caption{Single-run GA convergence of the joint-model copula structure search over the combined NM+crash feature-selection space (no restarts), scored against the full joint-MLE copula BIC.}\label{fig:copula_search_conv}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{copula_prediction_comparison.png}
+  \caption{Copula-based crash prediction comparison (IFM Kimeldorf, $\hat\theta=2.188$). Left: marginal NB model $E[\text{crashes} \mid \mathbf{X}]$ vs.\ observed. Centre: copula-conditional model $E[\text{crashes} \mid Y_{\text{NM}}, \mathbf{X}]$ vs.\ observed. Right: per-segment absolute-error improvement (positive = copula-conditional better). Hexbin colour intensity indicates segment count.}\label{fig:copula_pred}
+\end{figure}

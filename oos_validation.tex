@@ -1,0 +1,26 @@
+% Auto-generated out-of-sample validation (5-fold, seed 42)
+\begin{table}[!ht]
+  \caption{Out-of-sample validation: cross-fitted EB ranking and calibrated magnitude forecasts ($N=10,780$)}\label{tab:oos}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Model & $\rho$ & PAI$_{10}$ & MAE & RMSE & CITL \\
+      \midrule
+      SPF prior (in-sample) & $0.487$ & $4.63$ & $2.027$ & $8.055$ & $1.000$ \\
+      EB posterior (in-sample) & $0.699$ & $6.31$ & $0.689$ & $1.431$ & $0.809$ \\
+      EB\_xfit (out-of-sample) & $0.887$ & $6.59$ & $0.106$ & $0.369$ & $0.955$ \\
+      Pois\_geo (out-of-sample) & $0.488$ & $4.68$ & $2.194$ & $10.691$ & $1.043$ \\
+      NB\_geo\_rec (out-of-sample) & $0.498$ & $4.78$ & $2.320$ & $11.174$ & $1.009$ \\
+      NB\_geohb\_rec (out-of-sample) & $0.474$ & $4.59$ & $2.473$ & $11.910$ & $1.010$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \footnotesize{Cross-fitted EB: SPF prior (Poisson GLM, log-length offset) and its
+Poisson-dispersion surrogate re-estimated on training folds only; posteriors formed
+for held-out segments (the own-count update is retained---it defines EB screening).
+CITL $=$ $\sum$predicted$/\sum$observed, ideal $1.0$; the in-sample EB value 0.809
+is the reciprocal of the 1.237 reported in Table~\ref{tab:risk_cal}. NegBin rows use
+a train-fold recalibration scalar $c=\sum y/\sum\hat\mu$ (NB2 means do not obey the
+calibration identity); \emph{geo$+$hb} adds the exposure-normalised telematics rate
+$\log(1+\mathrm{HB})$.}
+\end{table}

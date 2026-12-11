@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Placebo calibration of the coefficient-proportionality statistic. Each placebo run regenerates the hard-braking response from exposure and geometry alone, so the two responses share no behavioural signal, and recomputes the statistic that the searched specifications return on the real pair.}\label{tab:placebo_calibration}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Calibration & Reps & $n_{\mathrm{com}}$ & $k$ & $r$ & $R^2_{\mathrm{prop}}$ & Replicates $>r_{\mathrm{real}}$ \\
+\midrule
+\multicolumn{7}{l}{\emph{(a) Fixed-effect level: real pair $r = 0.897$; NB dispersion estimated}}\\
+\addlinespace
+Real pair (hard-braking searched spec vs full crash model) & 1 & $4$ & 1.005 & 0.8971 & 0.7460 & --\\
+Placebo: crash mean (exposure + geometry) & 20 & $\{3,4\}$ & 0.832 & 0.9859 [0.9254, 0.9987] & 0.9601 & 20/20\\
+Placebo: AADT only & 9/20 & $\{2,3,4\}$ & 0.801 & 1.0000 [0.8838, 1.0000] & 0.6945 & 8/9\\
+\midrule
+\multicolumn{7}{l}{\emph{(b) Searched level, $R = 25$ draws; real pair profiles the dispersion, placebo pins it}}\\
+\addlinespace
+Real pair & 1 & $3$ & 0.910 & 0.9998 & 0.9889 & --\\
+Placebo & 3 & $3$ & 0.921 & 0.9956 [0.9940, 0.9969] & 0.9779 & 0/3\\
+\midrule
+\multicolumn{7}{l}{\emph{(c) Searched level, $R = 500$ draws (the draw count of the reported figure); as in (b)}}\\
+\addlinespace
+Real pair & 1 & $3$ & 0.875 & 0.9994 & 0.9973 & --\\
+Placebo & 6 & $3$ & 0.908 & 0.9978 [0.9879, 0.9998] & 0.9793 & 2/6\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+{\raggedright\footnotesize Placebo responses are generated from the crash model's standardised fixed-effect linear predictor (exposure and geometry only), rescaled to the observed hard-braking total (1,415,932 events) and drawn as NB2 with $\alpha=70.538$ at the fixed-effect level and $\alpha=6.934048$ (the real searched hard-braking estimate) at the searched level; the hard-braking specification is then refitted to the placebo series and the proportionality statistic recomputed with the same rule as the real pair (common terms jointly significant at $p<0.10$ in both models, $k=\sum b_{\mathrm{hb}}b_{\mathrm{cr}}/\sum b_{\mathrm{hb}}^2$). $n_{\mathrm{com}}$ is the size of the retained common set in each replicate (a set, where replicates differ); $r$ is given as median [min, max] over replicates, and the last column counts replicates whose $r$ exceeds the real pair at the same level and draw count. Reps shows usable/total where some replicates retain fewer than two jointly significant common terms: a two-term set fits its points exactly and returns $r=1$ by construction, so the AADT-only arm is read from its spread rather than its median. The real searched pair profiles its dispersion; at both draw counts that estimate is 6.934, the value pinned in the placebo rows, so the placebo replicates are evaluated at the null's own dispersion. Profiling the dispersion on the placebo is uninformative: at $R=25$ (replicate 0) it returns $\hat\alpha=1,151.5$ and $r=0.9962$---the same three terms and the same gate---because the crash-derived mean is far more top-heavy than the observed hard-braking counts, while the draws carry $\alpha=6.93$ given their own mean.\par}
+\end{table}

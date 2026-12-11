@@ -1,0 +1,3 @@
+model,ok_sd_p010,ok_mean_lt5,disp_p,verdict
+HB-searched random,False,False,0.0,REJECT
+Crash-searched random,False,False,0.1231591845539974,REJECT

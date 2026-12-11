@@ -1,0 +1,121 @@
+% ======================================================================
+% Supplement driver: builds the supplementary tables (back_tables.tex)
+% on their own, with the manuscript's preamble, so the supplement is
+% reproducible from the repository instead of a throw-away wrapper.
+%
+% The preamble is preamble.tex, the same file preprint_main.tex inputs;
+% this driver adds only the xr hook-up to the manuscript's labels and the
+% supplement's own title and heading. Compile with the paper directory on
+% TEXINPUTS:
+%   pdflatex supplement_main  (twice, for table/figure placement)
+% ======================================================================
+\input{preamble.tex}
+
+% Most tables are also \input by the manuscript, and one shared note cites
+% the manuscript's own section (best_models_summary.tex, \S\ref{sec:coef-prop-note}).
+% Read the manuscript's .aux under a 'main-' prefix -- the prefix keeps its
+% table labels from colliding with the same tables numbered here -- and alias
+% just the section pointer into this document, so the note prints the
+% manuscript's section number rather than '??' (the opening note below says
+% where those numbers point). Add an alias here if a table starts citing
+% another manuscript section; rebuild preprint_main.tex if its numbers move.
+% The manuscript's .aux is committed, so the pointer resolves in a fresh
+% checkout; if it is missing or stale, run pdflatex preprint_main once first.
+\usepackage{xr}
+\externaldocument[main-]{preprint_main}
+\makeatletter
+\expandafter\let\csname r@sec:coef-prop-note\expandafter\endcsname
+                 \csname r@main-sec:coef-prop-note\endcsname
+\makeatother
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section*{Supplementary tables}
+
+\noindent This supplement reproduces every table referenced from the manuscript, in the order in which it is cited there. Section numbers in the table notes refer to the manuscript, not to this supplement.
+
+\input{back_tables.tex}
+
+\FloatBarrier
+\clearpage
+
+\section*{Supplementary note S1: specification-search formulation}
+
+\noindent This note records the search that produced the specifications analysed in the manuscript. The manuscript reports the objective and the solver; the formulation, its constraints and its hyperparameters are kept here so that the search is reproducible without displacing the substantive results.
+
+\subsection*{S1.1 Parameter-role coding}
+
+Let $\mathcal{J}=\{1,\dots,J\}$ index the $J=30$ candidate geometry and traffic variables and $m\in\{1,2\}$ the response (hard braking, crashes). For each response $z_j^{(m)}\in\{0,1\}$ indicates inclusion and $r_j^{(m)}$ assigns a role from
+\begin{equation}
+\mathcal{R}=\{0,\,1,\,2,\,3,\,4,\,5,\,6,\,7,\,8\},
+\end{equation}
+with $0$ excluded, $1$ fixed, $2$ random-independent, $3$ random-correlated (carrying a heterogeneity-in-means mapping $\pi^{(m)}$), $4$--$5$ the further random-coefficient variants used in the structured alternatives, and $6$--$8$ the zero-inflation ($r_j=6$) and latent-class membership ($r_j\in\{7,8\}$) roles. The manuscript's role space is $\{0,\dots,5\}$: a multi-class specification with an explicit membership equation, and a zero-inflation component with its own logit sub-model, are left as future work.
+
+\subsection*{S1.2 Single-response predictor}
+
+Under a configuration $(z^{(m)},r^{(m)},d^{(m)},\pi^{(m)})$ the linear predictor is
+\begin{equation}
+\eta_i^{(m)}=\sum_{j\in\mathcal{J}} z_j^{(m)}\Bigl[\mathbf{1}\{r_j^{(m)}=1\}\,\beta_j^{(m)}+\mathbf{1}\{r_j^{(m)}\in\{2,3,4\}\}\,\beta_{j,i}^{(m)}\Bigr]x_{ij},
+\end{equation}
+with $\beta_{j,i}^{(m)}=\mu_j^{(m)}+\sum_{j':\,\pi^{(m)}(j')=j}\gamma_{j'}^{(m)}w_{i,j'}+\sigma_j^{(m)}\epsilon_{ij}(d_j^{(m)})$, where $\epsilon_{ij}$ is a zero-mean draw from the mixing distribution $d_j^{(m)}\in\mathcal{D}$ and $w_{i,j'}$ the variables that shift the mean. The response is Negative Binomial, $y_i^{(m)}\sim\text{NB}(\lambda_i^{(m)},\alpha^{(m)})$ with $\log\lambda_i^{(m)}=\eta_i^{(m)}+\log L_i$ and overdispersion $\alpha^{(m)}$.
+
+\subsection*{S1.3 Joint coupling and severity decomposition}
+
+The two margins are linked by a copula $C_\theta$ evaluated through the discrete rectangle formula used in the manuscript, and the hard-braking total decomposes over severity categories, $\sum_k y_{ik}^{\text{HB}}=y_i^{\text{HB}}$, with the category copula $C_{\theta_1}$ nested inside the crash copula $C_{\theta_0}$:
+\begin{equation}
+F\bigl(y_{i1},\dots,y_{iK},y_i^{\text{Cr}}\mid\mathbf{X}_i\bigr)=C_{\theta_0}\Bigl(C_{\theta_1}\bigl(F_{11}(y_{i1}),\dots,F_{1K}(y_{iK})\bigr),F_2(y_i^{\text{Cr}})\Bigr).
+\end{equation}
+
+\subsection*{S1.4 Bilevel program, constraints and tractability}
+
+The outer problem chooses $(z^{(1)},z^{(2)},r^{(1)},r^{(2)},d^{(1)},d^{(2)},\pi^{(1)},\pi^{(2)},\psi)$ to minimise joint BIC plus a penalty on non-significant coefficients and on unstable copula parameters; the inner problem maximises the joint log-likelihood over $(\boldsymbol\beta,\boldsymbol\alpha,\theta)$ for that structure. The constraint system imposes at least two included variables per response, role--inclusion consistency ($r_j^{(m)}=0\iff z_j^{(m)}=0$), that a heterogeneity-mapping variable cannot itself be mapped, independence nesting at $\theta=0$, and category consistency. Enumerating the feasible set is intractable, $|\mathcal{S}|=(|\mathcal{R}|\,|\mathcal{D}|)^{J}$ per response, and the Dantzig--Wolfe-inspired decomposition partitions it into the four subproblems reported in the manuscript: variable selection, role search, copula estimation and copula structure search. Analyst restrictions $Z^{+}_m,Z^{-}_m,\bar{\mathcal{R}}_j,\bar{\mathcal{D}}_j$ contract the feasible set further, and every stage inherits the bilevel structure.
+
+\subsection*{S1.5 Search hyperparameters and stage progress}
+
+Tables~\ref{stab:hyperparams} and~\ref{tab:decomp_conv} record the hyperparameters of every search, estimator and validation mechanism, and the objective value reached at each stage of the sequential solution. Stage objectives differ in definition (all-segment penalised BIC; subsample BIC for SP2; joint copula BIC for SP3--SP4) and are not comparable across rows.
+
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Hyperparameters of all searches, estimators, and validation mechanisms in the procedure.}\label{stab:hyperparams}
+  \begin{center}
+    \begin{tabular}{p{0.30\linewidth}p{0.62\linewidth}}
+      \toprule
+      Component & Hyperparameters \\
+      \midrule
+      GA variable selection (SP1, single run, no restarts) & 60 generations; population 15 per candidate gene; mutation $\in[0.4,1.4]$; recombination 0.7; no polishing, early-stopping disabled; penalty $\lambda=10$ per coefficient with $p>0.10$; seeds 42 (hard braking) / 43 (crashes) \\
+      Optimiser policy & single-run GA (differential evolution) and single-start structure search only; SA with restarts is not used \\
+      MCR role search (SP2, single start, no restarts) & single-start search over roles $\bar{\mathcal{R}}=\{0,1,2,3\}$; subsample $N=4{,}000$; NB dispersion retained; single latent class \\
+      Random-parameter refits & $R=200$ draws per random parameter; L-BFGS-B, max 5{,}000 iterations; SEs from JAX Hessian (fallback: scipy) \\
+      Copula IFM (SP3) & margins fixed at univariate MLEs; 1-D profile over $\theta$ per family (Frank, Gaussian, Kimeldorf--Sampson) \\
+      Copula joint MLE / structure search (SP4, single run) & $(\beta_1,\beta_2,\alpha_1,\alpha_2,\theta)$ optimised jointly; structure search: single-run GA over joint masks scored against full joint-MLE copula BIC \\
+      Conditional prediction & crash-count support $K$ adaptive: per-segment NB CDF $\geq 1-10^{-6}$, hard cap 200 ($K\leq60$ in reported runs) \\
+      Empirical Bayes & Hauer moment dispersion $\hat\alpha$; posterior weight $w=1/(1+\hat\alpha\hat\lambda)$; reference prior weighted by its own moment dispersion; 5-fold CV, seed 42 \\
+      Metropolis random walk (random-walk validation) & 600 steps; $T=5$ BIC units; symmetric single-variable toggle; profile energy (Poisson IRLS + moment $\alpha$) with $\lambda=10$ penalty \\
+      Intervention scheduler (intervention scheduler) & top fraction 0.10 (floor: 16 of 168 cells); gate: $\Delta$LL$>0$, $\geq60\%$ positive folds, coefficient stability $\geq2$; shape-robustness threshold $\rho\geq0.90$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Decomposition-level progress of the sequential solution. Stage objectives differ in definition (all-segment penalised BIC; subsample BIC for SP2; joint copula BIC for SP3--SP4) and are therefore not comparable across rows; monotone convergence holds within each stage (the corresponding check; SP4 trace in the supplement). Hard-braking and crash BICs are on different likelihood scales---mean counts are $\approx$131 hard-braking events versus $1.83$ crashes per segment, so $-2\log L$ is intrinsically larger for hard braking---and are not comparable across columns; only within-column comparisons across stages are valid.}\label{tab:decomp_conv}
+  \begin{center}
+    \begin{tabular}{llrrl}
+      \toprule
+      Stage & Objective & Hard braking & Crash & Outcome \\
+      \midrule
+      SP0 & BIC, exhaustive 30-var baseline & 97{,}863 & 33{,}663 & $k=32$ each \\
+      SP1 & Penalised BIC, GA variable selection (single run) & 97{,}771 & 33{,}524 & fully significant; plateau by gen.\ $\approx$18/27 \\
+      SP2 & BIC, role search ($N=4{,}000$ subsample) & 35{,}242.5 & 12{,}134.2 & subsample-only; not comparable to SP0/SP1 \\
+      SP2$'$ & BIC, searched spec.\ refit (full $N$) & 95{,}782 & 32{,}426 & $k=26/19$; $-2{,}081/-1{,}237$ vs SP0 \\
+      SP3 & Joint BIC, stabilised IFM copula & 158{,}789--160{,}516 & --- & decisive (identity holds; the identity check) \\
+      SP4 & Joint BIC, Joe structure search (100 refits) & 160{,}516$\to$160{,}457 & --- & $59.1$-unit gain from margins; $\hat\theta_{\text{Joe}}$ flat at $1.45$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+\end{document}

@@ -1,0 +1,2 @@
+n,oos_ll,oos_ll_per_obs,rmse,rmse_log,mae,pearson,spearman,train_months,test_months,n_train_months,n_test_months,prov_data_file,prov_data_sha256,prov_frame_sha256,prov_frame_sha256_used,prov_train_rows
+10780,-50345.04684837528,-4.670226980368764,37429.017403478254,3.90285597505532,4110.106343384622,0.026715593715873204,0.41721800511146856,2024-12..2025-09,2025-10..2026-04,10,7,near_miss_hb_ecf_year.csv,9f7d7f4963a3,b182ad1f751b,aa998af56dee,10780

@@ -1,0 +1,154 @@
+#!/bin/bash -l
+#PBS -N network_cross_k
+#PBS -l walltime=012:00:00
+#PBS -l select=1:ncpus=4:mem=32GB
+#PBS -j oe
+#PBS -m abe
+#PBS -r n
+# Spatial association test (marked cross-K, random labelling) and the two
+# snap-tolerance / graph-coverage sensitivity tables.
+# Park, Kim & Kim (2023) network cross-K applied to the SEQ segment network.
+# Single run; no restarts.
+
+SCRIPT_DIR=/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template
+DATA_DIR=/mnt/hpccs01/home/ahernz/test_runs_tours/demand_
+
+module purge
+module load Anaconda3/2024.02-1
+conda activate zigenv
+module unload Anaconda3
+
+export OMP_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
+export MKL_NUM_THREADS=4
+
+cd "$SCRIPT_DIR"
+
+echo "Job $PBS_JOBID started on $(hostname) at $(date)"
+
+STATUS=0
+
+# Stamp taken before the main test, in the same folder as the outputs. Every
+# output named in the gate below must be newer than this stamp, so a stale
+# network_cross_k.tex (or .png) left by an earlier run cannot make the gate look
+# clean when the main test fails. The stamp is removed after the gate and is
+# left behind only if the job is killed.
+STAMP="$SCRIPT_DIR/.nck_run_stamp"
+: > "$STAMP"
+# back-date the stamp by one minute: file timestamps on a shared filesystem can
+# be coarse, and a file written in the same second as the stamp must count as new
+touch -d '1 minute ago' "$STAMP" 2>/dev/null || true
+
+# ---- Main test ----------------------------------------------------------
+# Writes straight into the paper folder: preprint_main.tex \input{}s
+# network_cross_k.tex and \includegraphics{}s network_cross_k.png by bare
+# filename, resolved relative to the .tex file.
+# Network mode: shortest paths on the OSM graph (SEQ_maps/speed_mapped.gpkg),
+# 250 m snap filter, network-length normalisation.
+# Uses near_miss_ecf.csv, which carries segment centroids; hard_braking_events*
+# .csv have coordinates but no segment id, so they cannot be aggregated.
+python -u network_cross_k.py \
+    --segments      "$SCRIPT_DIR/near_miss_ecf.csv" \
+    --network-gpkg  "$SCRIPT_DIR/SEQ_maps/speed_mapped.gpkg" \
+    --max-snap-m    250 \
+    --out-dir       "$SCRIPT_DIR" \
+    --rmax-km 5.0 --step-km 0.25 --n-perm 499 --seed 42
+RC=$?
+if [ $RC -ne 0 ]; then
+  echo "network_cross_k.py failed (exit $RC)"
+  STATUS=1
+fi
+
+# ---- Sensitivity tables (paper 5.13, tab:crossk-sens-tol / -graph) ------
+# network_cross_k_sensitivity.py writes network_cross_k_sensitivity.{csv,
+# tex,png,json} into the same folder; the .tex is \input next to the main
+# table. Both panels come from the two invocations below: the script keys rows
+# on (panel, graph, tolerance) and merges them into one CSV/TeX as they run,
+# tolerance block first. The marks are exposure-normalised (AADT x length) by
+# default, which is the table the paper prints; add --raw-marks to the two
+# calls for the raw-count variant instead.
+# A run whose settings match the sidecar already in the folder treats every row
+# as done and skips the work, so the old CSV and sidecar are parked as *.prev
+# and the tables are really recomputed. The distance caches (D_*.npz,
+# full_snap.npz) are kept on purpose: they depend on the graph and the segment
+# sample, not on the marks. Rebuilding them is cheap: measured 2026-12-10 at
+# about 10 s per matrix (10,302 x 10,302 over 7,595 snapped points), so a cold
+# run adds a few minutes of compute and ~1.2 GB of writes, not hours. Delete
+# them if near_miss_ecf.csv or SEQ_maps/speed_mapped.gpkg changes.
+for f in network_cross_k_sensitivity.csv network_cross_k_sensitivity.json; do
+  if [ -f "$SCRIPT_DIR/$f" ]; then
+    mv -f "$SCRIPT_DIR/$f" "$SCRIPT_DIR/$f.prev"
+  fi
+done
+
+echo "Sensitivity inputs: segments $(date -r "$SCRIPT_DIR/near_miss_ecf.csv" '+%Y-%m-%d %H:%M')," \
+     "graph $(date -r "$SCRIPT_DIR/SEQ_maps/speed_mapped.gpkg" '+%Y-%m-%d %H:%M')"
+echo "Cached distance matrices: $(ls "$SCRIPT_DIR" | grep -c '^D_.*\.npz$') file(s)"
+
+# Panel A: snap tolerance on the fixed full graph. Warm with cached distances,
+# all six rows take about 17 min (2026-12-09 run, 18:14-18:31). Do not size the
+# walltime from one row: a repeat on 2026-12-11 took 3.3, 3.3, 4.4 and 11.5 min
+# for the first four rows, so a loaded machine is several times slower.
+python -u network_cross_k_sensitivity.py \
+    --segments      "$SCRIPT_DIR/near_miss_ecf.csv" \
+    --network-gpkg  "$SCRIPT_DIR/SEQ_maps/speed_mapped.gpkg" \
+    --panels tol --graphs full,arterial,major \
+    --n-perm 499 \
+    --out-dir       "$SCRIPT_DIR"
+RC=$?
+if [ $RC -ne 0 ]; then
+  echo "network_cross_k_sensitivity.py (--panels tol) failed (exit $RC)"
+  STATUS=1
+fi
+
+# Panel B: graph coverage on the joint sample. Warm, all three rows take about
+# 8 min (2026-12-09 run, 18:31-18:39). Both panels together: 9 rows in 25 min.
+python -u network_cross_k_sensitivity.py \
+    --segments      "$SCRIPT_DIR/near_miss_ecf.csv" \
+    --network-gpkg  "$SCRIPT_DIR/SEQ_maps/speed_mapped.gpkg" \
+    --panels cov --graphs full,arterial,major \
+    --n-perm 499 \
+    --out-dir       "$SCRIPT_DIR"
+RC=$?
+if [ $RC -ne 0 ]; then
+  echo "network_cross_k_sensitivity.py (--panels cov) failed (exit $RC)"
+  STATUS=1
+fi
+
+EXIT_CODE=$STATUS
+
+for f in network_cross_k.tex network_cross_k.png network_cross_k_summary.csv \
+         network_cross_k_sensitivity.tex network_cross_k_sensitivity.csv \
+         network_cross_k_sensitivity.png network_cross_k_sensitivity.json; do
+  if [ ! -f "$SCRIPT_DIR/$f" ]; then
+    echo "MISSING output: $f"; EXIT_CODE=1
+  elif [ ! "$SCRIPT_DIR/$f" -nt "$STAMP" ]; then
+    echo "STALE output: $f (not written by this run)"; EXIT_CODE=1
+  fi
+done
+rm -f "$STAMP"
+
+# The sweep must fill all 9 rows (6 tolerance + 3 coverage). The script skips a
+# row that retains too few segments and still exits 0, so a short table would
+# pass the file gate. Count the data rows (header excluded) and fail on a short
+# table.
+SENS_CSV="$SCRIPT_DIR/network_cross_k_sensitivity.csv"
+if [ -f "$SENS_CSV" ]; then
+  N_ROWS=$(( $(grep -c . "$SENS_CSV") - 1 ))
+  echo "Sensitivity rows: $N_ROWS of 9"
+  if [ "$N_ROWS" -lt 9 ]; then
+    echo "SHORT table: $N_ROWS row(s) in network_cross_k_sensitivity.csv, 9 expected"
+    EXIT_CODE=1
+  fi
+fi
+
+# Variant for the paper's 10,780-segment sample once a
+# `segment_id, lon, lat` export exists (use in the main test above):
+#   --segments near_miss_hb_ecf.csv --segment-points seg_points.csv \
+#   --network-gpkg SEQ_maps/speed_mapped.gpkg --max-snap-m 250
+# Telemetry denominator (once a per-segment GPS export exists): add
+#   --exposure-csv seg_exposure.csv     (segment id + n_points/gps_points)
+#     to both the main test and the two sensitivity calls.
+
+echo "Job finished at $(date) - exit_code=$EXIT_CODE"
+exit $EXIT_CODE

@@ -1,0 +1,16 @@
+% Parameter-role assignment table (moved here from back_tables.tex so the
+% table appears in order at its first mention in the Results section).
+\begin{table}[!ht]
+  \caption{Hypothesis testing: Best Parameter-Role Assignment (subsample $N=4{,}000$)}\label{tab:mcr}
+  \begin{center}
+    \begin{tabular}{lp{3.9cm}p{3.2cm}p{3.0cm}}
+      \toprule
+      Response (subsample BIC) & Fixed & Random-Independent & Random-Correlated \\
+      \midrule
+      HB & AADT, Speed Limit, Skid Resistance, Intersection Present, Speed Diff.: $>$24\%, Interact.\ Volume: Very Low & Intersection Conflict, Interact.\ Volume: Medium & Parking Access (Comm.), RdSev: Other, RdSev: Ditch $\leq$5m \\
+      Crash & AADT, Intersection Present, Median Safety Barrier, Speed Diff.: nil\% & Speed Diff.: 1--24\%, RdSev: Ditch $>$10m & Speed Limit, RdSev: Ditch $\leq$5m \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Both searches retained NB dispersion. This step searches only over parameter roles (fixed / random-independent / random-correlated); latent-class mixture models were not part of the search space (single-class specification throughout). Unlike earlier role searches on this dataset, both responses now select non-empty random-correlated blocks.
+\end{table}

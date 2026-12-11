@@ -1,0 +1,91 @@
+grouping,level,n_segments,pct_segments,obs_crashes,hb_total,mean_aadt
+lga,(missing),3633,33.7,4738,0,10249.1
+lga,Brisbane City,1831,16.99,4212,7702337,39473.2
+lga,Gold Coast City,1516,14.06,3364,3229109,71955.9
+lga,Moreton Bay City,986,9.147,1896,443070,23641.1
+lga,Logan City,568,5.269,1770,635413,45650.9
+lga,Sunshine Coast Regional,1142,10.59,1435,1000532,20524.6
+lga,Ipswich City,443,4.109,1095,829505,18661.3
+lga,Redland City,296,2.746,480,138883,22259.2
+lga,Lockyer Valley Regional,148,1.373,243,36434,21093.4
+lga,Somerset Regional,45,0.4174,195,22010,3971.71
+lga,Scenic Rim Regional,80,0.7421,181,33263,6793.05
+lga,Noosa Shire,92,0.8534,107,46024,36103.5
+class,Secondary,6283,58.28,10857,6928406,24323.5
+class,Highway,2304,21.37,4962,2054256,21693.1
+class,Motorway,782,7.254,1535,1614003,63408.1
+class,Connector,839,7.783,1451,1080036,54156.3
+class,Local,469,4.351,851,614644,32180.5
+class,Busway,95,0.8813,52,1796688,2441.54
+class,Bikeway,3,0.02783,6,25514,11026.4
+class,Restricted,4,0.03711,2,2989,27452.9
+class,Track,1,0.009276,0,44,219.1
+surface_type,Sealed,10746,99.68,19693,14115393,29138.7
+surface_type,Unsealed,25,0.2319,17,148,4099.44
+surface_type,Unknown,9,0.08349,6,1039,7678.0
+Road_Stereotype,Urban-divided,3226,29.93,6240,4461277,25901.9
+Road_Stereotype,Freeways/Highways (Divided),2847,26.41,5606,5052421,68313.1
+Road_Stereotype,Urban-undivided,2181,20.23,4191,2107500,12852.1
+Road_Stereotype,Rural-undivided,1329,12.33,2328,261385,4607.27
+Road_Stereotype,Rural-remote,642,5.955,701,69828,408.899
+Road_Stereotype,Urban-local,555,5.148,650,2164169,1500.41
+lga_1,Brisbane City,1831,16.99,4212,7702337,39473.2
+lga_1,Gold Coast City,1516,14.06,3364,3229109,71955.9
+lga_1,Moreton Bay City,986,9.147,1896,443070,23641.1
+lga_1,Logan City,568,5.269,1770,635413,45650.9
+lga_1,Sunshine Coast Regional,1141,10.58,1430,1000209,20541.9
+lga_1,Ipswich City,443,4.109,1095,829505,18661.3
+lga_1,Townsville City,734,6.809,719,0,16170.4
+lga_1,Cairns Regional,349,3.237,502,0,18793.2
+lga_1,Redland City,296,2.746,480,138883,22259.2
+lga_1,Mackay Regional,211,1.957,444,0,10040.9
+lga_1,Bundaberg Regional,165,1.531,354,0,6111.97
+lga_1,Rockhampton Regional,209,1.939,312,0,8915.74
+lga_1,Toowoomba Regional,227,2.106,309,469,5940.36
+lga_1,Fraser Coast Regional,172,1.596,282,0,8359.0
+lga_1,Lockyer Valley Regional,148,1.373,243,36434,21093.4
+lga_1,Gympie Regional,178,1.651,228,400,27045.5
+lga_1,Somerset Regional,42,0.3896,185,21521,4127.24
+lga_1,Gladstone Regional,255,2.365,183,0,6353.45
+lga_1,Scenic Rim Regional,79,0.7328,179,33223,6875.41
+lga_1,Southern Downs Regional,133,1.234,125,40,8854.85
+lga_1,Western Downs Regional,34,0.3154,119,0,1204.67
+lga_1,Whitsunday Regional,71,0.6586,109,0,10068.0
+lga_1,Tablelands Regional,45,0.4174,103,0,3489.83
+lga_1,Noosa Shire,90,0.8349,101,45967,35841.3
+lga_1,Cassowary Coast Regional,34,0.3154,95,0,5330.74
+lga_1,Livingstone Shire,52,0.4824,82,0,4687.07
+lga_1,South Burnett Regional,136,1.262,70,0,3033.55
+lga_1,Central Highlands Regional,39,0.3618,67,0,1082.02
+lga_1,Isaac Regional,26,0.2412,64,0,2069.05
+lga_1,Maranoa Regional,18,0.167,63,0,1067.69
+lga_1,Douglas Shire,29,0.269,62,0,17852.9
+lga_1,Charters Towers Regional,27,0.2505,61,0,896.448
+lga_1,Banana Shire,53,0.4917,55,0,4634.01
+lga_1,North Burnett Regional,37,0.3432,46,0,1104.85
+lga_1,Mareeba Shire,48,0.4453,41,0,2805.66
+lga_1,Hinchinbrook Shire,33,0.3061,35,0,5095.3
+lga_1,Mount Isa City,53,0.4917,33,0,849.864
+lga_1,Goondiwindi Regional,62,0.5751,28,0,2416.93
+lga_1,Cook Shire,24,0.2226,23,0,917.062
+lga_1,Cloncurry Shire,16,0.1484,20,0,1517.75
+lga_1,Barcaldine Regional,11,0.102,17,0,1006.72
+lga_1,Flinders Shire,12,0.1113,17,0,839.7
+lga_1,Burdekin Shire,34,0.3154,16,0,6688.14
+lga_1,Balonne Shire,8,0.07421,12,0,782.237
+lga_1,Longreach Regional,21,0.1948,11,0,403.207
+lga_1,Murweh Shire,7,0.06494,9,0,547.246
+lga_1,Paroo Shire,3,0.02783,6,0,182.033
+lga_1,Barcoo Shire,11,0.102,6,0,51.2182
+lga_1,Carpentaria Shire,2,0.01855,5,0,247.55
+lga_1,McKinlay Shire,3,0.02783,5,0,248.933
+lga_1,Blackall Tambo Regional,10,0.09276,4,0,389.99
+lga_1,Bulloo Shire,4,0.03711,4,0,274.125
+lga_1,Winton Shire,6,0.05566,4,0,381.75
+lga_1,Etheridge Shire,4,0.03711,4,0,346.025
+lga_1,Burke Shire,1,0.009276,2,0,42.8
+lga_1,Diamantina Shire,9,0.08349,2,0,51.9333
+lga_1,Boulia Shire,5,0.04638,1,0,95.76
+lga_1,Quilpie Shire,16,0.1484,1,0,78.9013
+lga_1,Torres Shire,1,0.009276,1,0,892.0
+lga_1,Richmond Shire,2,0.01855,0,0,738.5

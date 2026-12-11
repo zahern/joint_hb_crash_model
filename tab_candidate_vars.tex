@@ -1,0 +1,45 @@
+% Candidate-variable table (moved here from back_tables.tex so the table
+% appears in order at its first mention in the Methodology section).
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Candidate Variables $\mathcal{J}$ and DE-Selected Inclusion ($z_j=1$) by Response}\label{tab:candidate-vars}
+  \begin{center}
+      \begin{tabular}{lcc}
+      \toprule
+      Variable & Hard braking & Crash \\
+      \midrule
+      Annual Avg Daily Traffic (AADT)         & $\checkmark$ & $\checkmark$ \\
+      Speed Limit (km/h)                      & $\checkmark$ & $\checkmark$ \\
+      Number of Lanes                         & $\checkmark$ & --- \\
+      Skid Resistance Present                 & $\checkmark$ & --- \\
+      Curvature: Moderate                     & ---        & --- \\
+      Curvature: Sharp                        & ---        & --- \\
+      Curvature: Very Sharp                   & ---        & --- \\
+      Delineation Posts Present               & ---        & --- \\
+      Intersection Conflict Present           & $\checkmark$ & --- \\
+      Intersection Present                    & $\checkmark$ & $\checkmark$ \\
+      Median Present                          & ---        & --- \\
+      Median Safety Barrier                   & ---        & $\checkmark$ \\
+      Parking Access (Commercial)             & $\checkmark$ & --- \\
+      Posted Speed Compliance: 1--24\%        & ---        & --- \\
+      Posted Speed Compliance: nil\%          & ---        & --- \\
+      Speed Differential: >24\%               & $\checkmark$ & --- \\
+      Speed Differential: 1--24\%             & $\checkmark$ & $\checkmark$ \\
+      Speed Differential: nil\%               & ---        & $\checkmark$ \\
+      Interaction Volume: Very Low            & $\checkmark$ & $\checkmark$ \\
+      Interaction Volume: Low                 & ---        & --- \\
+      Interaction Volume: Medium              & $\checkmark$ & --- \\
+      Roadside Severity: Pole $\leq$5m        & $\checkmark$ & --- \\
+      Roadside Severity: Ditch $\leq$1m       & ---        & --- \\
+      Roadside Severity: Ditch >10m           & ---        & $\checkmark$ \\
+      Roadside Severity: Other                & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$1m        & ---        & --- \\
+      Roadside Severity: Ditch $\leq$5m       & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$10m       & ---        & --- \\
+      Roadside Severity: Ditch $\leq$10m      & ---        & --- \\
+      Roadside Severity: Pole >10m            & ---        & --- \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Curvature: Straight is the omitted reference category for the four mutually exclusive curvature dummies and is not itself a candidate. Interaction Volume: 100+ veh/day was dropped from $\mathcal{J}$ before search due to near-zero variance in the analysis sample.
+\end{table}

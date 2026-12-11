@@ -1,0 +1,2 @@
+hb_to_crash_dbic,crash_to_hb_dbic,transfer_verdict,encompassing_lr,encompassing_p,encompassing_dbic,best_copula,copula_theta,copula_bic,independence_bic,copula_dbic_vs_indep,copula_lr,copula_p,prov_data_file,prov_data_sha256,prov_n_rows
+71.12902232087072,401.0874932119914,NOT TRANSFERABLE,148.85645724244387,0.0,-139.57100939797965,kimeldorf,0.5000003436481979,153809.30555127581,145941.6265101741,7867.679041101714,-7858.393593257264,1.0,near_miss_hb_ecf_year.csv,9f7d7f4963a3,10780

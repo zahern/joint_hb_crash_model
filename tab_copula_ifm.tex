@@ -1,0 +1,18 @@
+% IFM copula comparison (moved here from back_tables.tex so the table
+% appears in order at its first mention in the Results section).
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}780$, IFM estimation)}\label{tab:copula_ifm}
+  \begin{center}
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      Model & $\hat\theta$ & $\log L_{\text{joint}}$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Independence (sum of 2 NB) & --- & $-$70,035.5 & 140,488.8 & 0 & --- & --- \\
+      Frank copula & 1.000 & $-$129,364.1 & 259,155.3 & $+$118,666.6 & $-$118,657.3 & 1.00 \\
+      Normal (best of 3) & 0.300 & $-$129,203.8 & 258,834.8 & $+$118,346.0 & $-$118,336.7 & 1.00 \\
+      Kimeldorf--Sampson & 0.500 & $-$129,439.8 & 259,306.6 & $+$118,817.9 & $-$118,808.6 & 1.00 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Kimeldorf--Sampson is a Clayton-family copula. Independence uses the sum of the two final-specification marginal NB log-likelihoods ($k=45$; copula models add one dependence parameter, $k=46$).
+\end{table}

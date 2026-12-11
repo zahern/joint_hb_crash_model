@@ -1,0 +1,232 @@
+
+======================================================================
+  PROXY VARIABLE ANALYSIS
+  Can Near-Miss Events Serve as a Crash Surrogate?
+======================================================================
+  Data: 10,302 segments, 31 geom features, 2 NM responses
+
+
+######################################################################
+#  STEP 1: DUAL HARMONY SEARCH
+#  Find best geometry features for NM vs crashes
+######################################################################
+
+  HS [NM_response]: 31 candidates, 80 iters, y=nm_total
+  HS [NM_response] best: BIC=68467.93, 18 features
+
+  HS [Crash_response]: 31 candidates, 80 iters, y=ObsCrashes
+  HS [Crash_response] best: BIC=29784.41, 21 features
+
+  NM-optimal features (18):
+    - AADT
+    - Num Lanes
+    - Curv: Sharp
+    - Intersection Conflict
+    - Intersection
+    - Median Present
+    - Parking Commercial
+    - SpeedPosted: 1-24%
+    - SpeedPosted: nil%
+    - SpeedDiff: >24%
+    - SpeedDiff: nil%
+    - IntVol: V.Low
+    - RdSev: Pole<=5m
+    - RdSev: Ditch>10m
+    - RdSev: Pole<=1m
+    - RdSev: Ditch<=5m
+    - RdSev: Pole<=10m
+    - RdSev: Pole>10m
+
+  Crash-optimal features (21):
+    - AADT
+    - Speed Limit
+    - Skid Resistance
+    - Curv: Straight
+    - Curv: Moderate
+    - Curv: Sharp
+    - Curv: V.Sharp
+    - Intersection Conflict
+    - Intersection
+    - Median Present
+    - Median Barrier
+    - SpeedPosted: nil%
+    - SpeedDiff: 1-24%
+    - IntVol: V.Low
+    - IntVol: Medium
+    - RdSev: Ditch<=1m
+    - RdSev: Ditch>10m
+    - RdSev: Other
+    - RdSev: Pole<=1m
+    - RdSev: Ditch<=5m
+    - RdSev: Ditch<=10m
+
+  Overlap: 10 features
+  NM-only: 8 features
+  Crash-only: 11 features
+  Jaccard similarity: 0.3448
+
+
+######################################################################
+#  STEP 2: FULL MODELS — same geometry, two responses
+######################################################################
+  Full-NM: Geo -> NM                   LL= -34109.80  AIC=  68285.60  BIC=  68524.52  k= 33  n=10,302
+  Full-Crash: Geo -> Crashes           LL= -14757.27  AIC=  29580.54  BIC=  29819.46  k= 33  n=10,302
+  [plot] saved /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/plots/fig_model_comparison.png
+
+======================================================================
+  COEFFICIENT PROPORTIONALITY TEST
+  H0: beta_crash = k * beta_nm  (same structure, different scale)
+======================================================================
+  Common features: 31
+
+  Proportionality factor k = 0.6864
+  Correlation of coefficient vectors: r = 0.4808
+  Proportionality R² = 0.2302
+
+  Interpretation:
+    k > 0: crashes attenuate NM pattern
+    r close to 1: same structural drivers
+    r close to 0: different structural drivers
+
+  Detailed comparison:
+  Feature                      beta_NM beta_crash      ratio
+  ----------------------------------------------------------
+  AADT                         +0.4246    +0.5643    +1.3289
+  Curv: Moderate               -0.0140    -0.0153    +1.0888
+  Curv: Sharp                  +0.0234    -0.0400    -1.7089
+  Curv: Straight               +0.0033    +0.0390   +11.6850
+  Curv: V.Sharp                -0.0490    -0.0138    +0.2817
+  Delineation                  +0.0031    +0.0795   +25.7919
+  Intersection Conflict        +0.0640    -0.0211    -0.3303
+  Intersection                 +0.0921    +0.2251    +2.4443
+  IntVol: Low                  -0.0450    +0.0326    -0.7253
+  IntVol: Medium               +0.0224    +0.0256    +1.1471
+  IntVol: V.Low                -0.0465    -0.1360    +2.9240
+  Median Present               -0.1631    +0.0655    -0.4016
+  Median Barrier               +0.1192    +0.0765    +0.6416
+  Num Lanes                    -0.3541    +0.1031    -0.2912
+  Parking Commercial           -0.0740    +0.0085    -0.1143
+  SpeedDiff: 1-24%             -0.0132    -0.1825   +13.8046
+  SpeedDiff: >24%              -0.0052    +0.0218    -4.1936
+  SpeedDiff: nil%              -0.0610    +0.1242    -2.0364
+  SpeedPosted: 1-24%           -0.0837    +0.0233    -0.2780
+  SpeedPosted: nil%            -0.0340    -0.0324    +0.9529
+  RdSev: Ditch>10m             +0.0751    +0.0533    +0.7100
+  RdSev: Ditch<=1m             -0.0855    -0.0796    +0.9310
+  RdSev: Ditch<=10m            -0.0136    +0.0088    -0.6506
+  RdSev: Ditch<=5m             -0.0773    -0.3262    +4.2200
+  RdSev: Other                 -0.0068    -0.1550   +22.6576
+  RdSev: Pole>10m              -0.0610    -0.0340    +0.5571
+  RdSev: Pole<=1m              -0.1178    +0.1012    -0.8593
+  RdSev: Pole<=10m             +0.0394    +0.0189    +0.4807
+  RdSev: Pole<=5m              -0.1385    -0.1131    +0.8166
+  Skid Resistance              +0.0331    -0.0940    -2.8434
+  Speed Limit                  -0.0941    -0.5297    +5.6268
+  [plot] saved /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/plots/fig_coef_proportionality.png
+
+======================================================================
+  SPECIFICATION TRANSFER TEST
+  Does NM-optimal spec predict crashes? Vice versa?
+======================================================================
+
+  Model                                      BIC        AIC         LL    k
+  ------------------------------------------------------------------------
+  C: NM-spec -> NM (native)             68467.93   68323.13  -34141.56   20
+  A: NM-spec -> Crashes                 30161.34   30016.54  -14988.27   20
+  B: Crash-spec -> NM                   68589.15   68422.63  -34188.32   23
+  D: Crash-spec -> Crashes (native)     29784.41   29617.89  -14785.94   23
+
+  Transfer penalty (NM model): +121.23 BIC
+  Transfer penalty (Crash model): +376.93 BIC
+  Symmetric transfer penalty: +249.08 BIC
+  -> Specifications are NOT transferable — different data-generating processes
+
+======================================================================
+  ENCOMPASSING TEST (Davidson-MacKinnon style)
+  H0: Predicted NM encompasses road geometry for crash prediction
+======================================================================
+  Step1: NM ~ Geo                      LL= -34109.80  AIC=  68285.60  BIC=  68524.52  k= 33  n=10,302
+  Step2a: Crashes ~ Geo (restricted)   LL= -14757.27  AIC=  29580.54  BIC=  29819.46  k= 33  n=10,302
+  Step2b: Crashes ~ Geo + predNM (unrestricted)  LL= -14311.81  AIC=  28691.62  BIC=  28937.78  k= 34  n=10,302
+
+  --- Encompassing LR Test ---
+  LR stat = 890.92  |  df = 1  |  p = 0.000000
+  Restricted BIC: 29819.46
+  Unrestricted BIC: 28937.78
+  delta BIC: -881.68
+  pred_NM coefficient: IRR=0.5271, p=nan
+  -> Predicted NM is NOT significant (NM does not encompass geometry)
+
+======================================================================
+  BIVARIATE LATENT RISK ANALYSIS
+  Do NM and crashes share a latent risk process?
+======================================================================
+
+  Response correlation (per-km rates):
+    Spearman rho = 0.1035  (p = 0.000000)
+    Pearson r (log1p) = 0.0493  (p = 0.000001)
+
+  Partial correlation (after removing geometry):
+    Pearson r = 0.0924  (p = 0.000000)
+  -> WEAK evidence of shared latent risk beyond geometry
+
+  Model-level comparison:
+  NM model LL: -34109.80  |  Crash model LL: -14757.27
+  NM overdispersion ln(alpha): 2.2221
+  Crash overdispersion ln(alpha): 2.1429
+
+  Copula-based bivariate NB model (Frank / Normal / Kimeldorf-Sampson):
+                            model     n  k        loglik           AIC           BIC      rho  LR_independence  p_independence
+Sum of 2 univariate NB (baseline) 10302 66 -48867.068823  97866.137646  98343.983806      NaN              NaN             NaN
+  marshall-olkin (shared frailty) 10302 64 -62972.254367 126072.508734 126535.874707 2.289277              NaN             NaN
+               famoye (no copula) 10302 65 -50650.302720 101430.605439 101901.211506 0.000000              NaN             NaN
+      Bivariate NB (frank copula) 10302 65 -48780.964450  97691.928900  98162.534966 1.042677       172.208746    2.436532e-39
+     Bivariate NB (normal copula) 10302 65 -48795.887595  97721.775191  98192.381257 0.132707       142.362455    8.102687e-33
+  Bivariate NB (kimeldorf copula) 10302 65 -48766.462523  97662.925047  98133.531113 0.373349       201.212599    1.135585e-45
+  [plot] saved /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/plots/fig_copula_bic_comparison.png
+  [plot] saved /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/plots/fig_nm_crash_dependence.png
+
+  Best-fitting copula (lowest BIC): Bivariate NB (kimeldorf copula)
+    rho = 0.3733  SE = 0.0327  z = 11.405  p = 0.0000
+    LR test vs independence: stat = 201.213, p = 0.0000
+  -> STRONG evidence of dependence beyond shared geometry (copula LR test)
+
+======================================================================
+  VUONG NON-NESTED TEST
+  Model 1: A: NM-spec -> Crashes
+  Model 2: D: Crash-spec -> Crashes (native)
+======================================================================
+
+  BIC1 = 30161.34  |  BIC2 = 29784.41
+  delta BIC = +376.93
+  -> Model 2 STRONGLY preferred (dBIC = 376.9)
+
+
+======================================================================
+  SYNTHESIS: Is Near-Miss a Valid Crash Proxy?
+======================================================================
+
+  Evidence for NM as crash proxy:
+    [-] Coefficients NOT proportional (r=0.481)
+    [-] NM spec degrades on crashes (dBIC=+376.9)
+    [+] Predicted NM encompasses geometry for crash prediction
+    [+] Copula LR test rejects independence (best=Bivariate NB (kimeldorf copula), rho=0.373, p=0.0000)
+    [-] Low feature overlap (Jaccard similarity: 0.345)
+
+  Score: 2 PRO / 3 CON
+
+  VERDICT: Near-miss data is a PARTIAL proxy for crashes.
+  Useful as complementary data but cannot fully replace crash models.
+
+  Evidence saved to proxy_analysis_evidence.csv
+  Output: /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template
+
+  Plots (4) saved to: /mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/plots
+    - fig_coef_proportionality.png
+    - fig_copula_bic_comparison.png
+    - fig_model_comparison.png
+    - fig_nm_crash_dependence.png
+
+======================================================================
+  ANALYSIS COMPLETE
+======================================================================

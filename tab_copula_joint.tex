@@ -1,0 +1,17 @@
+% Joint-MLE copula comparison (moved here from back_tables.tex so the table
+% appears in order at its first mention in the Results section).
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}302$, Joint MLE)}\label{tab:copula_joint}
+  \begin{center}
+    \begin{tabular}{lrrrrrrc}
+      \toprule
+      Copula & $\hat\theta$ & LL & BIC & $\Delta$BIC & LR & $p$ & Converged \\
+      \midrule
+      Independence & --- & $-$49,066.5 & 98,327.1 & 0 & --- & --- & --- \\
+      Frank & 1.023 & $-$54,197.5 & 108,598.2 & $+$10,271.2 & $-$10,261.9 & 1.00 & N \\
+      Normal (best of 3) & $-$0.266 & $-$51,475.7 & 103,154.6 & $+$4,827.6 & $-$4,818.3 & 1.00 & N \\
+      Kimeldorf--Sampson & 2.276 & $-$53,818.9 & 107,841.1 & $+$9,514.1 & $-$9,504.8 & 1.00 & N \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}

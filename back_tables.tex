@@ -1,0 +1,206 @@
+% ======================================================================
+% Tables collected from the trb_template.tex body (preprint format:
+% all floats placed after the references, per the preprint template).
+% Auto-generated from trb_template.tex -- do not edit by hand.
+% ======================================================================
+
+% ---- SP0 baselines: full 30-variable geometry models ----
+\input{hb_full_geo_nm.tex}
+\input{hb_full_geo_crash.tex}
+
+\begin{table}[!ht]
+  \caption{Descriptive Statistics of Segment-Level Variables ($N = 10{,}780$)}\label{tab:segstats}
+  \begin{center}
+      \begin{tabular}{lrrrrr}
+        \toprule
+        Variable & Mean & SD & Min & Median & Max \\
+        \midrule
+        Observed crashes       & 1.83    & 5.01   & 0     & 0     & 142 \\
+        Expected crashes (reference model) & 1.78    & 4.88   & 0.00  & 0.00  & 139.3 \\
+        AADT                   & 29,063  & 33,331 & 5.9   & 19,637 & 119,558 \\
+        Hard braking total count& 131.4   & 454.2  & 0     & 10    & 11,488 \\
+        Hard braking: Candidate tier & 130.9   & 453.3  & 0     & 10    & 11,480 \\
+        Hard braking: Critical-Likely tier & 0.42   & 1.35  & 0     & 0     & 30 \\
+        Hard braking: Extreme tier & 0.04   & 0.71  & 0     & 0     & 50 \\
+        \bottomrule
+      \end{tabular}
+  \end{center}
+\end{table}
+
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Candidate Variables $\mathcal{J}$ and DE-Selected Inclusion ($z_j=1$) by Response}\label{tab:candidate-vars}
+  \begin{center}
+      \begin{tabular}{lcc}
+      \toprule
+      Variable & Hard braking & Crash \\
+      \midrule
+      Annual Avg Daily Traffic (AADT)         & $\checkmark$ & $\checkmark$ \\
+      Speed Limit (km/h)                      & $\checkmark$ & $\checkmark$ \\
+      Number of Lanes                         & $\checkmark$ & --- \\
+      Skid Resistance Present                 & $\checkmark$ & --- \\
+      Curvature: Moderate                     & ---        & --- \\
+      Curvature: Sharp                        & ---        & --- \\
+      Curvature: Very Sharp                   & ---        & --- \\
+      Delineation Posts Present               & ---        & --- \\
+      Intersection Conflict Present           & $\checkmark$ & --- \\
+      Intersection Present                    & $\checkmark$ & $\checkmark$ \\
+      Median Present                          & ---        & --- \\
+      Median Safety Barrier                   & ---        & $\checkmark$ \\
+      Parking Access (Commercial)             & $\checkmark$ & --- \\
+      Posted Speed Compliance: 1--24\%        & ---        & --- \\
+      Posted Speed Compliance: nil\%          & ---        & --- \\
+      Speed Differential: >24\%               & $\checkmark$ & --- \\
+      Speed Differential: 1--24\%             & $\checkmark$ & $\checkmark$ \\
+      Speed Differential: nil\%               & ---        & $\checkmark$ \\
+      Interaction Volume: Very Low            & $\checkmark$ & $\checkmark$ \\
+      Interaction Volume: Low                 & ---        & --- \\
+      Interaction Volume: Medium              & $\checkmark$ & --- \\
+      Roadside Severity: Pole $\leq$5m        & $\checkmark$ & --- \\
+      Roadside Severity: Ditch $\leq$1m       & ---        & --- \\
+      Roadside Severity: Ditch >10m           & ---        & $\checkmark$ \\
+      Roadside Severity: Other                & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$1m        & ---        & --- \\
+      Roadside Severity: Ditch $\leq$5m       & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$10m       & ---        & --- \\
+      Roadside Severity: Ditch $\leq$10m      & ---        & --- \\
+      Roadside Severity: Pole >10m            & ---        & --- \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Curvature: Straight is the omitted reference category for the four mutually exclusive curvature dummies and is not itself a candidate. Interaction Volume: 100+ veh/day was dropped from $\mathcal{J}$ before search due to near-zero variance in the analysis sample.
+\end{table}
+
+\input{sa_best_nm.tex}
+
+\input{sa_best_crash.tex}
+
+\input{hb_de_best_nm.tex}
+
+\input{hb_de_best_crash.tex}
+
+% ---- Cross-solver validation: SparseEA-AGDS (HPC job 25256286, N=10,780) ----
+% HB replicates the DE benchmark exactly (penalised BIC 97,771.38, 14 vars);
+% crash lands within 9.1 penalised-BIC units (33,533.23 vs 33,524.07, +IV_L p=0.080).
+\begin{table}[!ht]
+  \centering
+  \caption{SparseEA-AGDS vs.\ DE benchmarks (full $N=10{,}780$ sample, penalised BIC).}\label{tab:sparseaagds_vs_de}
+  \begin{tabular}{lrrrrrc}
+    \toprule
+    Response / solver & \#vars & LL & BIC & $k$ & penalised BIC & insig. \\
+    \midrule
+    HB, DE benchmark & 14 & $-48{,}811.41$ & $97{,}771.38$ & 16 & $97{,}771.38$ & 0/14 \\
+    HB, SparseEA-AGDS & 14 & $-48{,}811.41$ & $97{,}771.38$ & 16 & $97{,}771.38$ & 0/14 \\
+    Crash, DE benchmark & 10 & $-16{,}706.32$ & $33{,}524.07$ & 12 & $33{,}524.07$ & 0/10 \\
+    Crash, SparseEA-AGDS & 11 & $-16{,}704.76$ & $33{,}530.23$ & 13 & $33{,}533.23$ & 1/11 \\
+    \bottomrule
+  \end{tabular}
+  \begin{minipage}{0.95\linewidth}\footnotesize\emph{Note:} Source \texttt{sparseaagds\_vs\_de.csv} (HPC job 25256286).\end{minipage}
+\end{table}
+
+\input{hb_sparseaagds_best_nm.tex}
+
+\input{hb_sparseaagds_best_crash.tex}
+
+\input{local_model_comparison.tex}
+
+\begin{table}[!ht]
+  \caption{Hypothesis testing: Best Parameter-Role Assignment (subsample $N=4{,}000$)}\label{tab:mcr}
+  \begin{center}
+    \begin{tabular}{lp{3.9cm}p{3.2cm}p{3.0cm}}
+      \toprule
+      Response (subsample BIC) & Fixed & Random-Independent & Random-Correlated \\
+      \midrule
+      HB & AADT, Speed Limit, Skid Resistance, Intersection Present, Speed Diff.: $>$24\%, Interact.\ Volume: Very Low & Intersection Conflict, Interact.\ Volume: Medium & Parking Access (Comm.), RdSev: Other, RdSev: Ditch $\leq$5m \\
+      Crash & AADT, Intersection Present, Median Safety Barrier, Speed Diff.: nil\% & Speed Diff.: 1--24\%, RdSev: Ditch $>$10m & Speed Limit, RdSev: Ditch $\leq$5m \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Both searches retained NB dispersion. This step searches only over parameter roles (fixed / random-independent / random-correlated); latent-class mixture models were not part of the search space (single-class specification throughout). Unlike earlier role searches on this dataset, both responses now select non-empty random-correlated blocks.
+\end{table}
+
+\input{hb_final_spec_nm.tex}
+
+\input{hb_final_spec_crash.tex}
+
+\input{pruned_specs.tex}
+
+\input{hb_proportionality.tex}
+
+\input{hb_placebo_calibration.tex}
+
+\input{hb_specification_transfer.tex}
+
+\input{hb_encompassing.tex}
+
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}780$, IFM estimation)}\label{tab:copula_ifm}
+  \begin{center}
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      Model & $\hat\theta$ & $\log L_{\text{joint}}$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Independence (sum of 2 NB) & --- & $-$70,035.5 & 140,488.8 & 0 & --- & --- \\
+      Frank copula & 1.000 & $-$129,364.1 & 259,155.3 & $+$118,666.6 & $-$118,657.3 & 1.00 \\
+      Normal (best of 3) & 0.300 & $-$129,203.8 & 258,834.8 & $+$118,346.0 & $-$118,336.7 & 1.00 \\
+      Kimeldorf--Sampson & 0.500 & $-$129,439.8 & 259,306.6 & $+$118,817.9 & $-$118,808.6 & 1.00 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Kimeldorf--Sampson is a Clayton-family copula. Independence uses the sum of the two final-specification marginal NB log-likelihoods ($k=45$; copula models add one dependence parameter, $k=46$).
+\end{table}
+
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}302$, Joint MLE)}\label{tab:copula_joint}
+  \begin{center}
+    \begin{tabular}{lrrrrrrc}
+      \toprule
+      Copula & $\hat\theta$ & LL & BIC & $\Delta$BIC & LR & $p$ & Converged \\
+      \midrule
+      Independence & --- & $-$49,066.5 & 98,327.1 & 0 & --- & --- & --- \\
+      Frank & 1.023 & $-$54,197.5 & 108,598.2 & $+$10,271.2 & $-$10,261.9 & 1.00 & N \\
+      Normal (best of 3) & $-$0.266 & $-$51,475.7 & 103,154.6 & $+$4,827.6 & $-$4,818.3 & 1.00 & N \\
+      Kimeldorf--Sampson & 2.276 & $-$53,818.9 & 107,841.1 & $+$9,514.1 & $-$9,504.8 & 1.00 & N \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+\begin{table}[!ht]
+  \caption{Crash Prediction: Marginal NB vs.\ Copula-Conditional ($N=10{,}302$, IFM Kimeldorf)}\label{tab:copula_pred}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Metric & Marginal NB & Copula-Conditional & $\Delta$ \\
+      \midrule
+      Pearson $r$ & 0.39& 0.42& $+$0.028\\
+      Spearman $\rho$ & 0.37& 0.38& $+$0.011\\
+      MAE & 1.65& 1.71& $+$0.062\\
+      RMSE & 2.88& 2.48& $-$0.40\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+\input{hb_bivariate_latent.tex}
+
+\input{hb_bivariate_copula.tex}
+
+\input{hb_category_copula.tex}
+
+% ---- per-severity category NB models (full coefficient tables) ----
+\input{hb_category_hb_candidate.tex}
+\input{hb_category_hb_critical.tex}
+\input{hb_category_hb_extreme.tex}
+
+\input{hb_transferability.tex}
+
+\input{hb_synthesis_evidence.tex}
+
+\input{best_models_summary.tex}
+
+\input{risk_calibration.tex}
+
+\input{oos_validation.tex}
+
+\input{hb_state_space.tex}

@@ -1,0 +1,41 @@
+n_common,names,k,r,R2,arm,rep,seconds,sum_y
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7598306287621185,0.9973858374944111,0.9708183411692048,A_crash_mean,0,43.6,5340192.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),1.049906404328643,0.9253628405422846,0.8525380060191092,A_crash_mean,1,46.0,1333507.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8496512763338187,0.9987039528556558,0.9964167035633632,A_crash_mean,2,41.5,982594.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8416380302919628,0.9984500541256244,0.9884926583056495,A_crash_mean,3,41.0,1388298.0
+3,Annual Avg Daily Traffic (AADT); Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),1.0504019565735128,0.996147694550337,0.9174362230156828,A_crash_mean,4,42.3,1294783.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7786860271952885,0.9868856692207728,0.9727927243964386,A_crash_mean,5,44.0,1404889.0
+3,Annual Avg Daily Traffic (AADT); Intersection Present; Speed Limit (km/h),1.0070853240199211,0.9820174009262669,0.9663619538898897,A_crash_mean,6,41.9,1347540.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8094709079033939,0.9855230613133357,0.8928790489738129,A_crash_mean,7,51.0,4601407.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7867488359821818,0.9794449857590499,0.9515001524115451,A_crash_mean,8,46.6,1008231.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8314157810043866,0.9929668847435433,0.9814022451025967,A_crash_mean,9,43.3,1173562.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),1.2026255771315542,0.9758379141419039,0.8812466132629105,A_crash_mean,10,44.2,1226328.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.6934001201188886,0.9850102938309153,0.9687970552836079,A_crash_mean,11,46.9,877540.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.9816595256288493,0.9981177561109374,0.9925989329447005,A_crash_mean,12,43.6,1324779.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),1.005354018492135,0.9862967181070285,0.947794337009858,A_crash_mean,13,49.5,703971.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8237368425784072,0.9783314243101433,0.9271130851751715,A_crash_mean,14,43.4,1740720.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.8322514292272581,0.9711324598186576,0.9435323037111937,A_crash_mean,15,47.5,1040480.0
+3,Annual Avg Daily Traffic (AADT); Intersection Present; Speed Limit (km/h),0.7792907138359445,0.9883425760923084,0.9726320090558064,A_crash_mean,16,45.6,1396216.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7229128555889015,0.9698878971083027,0.9250742198351141,A_crash_mean,17,42.8,892036.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),1.0105197053397248,0.976599769647945,0.9539030535326041,A_crash_mean,18,42.7,1121942.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7681568282092803,0.9954840739997561,0.9841226197459121,A_crash_mean,19,41.1,948503.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,0,40.8,1287626.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,1,38.5,1248582.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,2,42.6,1487307.0
+2,Annual Avg Daily Traffic (AADT); Intersection Present,0.6460291455557733,1.0,0.3791011015538236,B_exposure_only,3,43.7,1159713.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,4,49.2,2017194.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,5,43.3,1789122.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,6,43.7,1352927.0
+2,Annual Avg Daily Traffic (AADT); Speed Limit (km/h),0.9600700642391732,0.9999999999999999,0.8675693521673806,B_exposure_only,7,47.6,1727021.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,8,46.8,1107166.0
+2,Annual Avg Daily Traffic (AADT); Speed Limit (km/h),0.880712499643293,1.0,0.8577519882735247,B_exposure_only,9,50.3,1713848.0
+2,Annual Avg Daily Traffic (AADT); Intersection Present,0.8010666346980893,1.0,0.9871703170814418,B_exposure_only,10,46.1,1218151.0
+4,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m; Speed Limit (km/h),0.7086056505158221,0.9431095411984282,0.6654033510474306,B_exposure_only,11,44.5,613721.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,12,41.3,1423522.0
+3,Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\leq$5m,0.7228805381048689,0.8837668135629762,0.7105655542671332,B_exposure_only,13,41.4,1149142.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,14,38.6,896882.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,15,42.0,2036795.0
+2,Annual Avg Daily Traffic (AADT); Intersection Present,0.8362616247369917,1.0,0.5073431105430946,B_exposure_only,16,43.8,922151.0
+2,Annual Avg Daily Traffic (AADT); Speed Limit (km/h),0.6427205712431431,1.0,0.3648102647399113,B_exposure_only,17,42.6,1434503.0
+1,Annual Avg Daily Traffic (AADT),,,,B_exposure_only,18,45.0,1145570.0
+2,Annual Avg Daily Traffic (AADT); Roadside Severity: Ditch $\leq$5m,0.8055400180123471,1.0,0.6945411404060327,B_exposure_only,19,42.4,1560321.0

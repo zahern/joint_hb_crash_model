@@ -1,0 +1,48 @@
+# --- Large private data (kept out of GitHub; largest is 4.9 GB) ---
+hard_braking_events.csv
+hard_braking_events_year.csv
+hb_state_space_prediction.csv
+SEQ_Expected_Crashes_with_HardBraking.csv
+eb_posterior.csv
+eb_searched_posterior.csv
+copula_conditional_predictions.csv
+data_cleaned.csv
+near_miss_ecf.csv
+near_miss_hb_ecf.csv
+near_miss_hb_ecf_year.csv
+near_miss_hb_panel_year.csv
+
+# --- Other data and binary bundles ---
+*.gpkg
+*.npz
+*.omx
+*.zip
+SEQ_maps/
+
+# --- Run artefacts ---
+*.o[0-9]*
+.nck_run_stamp
+*.prev
+_texbuild/
+venv/
+__pycache__/
+*.pyc
+
+# --- LaTeX build products ---
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+preprint_main.pdf
+preprint_main.out
+supplement_main.out
+
+# --- Backups and editor/tool folders ---
+*.bak
+*.vendored_bak
+*~
+.claude/
+.freebuff/

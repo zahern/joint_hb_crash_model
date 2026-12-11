@@ -1,0 +1,13 @@
+% State-space temporal figures
+% (moved here from back_figures.tex so the figures appear in order).
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_state_space_trace_hourly.png}
+  \caption{State-space crash-risk estimation (\S\ref{sec:state-space}). Top: estimated hourly latent crash risk $\hat\theta_t$ (blue line) with 95\% confidence band (shaded) from the Kalman filter applied to calendar-deseasonalised hourly hard-braking counts across 13{,}400 spatial grid cells, December 2024--April 2026 (10{,}912 clock-hours). Bottom: observed hourly HB event counts. The smoothed $\hat\theta_t$ ranges from $-0.75$ to $+0.32$ on the log-count scale (SD $0.07$), i.e.\ deviation from the day-of-week $\times$ hour calendar norm.}\label{fig:ss_trace}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{hb_state_space_temporal.png}
+  \caption{Temporal hard-braking risk patterns from the state-space model (\S\ref{sec:state-space}). (a) Hour-of-day risk profile: peak at 15:00, trough at 02:00. (b) Day-of-week risk profile: Tuesday peak, Sunday trough ($\approx$36\% lower than Monday). Fixed effects from the NB2 temporal model with DE-selected covariates.}\label{fig:ss_temporal}
+\end{figure}

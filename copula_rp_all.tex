@@ -1,0 +1,16 @@
+\begin{table}[!ht]
+  \caption{Copula dependence with random-parameter NB margins (IFM, $N=10{,}780$)}\label{tab:copula_rp}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Model & $\log L$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Frank (RP margins) & -4,606,828.0 & 9,214,129.6 & +8,858,897.0 & -8,858,887.7 & 1.000 \\
+      Gaussian (RP margins) & -2,752,105.8 & 5,504,685.2 & +5,149,452.5 & -5,149,443.3 & 1.000 \\
+      Kimeldorf--Sampson (RP margins) & -4,606,673.1 & 9,213,819.7 & +8,858,587.1 & -8,858,577.8 & 1.000 \\
+      Joe (RP margins) & -4,601,622.3 & 9,203,718.2 & +8,848,485.6 & -8,848,476.3 & 1.000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Margins are the random-parameter NB fits of \Cref{tab:rp_check}. Floored evaluations: Frank=6632, Gaussian=3790, Kimeldorf--Sampson=6632, Joe=6627.
+\end{table}

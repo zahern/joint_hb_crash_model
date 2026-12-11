@@ -1,0 +1,14 @@
+{
+  "ref": {
+    "n_common": 4,
+    "names": "Annual Avg Daily Traffic (AADT); Intersection Present; Roadside Severity: Ditch $\\leq$5m; Speed Limit (km/h)",
+    "k": 1.0049313062726273,
+    "r": 0.8971081924015653,
+    "R2": 0.7460241493823327
+  },
+  "alpha_crash": 18.147651482122125,
+  "alpha_hb": 70.5379720119043,
+  "obs_crash": 19716.0,
+  "obs_hb": 1415932.0,
+  "reps": 20
+}

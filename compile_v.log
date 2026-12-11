@@ -1,0 +1,517 @@
+Latexmk: This is Latexmk, John Collins, 25 October 2018, version: 4.61.
+Rule 'bibtex preprint_main': The following rules & subrules became out-of-date:
+      'bibtex preprint_main'
+------------
+Run number 1 of rule 'bibtex preprint_main'
+------------
+------------
+Running 'bibtex  "preprint_main"'
+------------
+Latexmk: applying rule 'bibtex preprint_main'...
+For rule 'bibtex preprint_main', running '&run_bibtex(  )' ...
+This is BibTeX, Version 0.99d (MiKTeX 2.9.6840 64-bit)
+The top-level auxiliary file: preprint_main.aux
+The style file: unsrtnat.bst
+Database file #1: trb_template.bib
+Warning--empty institution in Dingus2006TheExperiment
+(There was 1 warning)
+Rule 'pdflatex': File changes, etc:
+   Changed files, or newly in use since previous run(s):
+      'preprint_main.tex'
+------------
+Run number 1 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -recorder  "preprint_main.tex"'
+------------
+Latexmk: applying rule 'pdflatex'...
+This is pdfTeX, Version 3.14159265-2.6-1.40.19 (MiKTeX 2.9.6840 64-bit)
+entering extended mode
+(preprint_main.tex
+LaTeX2e <2018-04-01> patch level 5
+("C:\Program Files\MiKTeX 2.9\tex\latex\extsizes\extarticle.cls"
+Document Class: extarticle 1996/10/08 v1.0 Non Standard LaTeX document class
+("C:\Program Files\MiKTeX 2.9\tex\latex\extsizes\size8.clo")
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\exscale.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\import\import.sty") (local.sty
+("C:\Program Files\MiKTeX 2.9\tex\latex\ms\ragged2e.sty"
+
+LaTeX Warning: Command \@arrayparboxrestore  has changed.
+               Check if current package is valid.
+
+("C:\Program Files\MiKTeX 2.9\tex\latex\ms\everysel.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\footmisc\footmisc.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\tools\multicol.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\comment\comment.sty"
+Excluding comment 'comment')
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\color.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics-cfg\color.cfg")
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics-def\pdftex.def")
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\dvipsnam.def"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\changepage\changepage.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\setspace\setspace.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\enumitem\enumitem.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\lineno\lineno.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\xcolor\xcolor.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics-cfg\color.cfg")
+("C:\Program Files\MiKTeX 2.9\tex\latex\colortbl\colortbl.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\tools\array.sty")))
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\graphicx.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\keyval.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\graphics.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\trig.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics-cfg\graphics.cfg")))
+("C:\Program Files\MiKTeX 2.9\tex\latex\caption\caption.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\caption\caption3.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\grffile.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\ifpdf.sty")
+("C:\Program Files\MiKTeX 2.9\tex\generic\ifxetex\ifxetex.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\kvoptions.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\ltxcmds.sty")
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\kvsetkeys.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\infwarerr.sty")
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\etexcmds.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\ifluatex.sty"))))
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\pdftexcmds.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\pdflscape.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\graphics\lscape.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\caption\subcaption.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\booktabs\booktabs.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\tools\longtable.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\montserrat\montserrat.sty"
+`montserrat' v1.01, 2017/02/26 Style file for Montserrat and Alternates (msharp
+e) ("C:\Program Files\MiKTeX 2.9\tex\latex\base\fontenc.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\ly1\ly1enc.def"
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\ly1enc.dfu"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\t1enc.def")
+("C:\Program Files\MiKTeX 2.9\tex\latex\psnfss\t1ptm.fd"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\textcomp.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\ts1enc.def"
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\ts1enc.dfu")))
+("C:\Program Files\MiKTeX 2.9\tex\latex\mweights\mweights.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\fontaxes\fontaxes.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\xkeyval\xkeyval.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\xkeyval\xkeyval.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\xkeyval\xkvutils.tex")))
+
+LaTeX Font Warning: Font shape `T1/cmr/l/n' undefined
+(Font)              using `T1/cmr/m/n' instead on input line 81.
+
+) ("C:\Program Files\MiKTeX 2.9\tex\latex\amsmath\amsmath.sty"
+For additional information on amsmath, use the `?' option.
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsmath\amstext.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsmath\amsgen.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsmath\amsbsy.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsmath\amsopn.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\mathtools\mathtools.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\tools\calc.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\mathtools\mhsetup.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\jknappen\mathrsfs.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\was\gensymb.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\csquotes\csquotes.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\etoolbox\etoolbox.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\csquotes\csquotes.def")
+("C:\Program Files\MiKTeX 2.9\tex\latex\csquotes\csquotes.cfg"))
+("C:\Program Files\MiKTeX 2.9\tex\generic\babel\babel.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\babel\switch.def")
+*************************************
+* Local config file bblopts.cfg used
+*
+("C:\Program Files\MiKTeX 2.9\tex\latex\arabi\bblopts.cfg")
+("C:\Program Files\MiKTeX 2.9\tex\latex\babel-english\english.ldf"
+("C:\Program Files\MiKTeX 2.9\tex\generic\babel\babel.def"
+("C:\Program Files\MiKTeX 2.9\tex\generic\babel\txtbabel.def"))))
+("C:\Program Files\MiKTeX 2.9\tex\latex\titlesec\titlesec.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\natbib\natbib.sty")
+(C:\Users\ahernz\AppData\Roaming\MiKTeX\2.9\tex\latex\orcidlink\orcidlink.sty
+("C:\Program Files\MiKTeX 2.9\tex\latex\hyperref\hyperref.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\hobsub-hyperref.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\hobsub-generic.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\auxhook.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\hyperref\pd1enc.def")
+("C:\Program Files\MiKTeX 2.9\tex\latex\00miktex\hyperref.cfg")
+("C:\Program Files\MiKTeX 2.9\tex\latex\url\url.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\hyperref\hpdftex.def"
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\rerunfilecheck.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\frontendlayer\tikz.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\basiclayer\pgf.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\utilities\pgfrcs.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfutil-common.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfutil-common-lists.te
+x")) ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfutil-latex.def"
+("C:\Program Files\MiKTeX 2.9\tex\latex\ms\everyshi.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfrcs.code.tex"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\basiclayer\pgfcore.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\systemlayer\pgfsys.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgfsys.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfkeys.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfkeysfiltered.code.te
+x")) ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgf.cfg")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgfsys-pdftex.def"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgfsys-common-pdf.def
+")))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgfsyssoftpath.code.t
+ex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\systemlayer\pgfsysprotocol.code.t
+ex")) ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcore.code.tex
+" ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmath.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathcalc.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathutil.code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathparser.code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.basic.code.
+tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.trigonometr
+ic.code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.random.code
+.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.comparison.
+code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.base.code.t
+ex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.round.code.
+tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.misc.code.t
+ex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfunctions.integerarit
+hmetics.code.tex")))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmathfloat.code.tex"))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorepoints.code.tex
+")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorepathconstruct.c
+ode.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorepathusage.code.
+tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorescopes.code.tex
+")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoregraphicstate.co
+de.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoretransformations
+.code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorequick.code.tex"
+)
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoreobjects.code.te
+x")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorepathprocessing.
+code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorearrows.code.tex
+")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoreshade.code.tex"
+) ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoreimage.code.te
+x"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoreexternal.code.t
+ex"))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorelayers.code.tex
+")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcoretransparency.co
+de.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\basiclayer\pgfcorepatterns.code.t
+ex")))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\modules\pgfmoduleshapes.code.tex"
+) ("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\modules\pgfmoduleplot.code.tex"
+)
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\compatibility\pgfcomp-version-0-65.
+sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\compatibility\pgfcomp-version-1-18.
+sty")) ("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\utilities\pgffor.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\utilities\pgfkeys.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgfkeys.code.tex"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\pgf\math\pgfmath.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmath.code.tex"))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\utilities\pgffor.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\math\pgfmath.code.tex")))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\frontendlayer\tikz\tikz.code.tex"
+
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\libraries\pgflibraryplothandlers.
+code.tex")
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\modules\pgfmodulematrix.code.tex"
+)
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\frontendlayer\tikz\libraries\tikz
+librarytopaths.code.tex")))
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\frontendlayer\tikz\libraries\tikz
+librarysvg.path.code.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\libraries\pgflibrarysvg.path.code
+.tex"
+("C:\Program Files\MiKTeX 2.9\tex\generic\pgf\modules\pgfmoduleparser.code.tex"
+)))) ("C:\Program Files\MiKTeX 2.9\tex\latex\cleveref\cleveref.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\placeins\placeins.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\geometry\geometry.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\geometry\geometry.cfg"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsfonts\amssymb.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsfonts\amsfonts.sty"))
+(preprint_main.aux) ("C:\Program Files\MiKTeX 2.9\tex\latex\ly1\ly1ptm.fd")
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\ts1cmr.fd")
+("C:\Program Files\MiKTeX 2.9\tex\latex\montserrat\t1montserrat-tlf.fd")
+ABD: EverySelectfont initializing macros
+("C:\Program Files\MiKTeX 2.9\tex\context\base\supp-pdf.mkii"
+[Loading MPS to PDF converter (version 2006.09.02).]
+) ("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\epstopdf-base.sty"
+("C:\Program Files\MiKTeX 2.9\tex\latex\oberdiek\grfext.sty"))
+("C:\Program Files\MiKTeX 2.9\tex\latex\caption\ltcaption.sty")
+("C:\Program Files\MiKTeX 2.9\tex\latex\hyperref\nameref.sty"
+("C:\Program Files\MiKTeX 2.9\tex\generic\oberdiek\gettitlestring.sty"))
+(preprint_main.out) (preprint_main.out) ABD: EveryShipout initializing macros
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+
+LaTeX Font Warning: Font shape `T1/Montserrat-TLF/bold/n' undefined
+(Font)              using `T1/Montserrat-TLF/m/n' instead on input line 53.
+
+("C:\Program Files\MiKTeX 2.9\tex\latex\jknappen\ursfs.fd")
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsfonts\umsa.fd")
+("C:\Program Files\MiKTeX 2.9\tex\latex\amsfonts\umsb.fd")
+("C:\Program Files\MiKTeX 2.9\tex\latex\montserrat\ts1montserrat-tlf.fd")
+Overfull \hbox (0.43842pt too wide) in paragraph at lines 63--64
+\T1/Montserrat-TLF/l/n/8 fies the marginal con-tri-bu-tion of such near-miss da
+ta be-yond what road ge-om-e-try alone ex-plains. A network-wide dataset of 10,
+780 
+
+Overfull \hbox (1.91835pt too wide) in paragraph at lines 69--70
+\T1/Montserrat-TLF/l/n/8 Road trauma re-mains a crit-i-cal pub-lic health is-su
+e in Aus-tralia. In the 2018--2019 pe-riod alone, 39,755 in-di-vid-u-als were h
+os-pi-talised, 
+
+Overfull \hbox (0.93837pt too wide) in paragraph at lines 71--72
+\T1/Montserrat-TLF/l/n/8 oc-cur at fre-quen-cies 10--15 times higher than ac-tu
+al crashes and may pro-vide lead-ing in-di-ca-tors of un-der-ly-ing safety risk
+$[]$. In a com- 
+[1{C:/Users/ahernz/AppData/Local/MiKTeX/2.9/pdftex/config/pdftex.map}]
+Overfull \hbox (0.40636pt too wide) in paragraph at lines 81--89
+\T1/Montserrat-TLF/l/n/8 likely causally an-tecedents. That is, the same la-ten
+t un-der-ly-ing con-di-tions (e.g., road ge-om-e-try, traf-fic flow dy-nam-ics,
+ driver be-haviour) 
+[2] [3] [4]
+Overfull \hbox (0.20862pt too wide) in paragraph at lines 274--275
+[]\T1/Montserrat-TLF/bold/n/8 Crash Data\T1/Montserrat-TLF/l/n/8 : Ob-served cr
+ash counts per seg-ment (5-year av-er-age) and ref-er-ence crash-count pre-dic-
+tions from mod-els cal-i-brated 
+(tab_segstats.tex) [5] [6]
+("C:\Program Files\MiKTeX 2.9\tex\latex\base\t1cmtt.fd")
+
+LaTeX Font Warning: Font shape `T1/cmtt/l/n' undefined
+(Font)              using `T1/cmtt/m/n' instead on input line 362.
+
+[7]
+Overfull \hbox (12.46645pt too wide) in paragraph at lines 383--385
+\T1/Montserrat-TLF/l/n/8 where $\OML/cmm/m/it/8 []$ \T1/Montserrat-TLF/l/n/8 i
+s the mean co-ef-fi-cient across seg-ments, the sum-ma-tion over $\OML/cmm/m/it
+/8 []\OT1/cmr/m/n/8 (\OML/cmm/m/it/8 j[]\OT1/cmr/m/n/8 ) = \OML/cmm/m/it/8 j$ 
+\T1/Montserrat-TLF/l/n/8 is the heterogeneity-in-means shift, $\OML/cmm/m/it/8 
+[] []\OT1/cmr/m/n/8 (\OML/cmm/m/it/8 d[]\OT1/cmr/m/n/8 )$ 
+[8] [9] [10] (fig_convergence.tex) [11] [12] [13 <./hb_de_convergence_nm.png>]
+[14 <./hb_de_convergence_crash.png>] (tab_candidate_vars.tex)
+Overfull \hbox (1.59828pt too wide) in paragraph at lines 580--581
+\T1/Montserrat-TLF/l/n/8 The GA-selected fea-ture sub-sets above only de-cide \
+T1/Montserrat-TLF/l/it/8 which \T1/Montserrat-TLF/l/n/8 ex-plana-tory vari-able
+s en-ter the model. To test whether the ef-fect of a given 
+
+Overfull \hbox (0.52069pt too wide) in paragraph at lines 592--593
+\T1/Montserrat-TLF/l/n/8 re-gres-sion. If these pre-dic-tions ren-der the vari-
+ables jointly in-signif-i-cant, hard brak-ing events are a suf-fi-cient statis-
+tic for the crash 
+[15]
+Overfull \hbox (3.1071pt too wide) in paragraph at lines 593--594
+\T1/Montserrat-TLF/l/n/8 start op-ti-mi-sa-tion of $\OML/cmm/m/it/8 $ \T1/Mont
+serrat-TLF/l/n/8 only---following$[]$. A joint-MLE re-fresh ($\OML/cmm/m/it/8 
+[]; []; []; []; $ \T1/Montserrat-TLF/l/n/8 op-ti-mised si-mul-ta-ne-ously) 
+landed ([][]ta-ble 29[][]), 
+[16] (hb_de_best_nm.tex) (hb_de_best_crash.tex) [17]
+(local_model_comparison.tex) [18 <./hb_sparseaagds_convergence_nm.png> <./hb_sp
+arseaagds_convergence_crash.png>]
+Overfull \hbox (21.7943pt too wide) in paragraph at lines 685--686
+\T1/Montserrat-TLF/l/n/8 crashes through severity-stratified con-ver-sion fac-t
+ors rather than event fre-quen-cies them-selves$[]$. It re-in-forces the pa-per
+'s complementary- 
+(eb_search_mcr_role.tex) [19] (pruned_specs.tex)
+Overfull \hbox (4.04817pt too wide) in paragraph at lines 705--706
+\T1/Montserrat-TLF/l/n/8 cient ta-bles (\T1/cmtt/l/n/8 hb_final_spec_nm.tex\T1/
+Montserrat-TLF/l/n/8 , \T1/cmtt/l/n/8 hb_final_spec_crash.tex\T1/Montserrat-TLF
+/l/n/8 ) are there-fore re-tired to the sup-ple-ment (see \T1/cmtt/l/n/8 run_re
+fit_significant.pbs\T1/Montserrat-TLF/l/n/8 : 
+
+Overfull \hbox (6.24251pt too wide) in paragraph at lines 705--706
+\T1/Montserrat-TLF/l/n/8 lems$[]$. That re-fit landed with no ad-mis-si-ble RP 
+spec-i-fi-ca-tion (RE-JECT/REJECT), and ev-ery sub-se-quent struc-tured RP arm-
+--including 
+(hb_final_spec_fixed_nm.tex) (hb_final_spec_fixed_crash.tex) (bayes_hb.tex)
+(bayes_crash.tex) [20] (hb_year_provenance.tex) [21] (best_models_master.tex)
+Overfull \hbox (327.25908pt too wide) in paragraph at lines 2--738
+ [][] 
+
+Overfull \hbox (1.01974pt too wide) in paragraph at lines 740--741
+[]\T1/Montserrat-TLF/l/n/8 The con-sol-i-dated [][]ta-ble 18[][] re-ports all t
+hree trans-fer-abil-ity designs---random $\OML/cmm/m/it/8 K$\T1/Montserrat-TLF/
+l/n/8 -fold held-out pre-dic-tion, leave-one-LGA-out ge-o-graphic 
+
+Overfull \hbox (15.57861pt too wide) in paragraph at lines 747--748
+\T1/Montserrat-TLF/l/n/8 ited states so en-er-gies are comparable)---and pro-po
+ses sym-met-ric single-variable tog-gles, ac-cept-ing with prob-a-bil-ity $[]\O
+MS/cmsy/m/n/8 f\OT1/cmr/m/n/8 1\OML/cmm/m/it/8 ; []\OT1/cmr/m/n/8 (\OMS/cmsy/m/
+n/8  \OT1/cmr/m/n/8 \OML/cmm/m/it/8 E=T\OT1/cmr/m/n/8 )\OMS/cmsy/m/n/8 g$ 
+
+Overfull \hbox (8.77274pt too wide) in paragraph at lines 749--750
+\T1/Montserrat-TLF/l/n/8 Dif-fer-en-tial $\OML/cmm/m/it/8 >$\T1/Montserrat-TLF/
+l/n/8 24%, Road-side Sever-ity: Ditch $\OMS/cmsy/m/n/8 $\T1/Montserrat-TLF/l/n
+/8 5m) and six of the eight se-lected crash vari-ables (AADT, Speed Limit, In-t
+er-sec-tion Present, 
+[22]
+Overfull \hbox (3.57236pt too wide) in paragraph at lines 751--752
+\OT1/cmr/m/n/8 0\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 33$ \T1/Montserrat-TLF/l/n/8 cr
+ashes; inclusion-probability rank cor-re-la-tion $\OT1/cmr/m/n/8 0\OML/cmm/m/it
+/8 :\OT1/cmr/m/n/8 30$\T1/Montserrat-TLF/l/n/8 /$\OT1/cmr/m/n/8 0\OML/cmm/m/it/
+8 :\OT1/cmr/m/n/8 40$ \T1/Montserrat-TLF/l/n/8 against the full-sample walk), r
+e-in-forc-ing that ex-act vari-able membership--- 
+(fig_randomwalk.tex) (hb_randomwalk.tex) [23 <./hb_randomwalk_trace.png>]
+(hb_state_space.tex) [24] (fig_state_space.tex) [25 <./hb_state_space_trace_hou
+rly.png>] (fig_coef_prop.tex) [26 <./hb_state_space_temporal.png>]
+(hb_specification_transfer.tex) (hb_encompassing.tex) [27 <./hb_coefficient_pro
+portionality.png>]
+Overfull \hbox (32.79971pt too wide) in paragraph at lines 821--822
+\T1/Montserrat-TLF/l/n/8 (plain-NB) pro-por-tion-al-ity/transfer di-ag-nos-tics
+, and the de-pen-dence LRs. The ear-lier condensed-margin IFM com-par-i-son (\T
+1/cmtt/l/n/8 tab_copula_ifm.tex\T1/Montserrat-TLF/l/n/8 ), 
+(joint_hb_crash.tex) (joint_linkage.tex) (copula_identity.tex) [28]
+(eb_search_joint_best.tex
+Overfull \hbox (207.59029pt too wide) in paragraph at lines 5--11
+ [] 
+)
+Overfull \hbox (1.55571pt too wide) in paragraph at lines 835--839
+\T1/cmtt/l/n/8 eb_v154_joint \T1/Montserrat-TLF/l/n/8 26527757, exit 0; [][]ta-
+ble 26[][] shows the pro-moted win-ner). Gum-bel again won de-ci-sively on the 
+joint BIC: best $\OT1/cmr/m/n/8 132[]297\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 6$ 
+(joint_mask_refit_hb.tex) (joint_mask_refit_crash.tex) [29]
+
+LaTeX Warning: Text page 30 contains only floats.
+
+[30 <./eb_search_convergence_joint_gumbel.png>] (fig_joint.tex) (joint_mle.tex)
+ [31 <./eb_search_convergence_joint.png> <./joint_hb_crash.png>]
+(hb_bivariate_latent.tex)
+Overfull \hbox (4.9955pt too wide) in paragraph at lines 903--904
+\T1/Montserrat-TLF/l/n/8 pected 3--4 re-tained co-vari-ates). The full category
+-level co-ef-fi-cient ta-bles (\T1/cmtt/l/n/8 hb_category_hb_candidate.tex\T1/M
+ontserrat-TLF/l/n/8 , \T1/cmtt/l/n/8 hb_category_hb_critical.tex\T1/Montserrat-
+TLF/l/n/8 , 
+(hb_category_copula.tex) (hb_category_hb_extreme_refit.tex) [32]
+(copula_tier_mix.tex) (hb_category_hb_critical_refit.tex)
+Overfull \hbox (4.47926pt too wide) in paragraph at lines 920--921
+[]\T1/Montserrat-TLF/l/n/8 Leave-one-LGA-out spa-tial trans-fer-abil-ity of the
+ crash spec-i-fi-ca-tion is poor (mean trans-fer in-dex TI $\OT1/cmr/m/n/8 = \O
+MS/cmsy/m/n/8  \OT1/cmr/m/n/8 2\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 116$\T1/Montserr
+at-TLF/l/n/8 ): the crash model is region- 
+(hb_transferability.tex) [33] (hb_synthesis_evidence.tex) (eb_results.tex
+[34]) [35 <./eb_screening.png>]
+Overfull \hbox (2.90007pt too wide) in paragraph at lines 956--957
+[] []\T1/Montserrat-TLF/bold/n/8 Searched-spec-i-fi-ca-tion pri-ors (re-ported)
+.[] \T1/Montserrat-TLF/l/n/8 Re-estimating the EB prior-mean mod-els on the sea
+rched con-densed spec-i-fi-ca-tions (crash 
+(eb_searched_spf.tex) [36 <./eb_searched_screening.png>]
+Overfull \hbox (0.2978pt too wide) in paragraph at lines 977--978
+\T1/Montserrat-TLF/l/n/8 lift over the net-work av-er-age and cap-tures $\OT1/c
+mr/m/n/8 63\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 1%$ \T1/Montserrat-TLF/l/n/8 of all 
+ob-served crashes, while the safest tenth cap-tures $\OT1/cmr/m/n/8 0\OML/cmm/m
+/it/8 :\OT1/cmr/m/n/8 4%$\T1/Montserrat-TLF/l/n/8 ; the predictive-accuracy 
+(risk_calibration.tex) [37 <./eb_searched_rp_sds_HB.png> <./eb_searched_rp_sds_
+Crash.png>] (oos_validation.tex)
+Overfull \hbox (1.2944pt too wide) in paragraph at lines 997--998
+\T1/Montserrat-TLF/l/n/8 The 2.5 mil-lion times-tamped hard-braking events sup-
+port a tem-po-ral com-ple-ment to the segment-level count mod-els: an exposure-
+ 
+(fig_time_heat.tex) [38 <./hb_time_simple.png>] (hb_time_intervention.tex)
+Overfull \hbox (12.35036pt too wide) in paragraph at lines 1015--1016
+\T1/Montserrat-TLF/l/n/8 Because the hard-braking panel is times-tamped (Jan-ua
+ry 2025--March 2026), its gen-er-at-ing pro-cess can be tested for sta-bil-ity 
+directly--- 
+(temporal_stability.tex) (best_models_summary.tex) [39]
+Overfull \hbox (5.04143pt too wide) in paragraph at lines 1027--1028
+\T1/Montserrat-TLF/l/n/8 aggregate-copula es-ti-ma-tion on DE-specification mar
+-gins (re-tired \T1/cmtt/l/n/8 copula_joe.tex\T1/Montserrat-TLF/l/n/8 ; e.g. Ki
+meldorf--Sampson $\OT1/cmr/m/n/8 $\T1/Montserrat-TLF/l/n/8 BIC$\OT1/cmr/m/n/8 
+= \OMS/cmsy/m/n/8  \OT1/cmr/m/n/8 3[]934$\T1/Montserrat-TLF/l/n/8 , LR$\OT1/cmr
+/m/n/8 = 3[]943\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 0$\T1/Montserrat-TLF/l/n/8 , 
+[40]
+Overfull \hbox (0.25435pt too wide) in paragraph at lines 1042--1043
+[]\T1/Montserrat-TLF/l/n/8 The dom-i-nance of the ref-er-ence count model high-
+lights a fun-da-men-tal ten-sion in safety mod-el-ing: cal-i-brated crash-frequ
+ency count 
+
+Overfull \hbox (1.87036pt too wide) in paragraph at lines 1048--1049
+\T1/Montserrat-TLF/l/n/8 role search ([][]sec-tion 5.4[][]) was re-estimated be
+-yond its orig-i-nal 4,000-row sub-sam-ple as a deep MCR search on the SparseEA
+-searched 
+
+Overfull \hbox (15.55063pt too wide) in paragraph at lines 1048--1049
+\T1/Montserrat-TLF/l/n/8 specs (3 starts, $\OML/cmm/m/it/8 N \OT1/cmr/m/n/8 = 3
+[]000$ \T1/Montserrat-TLF/l/n/8 sub-sam-ple; [][]ta-ble 11[][]), with a version
+-clean re-peat on meta-coun-tre-gres-sor 1.0.154 landed (HPC job \T1/cmtt/l/n/8
+ eb_v154_mcr 
+[41]
+Overfull \hbox (3.97435pt too wide) in paragraph at lines 1055--1057
+[]\T1/Montserrat-TLF/l/n/8 The ex-panded proxy-validity anal-y-sis con-ducted i
+n this pa-per, now in-clud-ing the SparseEA joint struc-ture search ([][]ta-ble
+ 26[][]), a random- 
+
+Overfull \hbox (18.05434pt too wide) in paragraph at lines 1055--1057
+\T1/Montserrat-TLF/l/n/8 level variation---not cap-tured by mod-els with fixed-
+parameters and road ge-o-met-ric fac-tors or the cop-ula link be-tween the two 
+responses--- 
+[42]
+Overfull \hbox (24.78468pt too wide) in paragraph at lines 1060--1061
+[]\T1/Montserrat-TLF/bold/n/8 Scope note. \T1/Montserrat-TLF/l/n/8 The latent-c
+lass mem-ber-ship roles ($\OML/cmm/m/it/8 r[] \OMS/cmsy/m/n/8 2 f\OT1/cmr/m/n/8
+ 7\OML/cmm/m/it/8 ; \OT1/cmr/m/n/8 8\OMS/cmsy/m/n/8 g$\T1/Montserrat-TLF/l/n/8 
+) and the zero-inflation role ($\OML/cmm/m/it/8 r[] \OT1/cmr/m/n/8 = 6$\T1/Mont
+serrat-TLF/l/n/8 ) sup-ported by the gen-eral \T1/cmtt/l/n/8 metacountregressor
+ 
+(preprint_main.bbl
+Underfull \hbox (badness 1838) in paragraph at lines 149--157
+[]\T1/Montserrat-TLF/l/n/6 Thomas A. Din-gus, S. G. Klauer, Vicki L. (Vicki Lew
+is) Neale, A. Pe-tersen, S. E. Lee, J Sud-weeks, M. A. Perez, J. Han-key, D. Ra
+m-sey, S. Gupta, C. Bucher, Zachary R. 
+[43]) [44] (preprint_main.aux)
+
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+
+ )
+(see the transcript file for additional information){C:/Program Files/MiKTeX 2.
+9/fonts/enc/dvips/cm-super/cm-super-t1.enc}{C:/Program Files/MiKTeX 2.9/fonts/e
+nc/dvips/montserrat/zmo_es6tpc.enc}{C:/Program Files/MiKTeX 2.9/fonts/enc/dvips
+/montserrat/zmo_xu4w3w.enc}{C:/Program Files/MiKTeX 2.9/fonts/enc/dvips/montser
+rat/zmo_wieltn.enc}<C:/Program Files/MiKTeX 2.9/fonts/type1/public/montserrat/M
+ontserrat-Light.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/montserrat/
+Montserrat-LightItalic.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/mont
+serrat/Montserrat-Regular.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/a
+msfonts/cm/cmbx6.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/c
+m/cmbx8.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cmextra/cm
+ex7.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cmextra/cmex8.
+pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/P
+rogram Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Program Fi
+les/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Program Files/MiKTe
+X 2.9/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Program Files/MiKTeX 2.9/fon
+ts/type1/public/amsfonts/cmextra/cmmib8.pfb><C:/Program Files/MiKTeX 2.9/fonts/
+type1/public/amsfonts/cm/cmr5.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/publ
+ic/amsfonts/cm/cmr6.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfont
+s/cm/cmr7.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmr8.
+pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/P
+rogram Files/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Program Fi
+les/MiKTeX 2.9/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Program Files/MiKTe
+X 2.9/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Program Files/MiKTeX 2.9/fon
+ts/type1/public/amsfonts/symbols/msam7.pfb><C:/Program Files/MiKTeX 2.9/fonts/t
+ype1/public/amsfonts/symbols/msbm10.pfb><C:/Program Files/MiKTeX 2.9/fonts/type
+1/public/cm-super/sfrm0600.pfb><C:/Program Files/MiKTeX 2.9/fonts/type1/public/
+cm-super/sftt0800.pfb>
+Output written on preprint_main.pdf (44 pages, 2010789 bytes).
+Transcript written on preprint_main.log.
+Latexmk: Found input bbl file 'preprint_main.bbl'
+Latexmk: Log file says output to 'preprint_main.pdf'
+Invalid \0 character in pathname for ftdir: re-tired /T1/cmtt/l/n/8 copula_joe.tex/T1/Montserrat-TLF/l/n/8 ; e.g. Kimeldorf--Sampson $/OT1/cmr/m/n/8 $/T1/Montserrat-TLF/l/n/8 BIC$/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 3[]934$/T1/Montserrat-TLF/l/n/8 , LR$/OT1/cmr at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4782.
+Invalid \0 character in pathname for ftis: re-tired /T1/cmtt/l/n/8 copula_joe.tex/T1/Montserrat-TLF/l/n/8 ; e.g. Kimeldorf--Sampson $/OT1/cmr/m/n/8 $/T1/Montserrat-TLF/l/n/8 BIC$/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 3[]934$/T1/Montserrat-TLF/l/n/8 , LR$/OT1/cmr at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4789.
+Invalid \0 character in pathname for ftdir: mean trans-fer in-dex TI $/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 2/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 116$/T1/Montserr at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4782.
+Invalid \0 character in pathname for ftis: mean trans-fer in-dex TI $/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 2/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 116$/T1/Montserr at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4789.
+Invalid \0 character in pathname for ftdir: re-tired /T1/cmtt/l/n/8 copula_joe.tex/T1/Montserrat-TLF/l/n/8 ; e.g. Kimeldorf--Sampson $/OT1/cmr/m/n/8 $/T1/Montserrat-TLF/l/n/8 BIC$/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 3[]934$/T1/Montserrat-TLF/l/n/8 , LR$/OT1/cmr/m/n/8 = 3[]943/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 0$/T1/Montserrat-TLF/l/n/8 , at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4782.
+Invalid \0 character in pathname for ftis: re-tired /T1/cmtt/l/n/8 copula_joe.tex/T1/Montserrat-TLF/l/n/8 ; e.g. Kimeldorf--Sampson $/OT1/cmr/m/n/8 $/T1/Montserrat-TLF/l/n/8 BIC$/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 3[]934$/T1/Montserrat-TLF/l/n/8 , LR$/OT1/cmr/m/n/8 = 3[]943/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 0$/T1/Montserrat-TLF/l/n/8 , at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4789.
+Invalid \0 character in pathname for ftdir: mean trans-fer in-dex TI $/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 2/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 116$/T1/Montserrat-TLF/l/n/8 at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4782.
+Invalid \0 character in pathname for ftis: mean trans-fer in-dex TI $/OT1/cmr/m/n/8 = /OMS/cmsy/m/n/8 \0/OT1/cmr/m/n/8 2/OML/cmm/m/it/8 :/OT1/cmr/m/n/8 116$/T1/Montserrat-TLF/l/n/8 at C:\Program Files\MiKTeX 2.9\scripts\latexmk\latexmk.pl line 4789.
+=== TeX engine is 'pdfTeX'
+Latexmk: Found bibliography file(s) [trb_template.bib]
+Latexmk: All targets (preprint_main.pdf) are up-to-date
+exit=0

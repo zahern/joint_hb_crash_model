@@ -1,0 +1,7 @@
+model,spearman,PAI10,MAE,RMSE,CITL
+SPF prior (in-sample),0.487,4.63,2.027,8.055,1.0
+EB posterior (in-sample),0.699,6.31,0.689,1.431,0.809
+EB_xfit (out-of-sample),0.887,6.59,0.106,0.369,0.955
+Pois_geo (out-of-sample),0.488,4.68,2.194,10.691,1.043
+NB_geo_rec (out-of-sample),0.498,4.78,2.32,11.174,1.009
+NB_geohb_rec (out-of-sample),0.474,4.59,2.473,11.91,1.01

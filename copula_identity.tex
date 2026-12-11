@@ -1,0 +1,17 @@
+% Auto-populated verdict: run_copula_identity.pbs (job 25280567, metacountregressor 1.0.151).
+\begin{table}[!ht]
+  \caption{Rectangle-vs-marginal identity check (exact gammaln NB2 reference)}\label{tab:copula_identity}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Quantity & HB part & Crash part & Total \\
+      \midrule
+      A: exact marginal sum (gammaln) & $-61{,}950.2$ & $-19{,}281.7$ & $-81{,}231.8$ \\
+      C: scipy pmf-product sum & $-61,950.2$ & $-19{,}281.7$ & $-81{,}231.8$ \\
+      B: independence rectangle (CDF) & $-61,950.2$ & $-19{,}281.7$ & $-81{,}231.8$ \\
+      Gap B$-$A & $+0.0$ & $+0.0$ & $+0.0$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} \texttt{VERDICT: identity holds; rectangle path is sound} (\texttt{copula\_identity.o25280567}). The rectangle implementation is exonerated: exact, pmf-product, and CDF-rectangle likelihoods coincide to the decimal on the same margins. Any gap between rectangle evaluations and separately fitted marginal LLs therefore reflects margin reconstruction (likelihood parameterization across package versions), not the rectangle formula---so rectangle \emph{joint-vs-independence} comparisons on common margins remain valid evidence, while cross-comparisons against external fitted LLs are not.
+\end{table}

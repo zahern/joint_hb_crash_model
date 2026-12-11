@@ -1,0 +1,7 @@
+model,verdict,ok_sd,ok_mean,disp_p
+HB-A-unstruct,REJECT,False,True,0.0
+HB-B-hetmean,REJECT,False,True,0.0
+HB-D-gse,REJECT,False,True,0.0
+Crash-A-unstruct,REJECT,False,True,0.0
+Crash-B-hetmean,REJECT,False,True,0.0
+Crash-D-gse,REJECT,False,True,0.0

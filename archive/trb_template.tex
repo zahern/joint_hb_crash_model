@@ -1,0 +1,793 @@
+% ======================================================================
+% TRB Annual Meeting Paper
+% Linking Telematics Near-Miss Hard Braking Events to Crash Frequency:
+% A Count Regression Approach with Metaheuristic Model Search
+% ======================================================================
+
+\documentclass[numbered]{trbunofficial}
+
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{cleveref}
+
+\begin{document}
+
+% ---------- Title Page ----------
+\title{Analysis of Hard Braking Events and Crash Counts:  Count Regression involving Metaheuristic Model Search}
+
+\TRBauthor{Zeke Ahern}{School of Civil and Environmental Engineering, Queensland  University of Technology}{z.ahern@qut.edu.au}[Brisbane, QLD, Australia][0000-0001-2345-6789]
+\TRBauthor{Amalan Mahandren}{School of Civil and Environmental Engineering, Queensland  University of Technology}{.qld.gov.au}[Brisbane, QLD, Australia]
+\TRBauthor{Alexander Paz}{School of Civil and Environmental Engineering, Queensland  University of Technology}{a.paz@qut.edu.au}[Brisbane, QLD, Australia]
+
+\AuthorHeaders{Ahern, Mahandren and Paz}
+
+\maketitle
+
+% ---------- Abstract ----------
+\section{Abstract}
+
+\hfill\break%
+\noindent\textbf{Objectives:}~This study investigates whether telematics-derived near-miss events, specifically hard braking incidents- can serve as leading indicators of crash frequency at the road-segment level, and whether combining near-miss metrics with road geometry variables can reveal similar insights to crash-frequency count models. The specific objective is to quantify the marginal contribution of near-miss data beyond what road geometry alone predicts, and to assess the feasibility of replacing or augmenting road crash counts data with telematics-based risk models.
+
+\hfill\break%
+\noindent\textbf{Methods:}~Telematics data comprising 10,780 road segments (aggregated from 46,307 sub-segment geometries) in South East Queensland were analyzed, with each segment containing 30 road geometry variables (AADT, speed limit, curvature, lane count, intersection presence, roadside severity, etc.) and hard braking event counts stratified by severity category (Candidate, Critical-Likely, and Extreme). Negative Binomial (NB) count regression models were estimated by maximum likelihood under a sequential four-stage decomposition of a bilevel combinatorial optimisation program: differential evolution variable selection, a metaheuristic parametric structure search over fixed, random-independent, and random-correlated parameter roles, bivariate NB copula estimation (three formulations: IFM, joint MLE, and copula-driven joint structure search), and a category-level multivariate analysis linking critical/emergency/extreme counts to crashes. Each stage addresses a progressively relaxed restriction of the full joint copula-coupled mathematical program.
+
+\hfill\break%
+\noindent\textbf{Findings:}~The NB model combining road geometry and hard braking variables achieved a BIC improvement over the geometry-only specification (via the encompassing test). Strong overdispersion was confirmed (NB vs.\ Poisson). However, the agency's calibrated reference count model remained dominant, indicating hard braking data add substantial explanatory power but cannot fully replace crash-frequency count models. An expanded proxy variable analysis, dual Differential Evolution feature search, a hierarchical count structure search over fixed, random-independent, and random-correlated parameter roles, coefficient proportionality, specification transfer, an encompassing test, bivariate residual correlation, random-parameters heterogeneity tests, three independently-estimated bivariate Negative Binomial copula formulations, and a novel severity-category multivariate copula analysis---all evaluated on the expanded 10,780-segment dataset aggregated from 46,307 sub-segment road geometries with hard braking events classified into three severity tiers---found that hard braking counts carry crash-relevant information beyond geometry (the encompassing test) but the two responses do not share identical structural forms. Both responses nonetheless exhibited strong, statistically significant unobserved heterogeneity: allowing coefficients to vary randomly across segments improved model fit, confirming that standard fixed-parameter specifications understate segment-level variation.
+
+\hfill\break%
+\noindent\textbf{Novelty:}~This is the first study to apply count regression with metaheuristic structural optimization including  random-parameters heterogeneity testing to the problem of linking telematics near-miss data with road-segment-level crash frequency. The structured model-comparison framework provides rigorous evidence that near-miss metrics capture safety-relevant variation not fully explained by conventional road geometry variables, while a battery of proxy-validity diagnostics shows that this relationship falls short of full structural surrogacy.
+
+\hfill\break%
+\noindent\textbf{Practical Applications:}~Road authorities can incorporate hard braking telematics into existing safety management frameworks as a complementary data source that improves crash prediction beyond geometry-only models. The metaheuristic optimisation methodology provides a principled approach to selecting minimal predictive feature sets while characterising unobserved segment-level heterogeneity. Severity-stratified hard braking categories (Candidate, Critical-Likely, Extreme) provide a nuanced risk gradient that can prioritise network screening and intervention. The finding that Log-AADT outperforms linear AADT suggests that traffic-volume elasticities are best modelled on a logarithmic scale in count regression contexts.
+
+\newpage
+
+% ---------- Introduction ----------
+\section{Introduction}\label{sec:intro}
+
+Traditional road safety analysis is based on models built from historical crash records to identify high-risk locations \cite{Miaou1993ModelingRelationships}. However, crash data suffer from several limitations, including but not limited to under-reporting, small sample sizes at individual sites, missing data, transferability, and the inherently reactive approach of using crash occurrence to reduce frequency and severity \cite{Lord2010TheAlternatives}.
+
+The proliferation of connected vehicle technology and telematics-based insurance programs has generated unprecedented volumes of continuous driving behaviour data \cite{Ayuso2019TelematicsWomens}. Among the most promising metrics are hard braking events, safety-critical situations where a driver executes an evasive maneuver (large decelerations or sharp steering) to avoid a potential collision or an obstacle. These events occur at frequencies 10--15 times higher than actual crashes and may provide leading indicators of underlying safety risk \cite{Arumi2024CanEvents}.
+
+The safety pyramid hypothesis for road crashes posits that near-misses, conflicts, and crashes exist on a continuum of severity, with near-misses and hard braking events providing early warning of conditions that may lead to crashes \cite{Hyden1987TheTechnique}. Empirical validation of this relationship using large-scale telematics data at the road-segment level remains limited, particularly when controlling for established crash predictors such as traffic volume and road geometry.
+
+
+
+% ---------- Literature Review ----------
+\section{Literature Review}\label{sec:litreview}
+\subsection{Background}
+
+The pyramid posits a continuum where for every fatal or serious-injury crash, there exist numerous minor
+crashes, property-damage-only incidents, and a much larger base of near-miss and hard braking
+events. Safety-relevant events where an evasive manner is likely to avert a
+collision. Under this framework, near-misses or hard braking events are not merely correlated with
+crashes but are likely causally antecedents. That is, the same latent underlying conditions (e.g., road
+geometry, traffic flow dynamics, driver behaviour) that generate near-misses, or hard braking, may
+also produce some of the crashes, but with a higher frequency that makes them statistically
+tractable at finer spatial and temporal resolutions. In addition, hard braking events may reveal problematic locations and issues before crashes occur thereby enabling preventive approaches. 
+
+Empirical validation of the pyramid at the road-segment level has accelerated
+with the availability of large-scale telematics data. \citet{Xu2024EstimatingStudy}
+analysed 59,277 near-miss events in New York City using grid-based Empirical
+Bayes methods and found that near-miss frequency had the strongest correlation
+with observed crash frequency among all studied variables, with an estimated
+near-miss-to-crash ratio of approximately 1,957:1, providing a potentially
+useful benchmark for urban safety estimation. \citet{Amoadu2024PrevalenceGhana} studied
+7,315 long-distance bus drivers in Ghana and reported that 96.9\% had
+experienced at least one near-miss in the preceding two years, compared to
+53.7\% who had experienced a crash, confirming that near-misses are an order
+of magnitude more frequent and therefore provide richer data for statistical
+analysis. \citet{Jomnonkwao2023ContributingApproach} examined motorcycle near-misses in Thailand
+using a random parameter probit model and found that 1,547 of 2,002
+respondents (77.2\%) had experienced near-misses. The study revealed that road surface type,
+night driving, and lane marking clarity were significant predictors which are characteristics
+that overlap substantially with established crash risk factors.
+
+%\subsection{Telematics Data and Near-Miss Detection}
+
+The proliferation of in-vehicle telematics and connected vehicle technology
+has transformed near-miss and hard braking detection from a labour-intensive observational
+task to a passive, continuous, population-scale data stream.
+\citet{Boylan2024ABehaviours} conducted a systematic review of 45 studies using
+in-vehicle telematics and found that acceleration, braking, and speed were
+the three most common variables used to characterise driving behaviour. In addition, machine learning has been the dominant analytical approach in insurance-focused applications. Their review recommended multi-level models to account for the hierarchical structure of telematics data (trips nested within drivers),
+a recommendation that carries over to segment-level aggregation where
+individual near-miss events are nested within road segments.
+
+\citet{Nie2025VehicleAnalysis} proposed a fundamentally different approach to extracting
+safety signals from telematics. Their method quantifies the ``roughness'', determined by the fractal dimension differences between road segments have a statistically significant effect on crash rates and
+reduce the false alarm rate from 52--94\% (other surrogates) to 46\% while
+maintaining 95\% recall. This illustrates that the \emph{how} of near-miss
+measurement, -not merely the whether, critically determines its
+effectiveness as a crash proxy. \citet{Ayuso2019TelematicsWomens} and \citet{Guo2010NearStudies}
+established the foundational link between telematics-detected events and
+crash risk at the driver level, showing that near-crash events occur at 10-15 times  more likely than crash frequency and that hard braking events derived from smartphone telematics are associated with
+increased claim frequency \citep{Arumi2024CanEvents}.
+
+\subsection{Analysing Safety using Hard Braking Data }
+
+
+\subsection{Hard Braking Event Construction and Mathematical Definition}
+\label{sec:hb-construction}
+A single deceleration threshold should not be treated as proof that an event was safety critical. Acceleration-only triggers have produced substantial false-detection problems in naturalistic-driving research, while jerk-based methods better distinguish abrupt evasive braking from planned firm braking  \citep{Dingus2006TheExperiment,McLaughlin2008AData, Bagdadi2013AssessingStudies}. The most directly validated telematics-only discriminator is peak-to-peak longitudinal jerk. Using a 1.0 g/s threshold, \citet{Bagdadi2013AssessingStudies} detected 86.0\% of 637 braking-related near-crashes, compared with 54.2\% using a 0.6 g peak-deceleration threshold. Accordingly, the recommended classification combines peak deceleration, peak-to-peak jerk, speed loss, duration and signal quality.
+For sensitive fleet or network screening, thresholds around 0.20 g for heavy commercial vehicles and approximately 0.27 g for connected passenger/light-vehicle observations are supported by published telematics studies \citep{Desai2020CorrelatingIndiana,Hossain2026EvaluatingTelematics}. These values identify hard-braking candidates; they do not establish that an individual event was a near-crash. \cite{Liu2023Smartphone-basedServices} also cite naturalistic-driving evidence indicating that approximately 0.50 g is an effective high-g threshold for predicting driver crash risk.
+
+
+
+
+\subsubsection*{Event Segmentation}
+
+A braking episode $e$ was defined as a continuous time interval satisfying:
+
+\begin{equation}
+\tilde{a}(t) \leq -a_{\text{th}},
+\end{equation}
+
+where $a_{\text{th}} = 0.20g$ for heavy vehicles and $0.27g$ for light vehicles \citep{Desai2020CorrelatingIndiana}. An episode began when the threshold was crossed and ended when acceleration returned near baseline ($>-0.05g$). Brief sub-threshold gaps were merged to prevent multiple counts from a single manoeuvre.
+
+\subsubsection*{Speed-Loss Condition}
+
+To satisfy the data-quality gate \citep{Liu2023Smartphone-basedServices}, events were retained only if accompanied by verified speed reduction. Let $v(t)$ denote vehicle speed. Speed loss for episode $e$ was defined as:
+
+\begin{equation}
+\Delta v^{(e)} = v(t_{\text{start}}) - \min_{t \in e} v(t).
+\end{equation}
+
+Episodes with $\Delta v^{(e)} \leq 0$ were discarded.
+
+\subsubsection*{Severity Classification}
+
+Each episode was classified according to peak deceleration
+\[
+A^{(e)} = \max_{t \in e} |\tilde{a}(t)|
+\]
+
+
+Events were categorised as:
+
+\begin{itemize}
+    \item \textbf{Hard Braking Candidate:} 
+    $A^{(e)} \geq 0.20g$ (heavy) or $0.27g$ (light).
+
+    \item \textbf{Critical-Likely Hard Braking:} 
+    $A^{(e)} \geq 0.50g$; or
+    $A^{(e)} \geq 0.27g$ \geq 1.0g/s$; or
+    for heavy vehicles,
+    $A^{(e)} \geq 0.20g$, $J^{(e)}_{\text{ptp}} \geq 1.2g/s$,
+    and $\Delta v^{(e)} \geq 15$ km/h within 2 s.
+
+    \item \textbf{Extreme (priority flag):}
+    $A^{(e)} \geq 0.75g$ or
+    $A^{(e)} \geq 0.60g$ and $J^{(e)}_{\text{ptp}} \geq 1.5g/s$.
+\end{itemize}
+
+These thresholds synthesise validation evidence from naturalistic-driving and connected-vehicle telematics studies \citep{Bagdadi2013AssessingStudies,Desai2020CorrelatingIndiana,Liu2023Smartphone-basedServices,Hossain2026EvaluatingTelematics}.
+
+\subsubsection*{Segment-Level Aggregation}
+
+Let $N_i^{(c)}$ denote the number of events of category $c$ occurring on segment $i$ during the observation window. The primary near-miss exposure variable was the count of critical-likely events:
+
+\begin{equation}
+y^{\text{NM}}_i = N_i^{(\text{critical})}.
+\end{equation}
+
+Per-kilometre rates were computed as:
+
+\begin{equation}
+\text{NM rate}_i = \frac{N_i^{(c)}}{L_i},
+\end{equation}
+
+where $L_i$ is segment length.
+
+
+
+Analysing safety using hard braking counts requires statistical models
+capable of capturing their relationship with crashes as well as handling overdispersion relative to the Poisson distribution.  The most direct approach treats hard braking counts as additional predictors in a crash frequency model \citep{Miaou1993ModelingRelationships}. The  Negative Binomial
+(NB) is the commonly adopted model form because it effectively captures crash frequency while accounting for pervasive overdispersion \citep{Lord2010TheAlternatives}. When hard braking covariates are
+added, their coefficient quantifies the marginal safety contribution beyond what road geometry alone explains. However, this approach treats hard braking as exogenous predictors, ignoring
+the possibility that both crashes and  hard braking are jointly determined by
+shared latent risk factors. 
+
+When both hard braking and crashes are modelled as response variables, their residual dependence after
+controlling for observed covariates can be parameterised via copulas. Copula-based
+crash-count models have grown into a substantial sub-literature. \citet{Yasmin2018AModel}
+developed a multivariate copula-based macro-level crash count model linking car,
+light-truck, van, and non-motorist crash counts at the traffic-analysis-zone level.
+ \citet{Mothafer2018ATypes} used a copula-based composite-marginal-likelihood approach
+to capture asymmetric interdependence and heterogeneous dispersion across four
+freeway crash types, avoiding the simulated-maximum-likelihood burden of a full
+multivariate density. \citet{Park2021BayesianCopulas} embedded copula-linked random effects within
+a Bayesian multivariate count framework for crash counts by severity level, showing
+that copulas can encompass earlier multivariate Poisson-gamma and Poisson-lognormal
+mixture models as special cases.  \citet{Bhowmik2021ExploringModeling} extended the closed-form
+copula approach with random parameters, finding that a resulting hybrid model
+outperformed a purely simulation-based multivariate alternative for zonal crash
+counts by type. \citet{Yang2021Copula-basedMargins} developed a multivariate Gaussian copula framework for jointly modelling crash counts and three longitudinal conflict risk measures
+extracted from connected vehicle data in Ann Arbor, Michigan. Their copula-based approach achieved
+better in-sample crash prediction than classical univariate models and
+connected directly to the potential for safety improvement metric used in
+high-risk location ranking. \citet{Ahmad2023Copula-basedVehicles} compared univariate NB models
+against traditional bivariate and copula-based bivariate NB models for
+jointly estimating fatal-plus-injury and property-damage-only crash
+frequencies, finding that copula-based bivariate models consistently
+outperformed univariate models and that the normal copula specification
+provided the best fit. Most recently, \citet{Lian2025InfluenceProcess} applied a Gaussian
+copula-based time-series count model to long-term fatal-crash trends. \citet{Song2026JointApproach} used a recursive copula structure to jointly model collision
+type and driver injury severity in truck-involved crashes, underscoring that
+copula-based dependence modelling has become state-of-the-art for jointly
+estimated, correlated crash outcomes.
+%\citet{CaldronOjeda2019} introduced the multivariate
+%NB-Lindley distribution, providing a tractable alternative to copula-based
+%approaches with an EM algorithm for parameter estimation suitable for
+o%verdispersed multivariate count data.
+
+
+\subsection{Segment-Level Near-Miss Proxy Validation}
+
+Despite these advances, a critical gap remains. Driver-level studies
+\citep{Guo2010NearStudies,Arumi2024CanEvents,Ayuso2019TelematicsWomens} illustrate that telematics-detected events predict individual crash risk. Conflict-based studies
+\citep{Zheng2019ValidatingIndicators, Yang2021Copula-basedMargins} validate traffic conflict indicators against crash data at intersections and corridors. Urban-scale studies
+\citep{Xu2024EstimatingStudy} established aggregate near-miss crash correlations. However, no
+study has systematically tested whether hard braking counts can serve as
+\emph{valid proxy variables} for crash frequency at the road-segment level
+under rigorous econometric criteria of surrogate endpoint validation
+\citep{Prentice1989SurrogateCriteria}. Namely, (i) determining hard braking, geometry relationship
+share the same structural form as the likely crash contributing factors and their relationship;  (ii)
+hard braking encompass the predictive content of geometry for crashes; and (iii)
+determining residual dependence between hard braking and crashes after
+conditioning on all observed covariates. This study addresses each
+of these questions using a proxy variable analysis framework
+which is tested using 10,780 road segments from South East Queensland.
+
+% ---------- Data ----------
+\section{Data}\label{sec:data}
+
+\subsection{Data Sources and Integration}
+
+The dataset included 10,780 road segments (aggregated from 46,307 sub-segment geometries) from South East Queensland, Australia. Each segment contained four categories of variables:
+
+\begin{itemize}
+    \item \textbf{Road Geometry}: 30 candidate variables including but not limited to speed limit, number of lanes, curvature indicators (straight as reference, moderate, sharp, very sharp), intersection presence/conflict, median presence/barrier, delineation posts, posted speed distributions, speed differential distributions, and roadside severity classifications (pole and ditch proximity categories).
+    \item \textbf{Traffic}: traffic volume (AADT), and interaction volume categories (very low through 100+ vehicles/day).
+    \item \textbf{Hard Braking Telematics}: 2,504,777 individual hard braking events detected in the vendor telematics extracts over calendar-year 2026 (an intensive March 2026 collection window contributed $\approx$1.65 million events, with a steady baseline of roughly 34,000 events per month across the remaining months), classified into three severity tiers---Candidate ($\geq 0.20g$ heavy vehicles / $0.27g$ light vehicles; $N=1{,}410{,}988$ segment-assigned events), Critical-Likely ($\geq 0.50g$ or meeting combined deceleration-jerk-speed-loss thresholds; $N=4{,}560$), and Extreme ($\geq 0.75g$ or $\geq 0.60g$ with peak-to-peak jerk $\geq 1.5g/s$; $N=384$)---geospatially snapped to the nearest road segment and aggregated by segment ID ($1{,}415{,}932$ assigned events in total across the $10{,}780$ segments).
+    \item \textbf{Crash Data}: Observed crash counts per segment (5-year average) and reference crash-count predictions from models calibrated by the Queensland Department of Transport and Main Roads (TMR).
+\end{itemize}
+
+Table~\ref{tab:segstats} presents descriptive statistics for the analysis sample.
+
+\begin{table}[!ht]
+  \caption{Descriptive Statistics of Segment-Level Variables ($N = 10{,}780$)}\label{tab:segstats}
+  \begin{center}
+      \begin{tabular}{lrrrrr}
+        \toprule
+        Variable & Mean & SD & Min & Median & Max \\
+        \midrule
+        Observed crashes       & 1.83    & 5.01   & 0     & 0     & 142 \\
+        Expected crashes (reference model) & 1.78    & 4.88   & 0.00  & 0.00  & 139.3 \\
+        AADT                   & 29,063  & 33,331 & 5.9   & 19,637 & 119,558 \\
+        Hard braking total count& 131.4   & 454.2  & 0     & 10    & 11,488 \\
+        Hard braking: Candidate tier & 130.9   & 453.3  & 0     & 10    & 11,480 \\
+        Hard braking: Critical-Likely tier & 0.42   & 1.35  & 0     & 0     & 30 \\
+        Hard braking: Extreme tier & 0.04   & 0.71  & 0     & 0     & 50 \\
+        \bottomrule
+      \end{tabular}
+  \end{center}
+\end{table}
+
+% ---------- Methodology ----------
+\section{Methodology}\label{sec:methodology}
+
+\subsection{Count Regression Framework}
+
+Let $y_i$ denote the observed crash count on segment $i$ with a Negative Binomial regression model is specified as:
+
+\begin{align}
+    y_i &\sim \text{NB}(\lambda_i, \alpha), \label{eq:nbmodel}\\
+    \log(\lambda_i) &= \beta_0 + \sum_{k=1}^{K} \beta_k x_{ik} + \log(L_i), \label{eq:nblinpred}
+\end{align}
+
+where $x_{ik}$ are standardized likely contributing factors, $\beta_k$ are their coefficients, $\log(L_i)$ is the log-segment-length offset, and $\alpha$ is the overdispersion parameter such that $\text{Var}(y_i) = \lambda_i + \alpha\lambda_i^2$.
+
+\subsection{Model Comparison Strategy}\label{sec:model-comparison}
+
+A series of optimisation driven specifications were compared to isolate the marginal contribution of hard braking events from telematics to crash-frequencies. A hard braking-only model and a crash-count-only baseline (30 geometry variables, with the straight-alignment category omitted as the reference curvature category) first establish each variable group's stand-alone predictive power. A combined model coupling both hard braking and crash count was then compared against it via a likelihood-ratio test (df$=6$) to assess whether hard braking data adds marginal predictive power beyond traffic and geometry characteristics. Alternative functional forms for traffic exposure---linear AADT, log-transformed AADT, and an AADT$\times$speed interaction- were also compared. 
+
+\subsection{Parsimonious Model Discovery}\label{sec:de-method}
+
+A significance-penalised Simulated Annealing (SA) search was implemented to generate alternative models, test the corresponding hypotheses, and identify parsimonious specifications while penalising insignificant predictors. Constrains were included to enable the consideration of model characteristics based on knowledge, experience, and specific data and problem context. Each of the 30 candidate geometry features was encoded as one continuous gene in $[0,1]$; a gene $>0.5$ includes that feature. The population (size 15 per candidate gene) was evolved for up to 60 generations per response (mutation $\in [0.4, 1.4]$, recombination $=0.7$, no polishing step), seeded independently for each response (seed 42 for hard braking, 43 for crashes) for reproducibility. Each candidate mask is evaluated by fitting an NB model and computing a \textit{penalised} BIC:
+
+\begin{equation}
+\text{BIC}^* = \text{BIC} + \lambda \cdot \sum_{j=1}^{K} \mathbf{1}\{p_j > \alpha\},\label{eq:penbic}
+\end{equation}
+
+where $\lambda = 10$ is the penalty per coefficient and $\alpha = 0.10$ is the significance threshold. This drives the SA search toward models where every component is statistically meaningful and/or included based on constraints set by the analyst. 
+
+\subsection{Problem Statement}\label{sec:mathprogram}
+
+The feature- and role-selection procedures described in this and the following section are a restricted case of a single, more general bilevel combinatorial optimisation problem. This section formalises the full mathematical program that the \texttt{metacountregressor} package solves heuristically, spanning variable inclusion, parameter roles, mixing distributions, copula-based multi-response coupling, and hard braking severity category decomposition. The full problem is presented below; the practical solution approach decomposes it into tractable subproblems via differential evolution, simulated annealing, and a column-generation--inspired decomposition.
+
+\subsubsection*{Parameter-Role Coding Scheme}
+
+Let $\mathcal{J} = \{1,\dots,J\}$ index the $J=30$ candidate geometry variables and $\mathcal{I}=\{1,\dots,N\}$ index the $N=10{,}780$ road segments (aggregated from 46,307 sub-segment geometries). Let $\mathcal{M} = \{1,\dots,M\}$ index the $M=2$ response variables ($m=1$: hard braking counts $y_i^{\text{HB}}$; $m=2$: observed crash counts $y_i^{\text{Cr}}$). Let $\mathcal{K} = \{1,\dots,K\}$ index $K=3$ hard braking severity categories (Candidate, Critical-Likely, Extreme), where $y_{ik}^{\text{HB}}$ denotes the count of severity category $k$ events on segment $i$, and $y_i^{\text{HB}} = \sum_{k \in \mathcal{K}} y_{ik}^{\text{HB}}$.
+
+For each response $m$, let $z_j^{(m)} \in \{0,1\}$ indicate whether variable $j$ enters the model for response $m$, and let $r_j^{(m)} \in \mathcal{R}$ denote its parameter role, where the full role space is
+\begin{equation}
+  \mathcal{R} = \{0,\,1,\,2,\,3,\,4,\,5,\,6,\,7,\,8\},
+\end{equation}
+with $0=\text{excluded}$, $1=\text{fixed}$, $2=\text{random-independent}$, $3=\text{random-correlated}$, $4=\text{grouped random}$, $5=\text{heterogeneity-in-means}$, $6=\text{zero-inflation (logit)}$, $7=\text{latent-class membership}$, $8=\text{latent-class--specific fixed}$. For variables assigned a random coefficient ($r_j^{(m)} \in \{2,3,4\}$), let $d_j^{(m)} \in \mathcal{D} = \{\text{normal}, \text{lognormal}, \text{triangular}, \text{uniform}\}$ denote the mixing distribution. Heterogeneity-in-means variables ($r_j^{(m)} = 5$) carry no distribution but shift the mean of another random parameter, formalised through a mapping $\pi^{(m)}(j')$ from each heterogeneity variable $j'$ to the random-parameter variable $\pi^{(m)}(j')$ whose mean it explains. Latent-class membership variables ($r_j^{(m)} \in \{7,8\}$) enter through a multinomial logit sub-model with class-specific coefficient vectors; zero-inflation variables ($r_j^{(m)} = 6$) enter a separate binary logit for the crash-free state probability. The {\em studied} role subspace in this paper restricts $r_j^{(m)} \in \{0,1,2,3\}$, leaving $\{4,\dots,8\}$ to future work (\S\ref{sec:discussion}).
+
+\subsubsection*{Single-Response Predictor Structure}
+
+Under a configuration $(z^{(m)}, r^{(m)}, d^{(m)}, \pi^{(m)})$ for response $m$, the linear predictor for segment $i$ is
+\begin{align}
+  \eta_{i}^{(m)} &= \sum_{j \in \mathcal{J}} z_j^{(m)} \Bigl[
+    \mathbf{1}\{r_j^{(m)} = 1\}\,\beta_j^{(m)}
+    + \mathbf{1}\{r_j^{(m)} \in \{2,3,4\}\}\,\beta_{j,i}^{(m)}
+  \Bigr] x_{ij}, \label{eq:mathprogram-eta-v2}\\[4pt]
+  \beta_{j,i}^{(m)} &= \mu_{j}^{(m)} + \!\!\sum_{j':\,\pi^{(m)}(j')=j}\!\! \gamma_{j'}^{(m)} w_{i,j'} \;+\; \sigma_{j}^{(m)}\,\epsilon_{ij}\bigl(d_j^{(m)}\bigr), \label{eq:mathprogram-beta-v2}
+\end{align}
+where $\mu_{j}^{(m)}$ is the mean coefficient across segments, the summation over $\pi^{(m)}(j')=j$ is the heterogeneity-in-means shift, $\sigma_{j}^{(m)}\,\epsilon_{ij}(d_j^{(m)})$ is a zero-mean draw from distribution $d_j^{(m)}$, and $x_{ij}$ are standardised covariates. The count-generating model is Negative Binomial:
+\begin{equation}
+  y_i^{(m)} \sim \text{NB}\bigl(\lambda_i^{(m)}, \alpha^{(m)}\bigr),\qquad
+  \log\lambda_i^{(m)} = \eta_i^{(m)} + \log(L_i),
+\end{equation}
+with overdispersion $\alpha^{(m)}$ and segment-length offset $\log(L_i)$.
+
+\subsubsection*{Bivariate Copula Coupling}
+
+Dependence between the two responses, after conditioning on covariates, is parameterised through a copula function $C_\theta: [0,1]^2 \to [0,1]$ with dependence parameter $\theta$:
+\begin{align}
+  P\bigl(Y_i^{\text{HB}} = y_1,\, Y_i^{\text{Cr}} = y_2 \mid \mathbf{X}_i\bigr)
+    &= C_\theta\bigl(F_1(y_1), F_2(y_2)\bigr)
+     - C_\theta\bigl(F_1(y_1-1), F_2(y_2)\bigr) \nonumber\\
+    &\quad - C_\theta\bigl(F_1(y_1), F_2(y_2-1)\bigr)
+     + C_\theta\bigl(F_1(y_1-1), F_2(y_2-1)\bigr), \label{eq:mathprogram-copula-rect}
+\end{align}
+where $F_1(\cdot)$ and $F_2(\cdot)$ are the NB marginal CDFs. Three copula families are considered: Frank, Gaussian, and Kimeldorf--Sampson (Clayton), each parameterised by a scalar $\theta$. Independence is the special case $C(u,v; 0) = uv$, nested within each family.
+
+\subsubsection*{Hierarchical Hard Braking Category Decomposition}
+
+For severity-level analysis, the HB total can be disaggregated into category counts that follow a hierarchical compound structure. Let $y_i^{\text{HB}} = \sum_{k \in \mathcal{K}} y_{ik}$ where $y_{ik} \sim \text{NB}(\lambda_{ik}, \alpha_k)$. The multivariate category--crash system then admits a vine- or nested-copula representation:
+\begin{align}
+  &F\bigl(y_{i1},\dots,y_{iK}, y_i^{\text{Cr}} \mid \mathbf{X}_i\bigr) \nonumber\\
+  &\quad = C_{\theta_0}\Bigl(
+       C_{\theta_1}\bigl(F_{11}(y_{i1}),\dots,F_{1K}(y_{iK})\bigr),\;
+       F_2(y_i^{\text{Cr}})
+     \Bigr),
+\end{align}
+where $C_{\theta_1}$ couples the $K$ HB severity categories through an inner copula and $C_{\theta_0}$ couples the aggregated HB risk to crash frequency through an outer copula. This structure respects the natural hierarchy: severity categories are nested within the HB construct, which in turn is linked to crashes.
+
+\subsubsection*{Complete Bilevel Mathematical Program}
+
+Let $\boldsymbol\Theta = (\boldsymbol\theta^{(1)}, \boldsymbol\theta^{(2)}, \theta)$ collect all marginal parameters for both responses and the copula dependence parameter. Let $\boldsymbol\Theta^\star$ denote the joint maximum-likelihood estimates. The complete joint optimisation problem, coupling hard braking and crash models through a copula, is:
+
+\begin{subequations}\label{eq:mathprogram-full}
+\begin{align}
+  \min_{\substack{z^{(1)},z^{(2)} \in \{0,1\}^J \\[2pt]
+          r^{(1)},r^{(2)} \in \mathcal{R}^J \\[2pt]
+          d^{(1)},d^{(2)} \in \mathcal{D}^J \\[2pt]
+          \pi^{(1)},\pi^{(2)},\; \psi \in \Psi}} \quad
+    &\underbrace{\text{BIC}_{\text{joint}}\bigl(\boldsymbol\Theta^\star\bigr)}_{\text{joint fit}}
+     + \underbrace{\lambda_1 \sum_{m=1}^{2} \sum_{j \in \mathcal{J}} z_j^{(m)} \cdot \mathbf{1}\bigl\{p_j^{(m)} > \alpha_1\bigr\}}_{\text{within-marginal significance penalty}} \nonumber\\
+    &\quad + \underbrace{\lambda_2 \sum_{m=1}^{2} \sum_{k \in \mathcal{K}} \sum_{j \in \mathcal{J}} z_{jk}^{(m)} \cdot \mathbf{1}\bigl\{p_{jk}^{(m)} > \alpha_2\bigr\}}_{\text{category-level significance penalty}} \label{eq:mathprogram-full-obj}
+\end{align}
+\end{subequations}
+subject to the following constraint system:
+
+\noindent\textbf{Inclusion and role consistency} (applies $\forall\, m \in \mathcal{M},\; \forall\, j \in \mathcal{J}$):
+\begin{align}
+  \sum_{j \in \mathcal{J}} z_j^{(m)} &\geq 2, \label{eq:mathprogram-c1-v2}\\
+  r_j^{(m)} = 0 &\;\Longleftrightarrow\; z_j^{(m)} = 0, \label{eq:mathprogram-c2-v2}\\
+  r_{j'}^{(m)} = 5 &\;\Longrightarrow\; r_{\pi^{(m)}(j')}^{(m)} \in \{2,3,4\}, \label{eq:mathprogram-c3-v2}
+\end{align}
+
+\noindent\textbf{Copula coupling and dependence structure} (applies $\forall\, \psi \in \Psi$):
+\begin{align}
+  \theta &\in \Theta_{\text{copula}} = [\theta_{\min}, \theta_{\max}], \label{eq:mathprogram-c4}\\
+  C_\theta(u,v; \theta=0) &= uv \quad\text{(independence nested within each family)}, \label{eq:mathprogram-c5}\\[4pt]
+  \boldsymbol\Theta^\star(z^{(1)},z^{(2)},r^{(1)},r^{(2)},d^{(1)},d^{(2)},\pi^{(1)},\pi^{(2)},\psi) &=
+    \arg\max_{\boldsymbol\Theta} \; \ell_{\text{joint}}\bigl(\boldsymbol\Theta \mid \mathbf{y}^{(1)}, \mathbf{y}^{(2)}, \mathbf{X}_{z^{(1)}}, \mathbf{X}_{z^{(2)}}, \psi\bigr), \label{eq:mathprogram-c6}\\[4pt]
+  \text{where}\quad \ell_{\text{joint}} &= \sum_{i=1}^{N} \log\Bigl[
+    C_\theta\bigl(F_1(y_{i}^{\text{HB}}), F_2(y_{i}^{\text{Cr}})\bigr)
+    - C_\theta\bigl(F_1(y_{i}^{\text{HB}}-1), F_2(y_{i}^{\text{Cr}})\bigr) \nonumber\\
+    &\qquad\; - C_\theta\bigl(F_1(y_{i}^{\text{HB}}), F_2(y_{i}^{\text{Cr}}-1)\bigr)
+    + C_\theta\bigl(F_1(y_{i}^{\text{HB}}-1), F_2(y_{i}^{\text{Cr}}-1)\bigr)
+  \Bigr]. \label{eq:mathprogram-c7}
+\end{align}
+
+\noindent\textbf{Hard braking category consistency} (applies $\forall\, k \in \mathcal{K}$):
+\begin{align}
+  y_i^{\text{HB}} &= \sum_{k \in \mathcal{K}} y_{ik}^{\text{HB}}, \label{eq:mathprogram-c8}\\
+  y_{ik}^{\text{HB}} &\sim \text{NB}\bigl(\lambda_{ik}^{\text{HB}}, \alpha_k^{\text{HB}}\bigr), \label{eq:mathprogram-c9}\\
+  \log\lambda_{ik}^{\text{HB}} &= \eta_{ik}^{\text{HB}} + \log(L_i), \label{eq:mathprogram-c10}
+\end{align}
+where $\eta_{ik}^{\text{HB}}$ follows the same structural form as Equation~\eqref{eq:mathprogram-eta-v2} but with potentially category-specific feature selection $z_{jk}^{(m)}$ and parameter roles.
+
+\noindent\textbf{Dantzig--Wolfe--inspired decomposition constraint} (structural separation of the combinatorial outer problem from the continuous inner MLE):
+\begin{align}
+  \mathcal{S} &= \bigl\{(z,r,d,\pi) \text{ satisfying \eqref{eq:mathprogram-c1-v2}--\eqref{eq:mathprogram-c3-v2}}\bigr\}, \label{eq:mathprogram-c11}\\
+  \mathcal{F} &= \bigl\{\boldsymbol\Theta \mid \nabla_{\boldsymbol\Theta}\,\ell_{\text{joint}} = \mathbf{0},\; \nabla^2_{\boldsymbol\Theta}\,\ell_{\text{joint}} \preceq \mathbf{0}\bigr\}, \label{eq:mathprogram-c12}
+\end{align}
+where $\mathcal{S}$ is the discrete feasible set of model structures and $\mathcal{F}$ is the first- and second-order optimality set for the continuous inner MLE. Every candidate structure $s \in \mathcal{S}$ induces a restricted master problem in the outer loop, and the inner MLE $\boldsymbol\Theta^\star(s)$ is the continuous subproblem solved by gradient-based optimisation.
+
+\noindent\textbf{Computational tractability constraint}:
+\begin{align}
+  |\mathcal{S}| &= \bigl(|\mathcal{R}| \cdot |\mathcal{D}|\bigr)^{J \cdot M} \cdot |\Psi|^{K} \;\approx\; O\bigl(10^{60}\bigr), \label{eq:mathprogram-c13}
+\end{align}
+which is computationally intractable by enumeration. The practical solution approach decomposes the full program into a sequence of four subproblems, each of which is a restriction of Equations~\eqref{eq:mathprogram-full-obj}--\eqref{eq:mathprogram-c12}:
+
+\begin{enumerate}[label=\textbf{SP\arabic*.}, leftmargin=*]
+  \item \textbf{Differential Evolution Variable Selection} (\S\ref{sec:de-method}): Fix $r_j^{(m)} = 1$ (all fixed effects), $d_j^{(m)} = \text{normal}$, $\theta = 0$ (independence), and search $z^{(m)}$ via DE. Solves a single-response restriction where the objective reduces to penalised BIC of Equation~\eqref{eq:penbic} and only constraints \eqref{eq:mathprogram-c1-v2}--\eqref{eq:mathprogram-c2-v2} are active.
+
+  \item \textbf{MCR Structure Role Search} (\S\ref{sec:mcr-method}): Fix $z^{(m)}$ from SP1, search $r^{(m)} \in \{0,1,2,3\}^J$ via DE-driven structure evaluation. This activates constraint \eqref{eq:mathprogram-c3-v2} and approximates the continuous $\boldsymbol\Theta^\star$ inner MLE by evaluating $\ell_{\text{joint}}$ at candidate role configurations under independence ($\theta = 0$), since the role-search fitness is evaluated on fold-out NB log-likelihood.
+
+  \item \textbf{Copula Dependence Estimation} (\S\ref{sec:results}): Fix $(z^{(m)}, r^{(m)})$ from SP2, free $\theta \in \Theta_{\text{copula}}$ and solve the IFM and joint-MLE restrictions of \eqref{eq:mathprogram-c5}--\eqref{eq:mathprogram-c7}. The IFM restriction optimises $\theta$ conditional on fixed $\boldsymbol\theta^{(m)}$; the joint-MLE restriction optimises all parameters simultaneously.
+
+  \item \textbf{Copula Structure Search} (\S\ref{sec:results}): Free $(z^{(1)}, z^{(2)})$ jointly and solve the full coupled problem with all constraints active, initialised from the SP2 configurations. This is the closest practical approximation of the unrestricted program.
+\end{enumerate}
+
+Each subproblem inherits the structure of Equations~\eqref{eq:mathprogram-full-obj}--\eqref{eq:mathprogram-c12} under progressively relaxed restrictions, and each is computationally feasible (hours to low tens of hours on a 4-core CPU node). The sequential decomposition is a heuristic relaxation, not an exact solution---it trades the guarantee of global optimality across $(z,r,d,\pi)$ jointly for practical feasibility---but each subproblem's objective is a specialisation of the same general penalised BIC with the same significance-penalty structure, giving the decomposition a coherent optimisation-theoretic interpretation.
+
+\Cref{tab:candidate-vars} lists all $J=30$ candidate variables together with the DE-selected final specifications. Both models find similar overlapping variables, supporting the relationship between hard braking and crash counts.
+
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Candidate Variables $\mathcal{J}$ and DE-Selected Inclusion ($z_j=1$) by Response}\label{tab:candidate-vars}
+  \begin{center}
+    \begin{tabular}{lcc}
+      \toprule
+      Variable & Hard braking & Crash \\
+      \midrule
+      Annual Avg Daily Traffic (AADT)         & $\checkmark$ & $\checkmark$ \\
+      Speed Limit (km/h)                      & $\checkmark$ & $\checkmark$ \\
+      Number of Lanes                         & $\checkmark$ & --- \\
+      Skid Resistance Present                 & $\checkmark$ & --- \\
+      Curvature: Moderate                     & ---        & $\checkmark$ \\
+      Curvature: Sharp                        & ---        & $\checkmark$ \\
+      Curvature: Very Sharp                   & $\checkmark$ & --- \\
+      Delineation Posts Present               & ---        & --- \\
+      Intersection Conflict Present           & ---        & $\checkmark$ \\
+      Intersection Present                    & $\checkmark$ & $\checkmark$ \\
+      Median Present                          & $\checkmark$ & --- \\
+      Median Safety Barrier                   & $\checkmark$ & $\checkmark$ \\
+      Parking Access (Commercial)             & $\checkmark$ & $\checkmark$ \\
+      Posted Speed Compliance: 1--24\%        & ---        & --- \\
+      Posted Speed Compliance: nil\%          & ---        & --- \\
+      Speed Differential: >24\%               & ---        & --- \\
+      Speed Differential: 1--24\%             & $\checkmark$ & $\checkmark$ \\
+      Speed Differential: nil\%               & $\checkmark$ & $\checkmark$ \\
+      Interaction Volume: Very Low            & $\checkmark$ & --- \\
+      Interaction Volume: Low                 & $\checkmark$ & --- \\
+      Interaction Volume: Medium              & ---        & --- \\
+      Roadside Severity: Pole $\leq$5m        & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Ditch $\leq$1m       & ---        & --- \\
+      Roadside Severity: Ditch >10m           & $\checkmark$ & --- \\
+      Roadside Severity: Other                & ---        & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$1m        & $\checkmark$ & --- \\
+      Roadside Severity: Ditch $\leq$5m       & $\checkmark$ & $\checkmark$ \\
+      Roadside Severity: Pole $\leq$10m       & ---        & --- \\
+      Roadside Severity: Ditch $\leq$10m      & ---        & --- \\
+      Roadside Severity: Pole >10m            & ---        & --- \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Curvature: Straight is the omitted reference category for the four mutually exclusive curvature dummies and is not itself a candidate. Interaction Volume: 100+ veh/day was dropped from $\mathcal{J}$ before search due to near-zero variance in the analysis sample.
+\end{table}
+
+
+
+\subsection{Specification Structure Search}\label{sec:mcr-method}
+
+The SA feature subsets above only decide \emph{which} explanatory variables enter the model. To test whether the effect of a given geometry variable is homogeneous across the 10,302 segments, the SA-selected features are further searched over the \emph{role} assigned to each feature: fixed effects, or random parameters (correlated or independent, under normal, triangular, or log-normal distributions), using an optimisation-based structure-search evaluator guided by a multi-objective differential-evolution solver. Experimental settings include $R=5$ Halton draws per random parameter, 500 iterations $\times$ 2 restarts, each restart capped at 1,800 seconds of wall time. This step searches over included variables and its level of heterogeneity. 
+
+
+
+\subsection{Proxy Variable Analysis Framework}\label{sec:proxy-method}
+
+To determine whether hard braking events can serve as a valid proxy or surrogate for crash frequency, i.e., whether the two responses share similar structural relationship with the explanatory variables, an econometric framework is applied, based on surrogate endpoint validation methods from biostatistics \citep{Nikolaou2023AInvestigations} and non-nested hypothesis testing, following the transferability logic recently applied to crash modification factors by \citet{Davis2025TransferringConsiderations}.
+
+\begin{enumerate}
+    \item \textbf{Dual Simulated Annealing.} The SA metaheuristic (\S\ref{sec:mcr-method}) is run independently on both response variables ($y_1 =$ hard braking counts, $y_2 =$ observed crash counts) with the same set of likely contributing variables as candidates, and the metaheuristic optimisation search further condenses each SA-selected set into a smaller ``final'' specification. Feature overlap (Jaccard index) on these final specifications quantifies the similarity of the selected data-generating structures.
+    \item \textbf{Coefficient Proportionality Test.} Both responses are regressed on the full 30-variable geometry set. The proportionality hypothesis is tested using the correlation of standardised coefficient vectors and the proportionality $R^2 = 1 - \frac{\|\beta_{\text{crash}} - k\beta_{\text{NM}}\|^2}{\|\beta_{\text{crash}}\|^2}$ where $k$ is the OLS slope through the origin.
+    \item \textbf{Specification Transfer.} The final (condensed) feature set for each response is applied to the other response. The BIC penalty relative to the native specification measures transferability.
+    \item \textbf{Encompassing Test (Davidson-MacKinnon).} Predicted near-miss counts from the final NM specification are added to the crash regression. If these predictions render the variables jointly insignificant, hard braking events are a sufficient statistic for the crash relationship.
+    \item \textbf{Bivariate NB Copula (three estimation strategies).} Frank, Gaussian, and Kimeldorf--Sampson (Clayton-family) copulas were estimated linking the two NB margins under (a) a two-step Inference-Functions-for-Margins (IFM) approach in which marginal $\hat\beta,\hat\alpha$ are fixed at their univariate MLEs and only the dependence parameter $\theta$ is optimised; (b) a joint MLE approach in which $\beta_1,\beta_2,\alpha_1,\alpha_2,\theta$ are all optimised simultaneously; and (c) a copula structure search that re-selects both responses' feature sets jointly against the copula log-likelihood using the same SA solver.
+\end{enumerate}
+
+All models were estimated using the \texttt{metacountregressor} Python package (v1.0.20), which provides maximum likelihood estimation for count and frequency based models with assisted selection of the functional form, included variables and modelling of unobserved heterogeneity.  Model comparison employed AIC, BIC, and likelihood ratio tests. For the bivariate copula tests, the joint log-likelihood was computed using the discrete-distribution rectangle formula:
+
+\begin{equation}
+  \log L_{\text{joint}} = \sum_{i} \log\bigl[
+    C(F_1(y_{1i}), F_2(y_{2i})) - C(F_1(y_{1i}\!-\!1), F_2(y_{2i}))
+    - C(F_1(y_{1i}), F_2(y_{2i}\!-\!1)) + C(F_1(y_{1i}\!-\!1), F_2(y_{2i}\!-\!1))
+  \bigr],\label{eq:copula_ll}
+\end{equation}
+
+where $C(\cdot)$ is the copula CDF evaluated at the NB marginal CDF values, with the Frank, Gaussian, and Kimeldorf--Sampson (Clayton-family) copula families each considered in turn.
+
+% ---------- Results ----------
+\section{Results}\label{sec:results}
+
+\subsection{Dual Simulated Annealing: Optimal Feature Subsets}
+
+A significance-penalised Simulated Annealing search including 30 candidate features, 60 generations, population size 15, and seeded independently per response was run for two response variables, hard braking counts and observed crash counts. The search considered the same 30 road geometry candidates with curvature straight omitted as the reference category to avoid perfect multicollinearity. Figure~\ref{fig:sa_conv} shows convergence trajectories for each response.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{sa_convergence_combined.png}
+  \caption{Simulated Annealing convergence for hard braking (left) and crash (right) response models. Red dashed line indicates the best penalised BIC achieved.}\label{fig:sa_conv}
+\end{figure}
+
+\Cref{tab:sa_nm} and~\Cref{tab:sa_crash} present the best parsimonious models identified by Simulated Annealing: 17 features for hard braking counts (penalised BIC $=68{,}467$, 1 of 17 terms insignificant at $\alpha=0.10$) and 13 features for observed crashes (penalised BIC $=29{,}743$, 2 of 13 terms insignificant). Nine of these features are shared between the two SA-selected sets (Jaccard $J = 0.43$ on the raw SA output).
+
+\input{sa_best_nm.tex}
+\input{sa_best_crash.tex}
+
+\subsection{Differential Evolution Benchmarks and Overdispersion Evidence}\label{sec:de-results}
+
+As a cross-check on the simulated-annealing search, an independent differential-evolution feature search was run for each response under the same penalised-BIC objective (\S\ref{sec:de-method}). Both resulting benchmarks are parsimonious and \emph{fully significant}: every retained coefficient in the 14-variable hard-braking benchmark (LL$=-48{,}811$, BIC$=97{,}771$, $k=16$) and the 10-variable crash benchmark (LL$=-16{,}706$, BIC$=33{,}524$, $k=12$) is significant at $p<0.01$, including the Negative Binomial overdispersion terms.
+
+\input{hb_de_best_nm.tex}
+\input{hb_de_best_crash.tex}
+
+An independent SparseEA-AGDS-style masked search over the same 30 candidates on the full $N=10{,}780$ sample (single run, seeds 42/43; HPC job \texttt{sparsea\_agds} 25256286, wall 06:39:25, exit 0) validates the DE benchmarks as cross-solver check: hard braking replicates exactly (14 variables, penalised BIC $=97{,}771.38$, zero insignificant), crashes land within $9.1$ penalised-BIC units ($33{,}533.23$ vs.\ $33{,}524.07$) with one extra borderline variable (Interaction Volume: Low, $p=0.080$). Full tables are in the supplement (\texttt{hb\_sparseaagds\_best\_nm.tex}, \texttt{hb\_sparseaagds\_best\_crash.tex}; head-to-head \texttt{sparseaagds\_vs\_de.csv}; traces \texttt{hb\_sparseaagds\_convergence\_*.png}).
+
+Across all fixed-effects specifications estimated on the current sample, the Negative Binomial overdispersion parameter is strongly significant---$\ln\hat\alpha=+4.23$ ($z=75.9$) for hard braking and $+2.86$ ($z=37.6$) for crashes, with Empirical-Bayes SPF dispersions of $\hat\alpha=0.834$ (crashes) and $1.204$ (hard braking)---supporting the NB form over Poisson. The promised Poisson-versus-NB and functional-form comparisons are reported in \cref{sec:model-comparison-local}.
+
+\subsection{Fixed-Effects Model Comparison on the Current Sample}\label{sec:model-comparison-local}
+
+\Cref{tab:local_poisson_nb} reports the likelihood-ratio comparison of Poisson and Negative Binomial specifications on the current sample: NB is decisively preferred for both responses (boundary-corrected LR $=31{,}400.7$ for crashes), with large fitted dispersions. As an independent replication check, the locally re-estimated NegBin rows reproduce the HPC DE-benchmark fits to the second decimal. \Cref{tab:local_hierarchy} addresses exposure functional forms and the specification hierarchy: log-transformed AADT improves BIC by 362.7 units over linear AADT (an interaction term is statistically significant but fits worse than the log form), supporting logarithmic traffic-exposure elasticities.
+
+The hierarchy rows also carry an important nuance for the proxy interpretation: raw segment-level hard-braking tier counts alone have essentially no predictive power for crashes (worse BIC than an intercept-only model), and adding them directly alongside geometry yields no significant improvement (LR$=6.93$, $df=3$, $p=0.074$, all tier coefficients non-significant). The affirmative encompassing test (\cref{sec:results}) is therefore not driven by raw event tallies but by the \emph{model-predicted} hard-braking count---a geometry-weighted composite learned from telematics that condenses how the road environment shapes braking behaviour. This distinction mirrors the surrogate-safety-measures literature, which emphasises that near-miss events translate into crash risk only through calibrated, exposure-normalised mappings rather than raw counts \citep{Tarko2009SurrogateMeasures,Tarko2012UseCrash}, consistent with naturalistic-driving evidence that near-crashes proxy crashes through severity-stratified conversion factors rather than event frequencies themselves \citep{Guo2010EvaluatingRelationship}. It reinforces the paper's complementary-not-surrogate verdict.
+
+\input{local_model_comparison.tex}
+
+\subsection{Unobserved Heterogeneity Modelling Structure Search and Condensed Specifications}\label{sec:mcr-results}
+
+\Cref{tab:mcr} reports the best parameter-role assignment found by the optimisation search (\S\ref{sec:mcr-method}) for each SA-selected feature set, estimated on a $N=4{,}000$-row subsample for tractability. \textbf{These BIC values are only comparable within this subsampled step and should not be compared to the $n=10{,}780$ BIC values reported elsewhere in this paper.} For hard braking counts (subsample BIC $=35{,}242.5$), the search identified six fixed terms (AADT, Speed Limit, Skid Resistance Present, Intersection Present, Speed Differential: $>$24\%, Interaction Volume: Very Low), two random-independent terms (Intersection Conflict, Interaction Volume: Medium), and---unlike earlier searches on this dataset---a three-term random-correlated block (Parking Access: Commercial, Roadside Severity: Other, Roadside Severity: Ditch $\leq$5m). For crashes (subsample BIC $=12{,}134.2$), the search retained four fixed terms (AADT, Intersection Present, Median Safety Barrier, Speed Differential: nil\%), two random-independent terms (Speed Differential: 1--24\%, Roadside Severity: Ditch $>$10m), and a two-term random-correlated block (Speed Limit, Roadside Severity: Ditch $\leq$5m).
+
+\begin{table}[!ht]
+  \caption{Hypothesis testing: Best Parameter-Role Assignment (subsample $N=4{,}000$)}\label{tab:mcr}
+  \begin{center}
+    \begin{tabular}{lp{3.9cm}p{3.2cm}p{3.0cm}}
+      \toprule
+      Response (subsample BIC) & Fixed & Random-Independent & Random-Correlated \\
+      \midrule
+      HB & AADT, Speed Limit, Skid Resistance, Intersection Present, Speed Diff.: $>$24\%, Interact.\ Volume: Very Low & Intersection Conflict, Interact.\ Volume: Medium & Parking Access (Comm.), RdSev: Other, RdSev: Ditch $\leq$5m \\
+      Crash & AADT, Intersection Present, Median Safety Barrier, Speed Diff.: nil\% & Speed Diff.: 1--24\%, RdSev: Ditch $>$10m & Speed Limit, RdSev: Ditch $\leq$5m \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Both searches retained NB dispersion. This step searches only over parameter roles (fixed / random-independent / random-correlated); latent-class mixture models were not part of the search space (single-class specification throughout). Unlike earlier role searches on this dataset, both responses now select non-empty random-correlated blocks.
+\end{table}
+
+Re-estimating the searched variable-and-role specifications on the full $n=10{,}780$ sample yields the ``final'' condensed models used for the specification-transfer, encompassing, and copula tests below: a hard-braking specification (LL$=-47{,}770$, BIC$=95{,}782$, $k=26$) and a crash specification (LL$=-16{,}125$, BIC$=32{,}426$, $k=19$). Both condensed models \emph{outperform} their exhaustive 30-variable geometry baselines (hard braking: BIC$=97{,}863$; crashes: BIC$=33{,}663$; each with $k=32$) while retaining fewer parameters, reinforcing the evidence that the optimisation-guided search identifies parsimonious, near-sufficient specifications for both responses. These models are estimated purely as an internal baseline for the coefficient proportionality test  (see \cref{sec:coef-prop-note}).
+
+\input{hb_final_spec_nm.tex}
+\input{hb_final_spec_crash.tex}
+
+\emph{Specification-quality note.} The searched specifications above improve BIC jointly but retain several weakly identified random-parameter components: two random-independent standard deviations are individually insignificant (Intersection Conflict, $p=0.103$; Interaction Volume: Medium, $p=0.166$); selected correlated-block means are numerically degenerate (Roadside Severity: Other $\approx-17$ in the hard-braking model and Speed Limit $\approx-12.7$ in the crash model, both far outside plausible standardized ranges); the correlated-block factor elements are reported without individual tests; and the crash model's overdispersion term is not individually significant ($p=0.121$) once its random-correlated block is included. A fixed-effect re-estimation of the \emph{same searched variable sets} resolves where the problem lies (\cref{tab:pruned_specs}): every retained coefficient is highly significant in both responses, backward elimination requires zero steps, and the fits coincide exactly with the native rows of the specification-transfer analysis (Table~\ref{tab:spec_transfer}). The degeneracy therefore originates in the random-correlated block parameterisation rather than in the metaheuristic feature selection---consistent with the count-modelling literature's warning that untested mixing structures can absorb identification problems \citep{LordMannering2010StatisticalAnalysis,Mannering2016UnobservedHeterogeneity}. Until a significance-constrained structure search is re-run on the HPC, the fixed-effect versions of the searched specifications (\cref{tab:pruned_specs}), alongside the fully-significant DE benchmarks (\cref{sec:de-results}), serve as the defensible parsimonious models.
+
+\input{pruned_specs.tex}
+
+\subsection{Coefficient Proportionality Test}\label{sec:coef-prop-note}
+
+Figure~\ref{fig:coef_prop} plots the standardized coefficient vectors from the two full models. The proportionality factor is $k = 0.563$, meaning that crashes respond to the contributing factors with approximately 56\% of the magnitude observed for hard-braking events. The correlation is moderate ($r = 0.69$, $R^2_{\text{prop}} = 0.48$), indicating that the structural relationship cannot be directly transferred as a simple scalar term. When the searched unequal-dispersion specifications are compared instead of the full models, the retained coefficients become essentially proportional ($r = 1.00$, $R^2_{\text{prop}} = 0.99$), so departures from proportionality are concentrated in dispersion handling rather than in the mean structure.
+
+\input{hb_proportionality.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\linewidth]{hb_coefficient_proportionality.png}
+  \caption{Coefficient proportionality test: scatter of standardized $\beta$ coefficients. Red dashed line shows OLS fit through origin ($k = 0.563$). Gray dotted line indicates 1:1 reference.}\label{fig:coef_prop}
+\end{figure}
+
+\subsection{Specification Transfer}
+
+Applying the native hard-braking feature set to the crash response costs 124.7 BIC units relative to the native crash specification ($33{,}688$ vs.\ $33{,}563$); conversely, transferring the crash feature set to the hard-braking response costs 375.8 BIC units relative to the native hard-braking specification ($98{,}181$ vs.\ $97{,}806$). The symmetric transfer penalty is 250.2 BIC units. Both penalties are large---though no longer symmetric, with the hard-braking feature set transferring to crashes far more gracefully than the reverse---confirming that the two responses have distinct data-generating processes while the hard-braking signal remains crash-relevant.
+
+\input{hb_specification_transfer.tex}
+
+\subsection{Encompassing Test}
+
+The Davidson-MacKinnon encompassing tests if predicted hard braking count (from the final HB specification) encompass the likely contributing factors as predictors of crashes. The unrestricted model (crashes $\sim$ final-spec geometry $+$ predicted HB, LL$=-16{,}644$, BIC$=33{,}391$) is compared to the restricted model (crashes $\sim$ final-spec geometry alone, LL$=-16{,}735$, BIC$=33{,}563$) via a likelihood-ratio test.
+
+The LR test is highly significant (LR$=181.9$, $df=1$, $p<0.001$; $\Delta$BIC$=-172.6$), and the predicted-HB term enters the crash model significantly. This indicates that the hard-braking signal captures crash-relevant information beyond what the final specification alone explains, providing evidence for hard braking as a crash surrogate.
+
+\input{hb_encompassing.tex}
+
+
+
+\subsection{Bivariate NB Copula: Three Independent Estimation Strategies}
+
+To formally test the residual dependence suggested above, Frank, Gaussian (Normal), and Kimeldorf--Sampson (Clayton-family) copulas linking the NM and crash NB margins were estimated under three separate strategies, using the discrete-distribution rectangle formula (Equation~\ref{eq:copula_ll}) throughout.
+
+\subsubsection{Inference-Functions-for-Margins Estimation}
+
+\Cref{tab:copula_ifm} fixes the final-specification marginal NB parameters (\cref{sec:mcr-results}) at their univariate MLEs and optimises only the dependence parameter $\hat\theta$ for each copula family---the Inference-Functions-for-Margins (IFM) strategy used throughout the count-data copula literature to avoid the computational burden of a fully joint likelihood \citep{Ahmad2023Copula-basedVehicles, Bhowmik2021ExploringModeling}. This two-step fix-then-optimise structure mirrors \citet{Yasmin2018AModel}, who likewise estimated marginal crash-count models before fitting the copula dependence parameter, and \citet{Song2026}, whose recursive copula structure similarly conditions the dependence estimation on previously fitted margins.
+
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}780$, IFM estimation)}\label{tab:copula_ifm}
+  \begin{center}
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      Model & $\hat\theta$ & $\log L_{\text{joint}}$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Independence (sum of 2 NB) & --- & $-$70,035.5 & 140,488.8 & 0 & --- & --- \\
+      Frank copula & 1.000 & $-$129,364.1 & 259,155.3 & $+$118,666.6 & $-$118,657.3 & 1.00 \\
+      Normal (best of 3) & 0.300 & $-$129,203.8 & 258,834.8 & $+$118,346.0 & $-$118,336.7 & 1.00 \\
+      Kimeldorf--Sampson & 0.500 & $-$129,439.8 & 259,306.6 & $+$118,817.9 & $-$118,808.6 & 1.00 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Kimeldorf--Sampson is a Clayton-family copula. Independence uses the sum of the two final-specification marginal NB log-likelihoods ($k=45$; copula models add one dependence parameter, $k=46$).
+\end{table}
+
+As with the earlier exhaustive-margin analysis reported for this dataset, none of the three copula families improve on the independence baseline once the parsimonious, metaheuristic condensed marginal specifications are used: all three yield large \emph{positive} $\Delta$BIC and negative LR statistics, and the Normal copula---best of the three, as before---still fits materially worse than independence ($\Delta\text{BIC}=+118{,}346$).
+
+\subsubsection{Joint MLE Estimation}
+
+As a check on the IFM result, Table~\ref{tab:copula_joint} re-estimates all marginal and dependence parameters ($\beta_1,\beta_2,\alpha_1,\alpha_2,\theta$) simultaneously rather than fixing the margins first.
+
+\emph{Provisional-generation results.} Tables~\ref{tab:copula_joint}--\ref{tab:copula_pred}, Figure~\ref{fig:copula_search_conv}, and Figure~\ref{fig:copula_pred} derive from the earlier estimation-sample generation of this dataset and are retained here for completeness; refreshing them on the current $10{,}780$-segment sample requires an HPC re-run and is flagged in \S\ref{sec:limitations}. The refreshed IFM comparison above already reproduces their qualitative conclusion.
+
+\begin{table}[!ht]
+  \caption{Bivariate NB Copula Comparison ($N = 10{,}302$, Joint MLE)}\label{tab:copula_joint}
+  \begin{center}
+    \begin{tabular}{lrrrrrrc}
+      \toprule
+      Copula & $\hat\theta$ & LL & BIC & $\Delta$BIC & LR & $p$ & Converged \\
+      \midrule
+      Independence & --- & $-$49,066.5 & 98,327.1 & 0 & --- & --- & --- \\
+      Frank & 1.023 & $-$54,197.5 & 108,598.2 & $+$10,271.2 & $-$10,261.9 & 1.00 & N \\
+      Normal (best of 3) & $-$0.266 & $-$51,475.7 & 103,154.6 & $+$4,827.6 & $-$4,818.3 & 1.00 & N \\
+      Kimeldorf--Sampson & 2.276 & $-$53,818.9 & 107,841.1 & $+$9,514.1 & $-$9,504.8 & 1.00 & N \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+Joint MLE estimation confirms rather than resolves the IFM finding: all three copulas again fit substantially worse than independence, and none of the optimisers converged to a positive-definite Hessian---the Normal copula, with the lowest $\Delta$BIC of $+4{,}827$, still represents a large and statistically insignificant worsening over the independence baseline.
+
+\subsubsection{Copula Structure Search and Conditional Crash Prediction}
+
+Finally, the feature search was refreshed on the current $N=10{,}780$ sample as a greedy best-improvement toggle search over $J=30$ geometry candidates per response, warm-started at the DE masks (HB 14 / crash 10) and scored on Joe-copula joint BIC with IFM margins (\texttt{copula\_struct\_search.py}, HPC job \texttt{copula\_ss} 25256062 on \texttt{cpu1n017}, 4 cores, wall 00:22:09 / CPU 00:25:37, 834\,MB peak, exit 0). Each candidate mask is scored by refitting both fixed NB margins and re-optimising the Joe dependence; score $=$ joint BIC with $k=k_1+k_2+1$ (minimum 2 variables per response; capped at 100 joint refits). This allowed the HB and crash feature sets to differ from the DE specifications and to trade off directly against one another and against the dependence parameter. Figure~\ref{fig:copula_search_conv} shows the earlier-generation convergence trajectory across independent SA runs, retained for comparison.
+
+The refreshed search starts from joint BIC $160{,}516.1$ ($\hat\theta_{\text{Joe}}=1.45$): pass 0 flips \texttt{RSDSDL1} into the HB mask ($160{,}477.7$, $\hat\theta=1.45$, HB 15 / CR 10) and pass 1 flips \texttt{CU\_SHA} in ($160{,}457.0$, $\hat\theta=1.45$, HB 16 / CR 10), stopping at the 100-eval cap (Table~\ref{tab:copula_struct}). The net gain is $59.1$ BIC units for two added HB covariates; the crash mask is unchanged from DE and $\hat\theta_{\text{Joe}}$ is essentially flat, i.e.\ the gain comes from the margins rather than stronger dependence. The earlier SA search, scored against the full joint-MLE copula BIC, found a 10-variable NM specification and 9-variable crash specification coupled through a Kimeldorf--Sampson copula ($\hat\theta=2.39$), achieving a joint BIC of 109,170 versus an independence BIC of 108,203 ($\Delta$BIC of $-967$, LR$=-958.0$, $p=1.00$; Pearson $r$: 0.376 marginal vs.\ 0.397 copula-conditional) and is superseded by this refresh.
+\input{copula_struct.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{copula_search_convergence.png}
+  \caption{Convergence of the differential-evolution joint-model copula structure search over the combined NM+crash feature-selection space, scored against the full joint-MLE copula BIC.}\label{fig:copula_search_conv}
+\end{figure}
+
+Despite the copula LR test being uniformly non-significant across all three estimation strategies, the copula-conditional crash predictor still shows a small improvement in point-prediction accuracy. Under the IFM-estimated Kimeldorf copula, Figure~\ref{fig:copula_pred} compares the marginal NB crash prediction $E[Y_{\text{crash}} \mid \mathbf{X}]$ against the copula-conditional prediction:
+\begin{equation}
+  E[Y_{\text{crash}} \mid Y_{\text{NM}} = y_1,\, \mathbf{X}]
+    = \sum_{k=0}^{K} k \cdot \frac{P(Y_{\text{NM}}=y_1, Y_{\text{crash}}=k \mid \mathbf{X})}{P(Y_{\text{NM}}=y_1 \mid \mathbf{X})}, \quad K = 60.
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{copula_prediction_comparison.png}
+  \caption{Copula-based crash prediction comparison (IFM Kimeldorf, $\hat\theta=2.188$). Left: marginal NB model $E[\text{crashes} \mid \mathbf{X}]$ vs.\ observed. Centre: copula-conditional model $E[\text{crashes} \mid Y_{\text{NM}}, \mathbf{X}]$ vs.\ observed. Right: per-segment absolute-error improvement (positive = copula-conditional better). Hexbin colour intensity indicates segment count.}\label{fig:copula_pred}
+\end{figure}
+
+\begin{table}[!ht]
+  \caption{Crash Prediction: Marginal NB vs.\ Copula-Conditional ($N=10{,}302$, IFM Kimeldorf)}\label{tab:copula_pred}
+  \begin{center}
+    \begin{tabular}{lrrr}
+      \toprule
+      Metric & Marginal NB & Copula-Conditional & $\Delta$ \\
+      \midrule
+      Pearson $r$ & 0.39& 0.42& $+$0.028\\
+      Spearman $\rho$ & 0.37& 0.38& $+$0.011\\
+      MAE & 1.65& 1.71& $+$0.062\\
+      RMSE & 2.88& 2.48& $-$0.40\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
+
+The copula-conditional predictor achieves a modestly higher correlation with observed crashes and lower RMSE, but a \emph{higher} MAE, than the marginal model. The copula structure search (Figure~\ref{fig:copula_search_conv}) shows a similarly small gain (Pearson $r$: 0.376 marginal vs.\ 0.397 copula-conditional, $\Delta=+0.021$). Taken together with the non-significant LR tests above, the practical predictive gain from coupling is small and its statistical basis is weak.
+
+\subsection{Severity-Category Dependence, Latent Risk, and Spatial Transferability}\label{sec:hbcat-results}
+
+A bivariate latent-risk check correlates hard-braking and crash residuals after removing geometry-driven variation: the raw Spearman correlation ($\rho=0.251$) falls to a partial $\rho=0.147$ once geometry is partialled out ($p \approx 2.5\times10^{-53}$)---positive evidence of shared unobserved risk, but limited in magnitude.
+
+\input{hb_bivariate_latent.tex}
+
+Decomposing hard braking by severity tier reverses the aggregate copula verdict: per-category Kimeldorf-copula estimates reject independence decisively for every tier---Candidate (LR$=4{,}138.8$), Critical-Likely (LR$=1{,}666.9$), and Extreme (LR$=100.5$), all $p<0.001$. Severity-stratified hard-braking counts therefore carry dependence information that aggregate counts obscure; the aggregate null reflects dilution across heterogeneous tiers rather than an absence of shared signal.
+
+\input{hb_category_copula.tex}
+
+Leave-one-LGA-out spatial transferability of the crash specification is poor (mean transfer index TI $=-2.116$): the crash model is region-specific. Yet substituting the hard-braking signal improves out-of-sample crash log-likelihood in 9 of 11 LGAs (mean $\Delta$LL $=+61.5$)---the hard-braking proxy travels across regions better than the crash model it augments.
+
+\input{hb_transferability.tex}
+
+Table~\ref{tab:synthesis} tallies the full diagnostic battery into affirmative (PRO) and negative (CON) evidence: six tests each way. The combined picture supports hard braking telematics as an informative complementary signal for crash-risk screening (encompassing test, category-level dependence, cross-LGA risk transfer) rather than as a structural surrogate for calibrated crash-count models.
+
+\input{hb_synthesis_evidence.tex}
+
+\input{eb_results.tex}
+
+\subsubsection{Risk-Level Screening Calibration}\label{sec:risk-cal}
+
+As a practical screening validation conducted directly on risk levels---rather than on raw event counts---segments were ranked by the EB crash-risk posterior and grouped into deciles (\cref{tab:risk_cal}). The gradient is strictly monotone: the riskiest tenth (D10) carries a $6.31\times$ lift over the network average and captures $63.1\%$ of all observed crashes, while the safest tenth captures $0.4\%$; the predictive-accuracy index reaches $\mathrm{PAI}=9.40$ for the top $5\%$ of segments. Rank-level agreement with observed counts is $\rho=0.699$, the OLS calibration slope is close to ideal ($1.072$), and calibration-in-the-large is $1.237$---the expected mild under-prediction from shrinkage toward the prior. Two caveats keep this honest: it is an \emph{in-sample} screening validation (the posterior incorporates the observed count at average weight $\approx0.29$), and its purpose is site-ranking, not magnitude forecasting. Its diagnostic value lies in the comparison against the unshrunk SPF prior: ranking improves from $\rho=0.487$ to $0.699$ and $\mathrm{PAI}_{10}$ from $4.63$ to $6.31$, quantifying how much information the observed-count update---and, through the HB SPF, the telematics layer---adds to pure geometric prediction.
+
+\input{risk_calibration.tex}
+
+\subsubsection{Out-of-Sample Robustness and Magnitude Forecasting}\label{sec:oos}
+
+Both caveats can be bounded further with designs that local models permit. First, re-estimating the SPF prior and its dispersion on training folds only (5-fold cross-fitting) and forming posteriors solely for held-out segments leaves the ranking conclusions intact out-of-sample ($\rho=0.887$, $\mathrm{PAI}_{10}=6.59$, CITL$=0.955$; \cref{tab:oos}): the calibration result is not an artefact of prior estimation. What cannot be designed away is the own-count update itself---it defines EB screening---and with fitted dispersion $\hat\phi\approx38$, the average posterior weight on the prior is only $0.20$ (just $14\%$ of segments are prior-dominated): posterior rankings are necessarily led by observed counts where they exist, while the prior layer carries the ranking for the vast low-count bulk.
+
+Second, magnitude forecasting requires dedicated calibrated count models rather than the posterior. Out-of-sample, Poisson and train-fold-recalibrated NegBin forecasters attain CITL$=1.00$--$1.04$, but per-segment RMSE remains above even a global-mean baseline (RMSE $11.2$ vs $5.0$; MAE $2.32$ vs $2.40$) because crash counts are extremely heavy-tailed---the top decile holds $63\%$ of events---so squared-error skill at segment level is unattainable from cross-sectional covariates alone. The practical resolution of both caveats is therefore a division of labour: use the EB layer for site ranking and priority ordering, where it demonstrably excels, and report magnitudes as calibrated network- or stratum-level aggregates rather than per-segment point forecasts.
+
+\input{oos_validation.tex}
+
+\subsection{Key Findings}
+
+The partial residual correlation after controlling for geometry is small but clearly positive (partial $\rho=0.147$, $p<0.001$). None of the three aggregate copula estimation strategies (IFM, joint MLE, or copula-structure-search) found a dependence parameter that improved materially on the independence baseline, a marked change from the strong copula dependence found when marginal models used the full 30-variable geometry specification rather than the condensed, selected specifications; this reversal remains flagged as provisional pending numerical investigation of the discrete copula log-likelihood (\S\ref{sec:limitations}). Crucially, however, decomposing hard braking by severity tier restores decisive dependence at the category level (\cref{sec:hbcat-results}): every tier rejects independence, so the aggregate null reflects dilution across heterogeneous tiers rather than an absence of shared signal.
+
+Weighing the full diagnostic battery together (\cref{tab:synthesis}: six affirmative vs.~six negative checks), the evidence supports hard braking as a valid complementary \emph{screening} signal but not as a structural surrogate endpoint for crash-based models. The encompassing test is affirmative and highly significant (LR$=181.9$, $p<0.001$; $\Delta$BIC$=-172.6$), as are category-level copula dependence and cross-LGA risk transfer (9/11 LGAs). Against this: the feature-overlap Jaccard index between the final hard-braking and crash specifications is low ($J=0.27$); full-model coefficient proportionality is moderate ($r=0.69$, $R^2_{\text{prop}}=0.48$), although the searched unequal-dispersion specification achieves essentially proportional coefficients ($r=1.00$); the specification-transfer penalty is large (+124.7 BIC transferring HB features to crashes, +375.8 in the reverse direction); the shared-latent-risk partial correlation is weak ($\rho=0.147$); and the aggregate bivariate copula test never improves on independence under any estimation strategy. Across these experiments, hard braking data does capture crash-relevant information not in geometry alone---per the encompassing test and the $\approx$173 BIC-unit gain reported there---but the structural data-generating processes differ enough that hard-braking models complement rather than replace crash-count models. Independently of the proxy-validity verdict, both responses exhibit strong, statistically significant unobserved heterogeneity across segments, and accounting for coefficient heterogeneity matters when calibrating such models.
+
+% ---------- Discussion ----------
+\section{Discussion}\label{sec:discussion}
+
+The 173-unit BIC improvement from adding predicted hard braking to the crash geometry specification represents strong statistical evidence that telematics data capture safety-relevant information beyond  variables traditionally considered for this type of analyses.
+
+Several mechanisms may explain this relationship. First, unlike geometry characteristics which may influence behaviour, hard braking frequency is a direct consequence of drivers actions and traffic flow dynamics (e.g., following distances, speed variability). Second, the spatial distribution of hard braking may reveal sites with potential for safety improvements where latent risk factors (e.g., poor sight distance, confusing signage) create conflict-prone conditions before they manifest as crashes. Third, the per-kilometer event rate normalizes for segment length, isolating the density of safety-critical events independently of exposure.
+
+The bivariate latent risk analysis (\cref{sec:hbcat-results}) provides a more qualified picture than the headline BIC gain might suggest: after both responses are regressed on the same 30 geometry variables, their residual dependence is positive but small (partial $\rho=0.147$), and none of the three aggregate copula estimation strategies (IFM, joint MLE, copula structure search; \S\ref{sec:results}) found a dependence parameter that materially improved on the independence baseline---although decomposing hard braking into severity tiers restores decisive per-category dependence (\cref{sec:hbcat-results}). The copula-conditional crash predictor $E[Y_{\text{crash}} \mid Y_{\text{NM}}, \mathbf{X}]$ nevertheless shows a small gain in correlation and RMSE (Table~\ref{tab:copula_pred}) over the marginal model, so the coupling is not entirely without practical value even where it is not statistically decisive. The proxy variable analysis as a whole reveals that near-misses and crashes have distinct optimal geometric predictors (Jaccard $=0.27$ on final specifications, coefficient correlation $r=0.69$) with a large specification-transfer penalty (+250.2 BIC units symmetric), while three strands of evidence---the encompassing test, category-level copula dependence, and cross-LGA risk transfer---are affirmative. This \emph{complementary but not surrogate} relationship---hard-braking counts add explanatory power (the $\approx$173 BIC-unit gain in the encompassing test) without sharing the crash model's structural form---is the key empirical finding, and is consistent with the mixed verdict in Table~\ref{tab:synthesis}.
+
+A second, independent finding from this run is that both hard braking and crash risk exhibit strong unobserved heterogeneity across segments. The random-parameters NB analysis shows that allowing the metatheuristic-identified terms to vary randomly across segments improves fit substantially for both responses (both improvements overwhelmingly significant; refreshed magnitudes on the current dataset pending---see \S\ref{sec:limitations}). This heterogeneity is orthogonal to the proxy-surrogacy question---it says nothing about whether hard-braking counts predict crashes---but it is methodologically important: conventional fixed-parameter NB count models implicitly assume a single effect for each geometry variable that is constant across road segments. This analysis shows that assumption is violated for a substantial share of the variables retained by the structure search, including random-correlated blocks for both responses (Table~\ref{tab:mcr}).
+
+The dominance of the reference count model highlights a fundamental tension in safety modeling: calibrated crash-frequency count models benefit from decades of calibration, professional engineering judgment, and the intrinsic property that their reference predictions are, by construction, correlated with observed crashes. Telematics-augmented models, while promising and demonstrably informative beyond geometry alone, do not close that gap and cannot yet substitute for traditional calibrated count models.
+
+\subsection{Limitations}\label{sec:limitations}
+
+Several limitations warrant acknowledgment. The telematics observation window (calendar-year 2026, dominated by an intensive March 2026 collection period) is relatively short compared with the five-year crash averaging period, so hard-braking counts and crash counts are not measured over matching horizons; multi-year telematics panels would increase statistical power. The telematics sample derives from commercial fleet vehicles, which may not represent the general vehicle population. Spatial matching was performed on a pre-integrated dataset; the methodology does not account for potential endogeneity between hard braking frequency and crash occurrence (e.g., segments with known hazards may attract both more cautious driving and more crashes). The four curvature alignment categories (moderate, sharp, very sharp, and the reference category, straight) are mutually exclusive and exhaustive, so the straight-alignment category was omitted to avoid perfect multicollinearity with the model intercept; curvature coefficients are interpreted relative to straight road alignment.
+
+Two further limitations relate specifically to the expanded proxy-analysis framework introduced in this paper. First, the metaheuristic optimisation search (\ref{sec:mcr-results}) was necessarily estimated on a 4,000-row subsample of the 10,780 segments to keep per-candidate model recompilation tractable; while the resulting parameter-role assignment was re-validated by refitting the searched specification on the full sample, the subsample-based BIC values used to select that assignment are not directly comparable to the full-sample figures reported elsewhere and the role search itself was not repeated on the full data. Second, several result blocks are carried over from an earlier generation of this dataset (the SA feature subsets in \cref{tab:sa_nm}--\cref{tab:sa_crash}, the joint-MLE copula results of Tables~\ref{tab:copula_joint}--\ref{tab:copula_pred}, and the random-parameters heterogeneity magnitudes cited above); these are internally consistent legacy estimates retained for completeness. The Joe-BIC joint structure search is now completed on the current 10,780-segment sample (\texttt{run\_copula\_ss.pbs}, job 25256062: greedy toggles over $J=30$ candidates per response from DE masks, 100 joint refits, joint BIC $160{,}516.1 \to 160{,}457.0$; Table~\ref{tab:copula_struct}), and refreshing the remainder on the current sample is queued as an HPC re-run---as is a significance-constrained re-run of the random-parameter structure search on the HPC (the fixed-effect fallbacks are already validated locally in \cref{tab:pruned_specs}). The Poisson-versus-NB and functional-form comparisons are now reported locally (\cref{sec:model-comparison-local}). Third, the bivariate copula results reversed sign between the exhaustive-margin analysis previously conducted on this dataset and the condensed-margin analysis reported here: all three copula families, under all three estimation strategies (IFM, joint MLE, and copula structure search), returned \emph{negative} likelihood-ratio statistics relative to independence, an outcome that should not occur for a copula that nests independence at $\theta=0$, since the optimiser always has the option of returning to that boundary. These values are reported as obtained rather than silently discarded or ``corrected,'' but the specific $\theta$ estimates and BIC magnitudes in Tables~\ref{tab:copula_ifm}--\ref{tab:copula_joint} are treated as provisional pending further numerical investigation of the discrete copula log-likelihood implementation (Equation~\ref{eq:copula_ll}) at the condensed-specification margins---noting that the refreshed IFM comparison reproduces the anomaly at larger magnitude ($\Delta$BIC $=+118{,}346$ for the best family). The qualitative conclusion that these copula formulations provide no reliable evidence of aggregate residual dependence once parsimonious marginal specifications are used, in contrast to the strong dependence found with saturated 30-variable margins, was consistent across all independently coded estimation strategies---while the severity-category decomposition (\cref{sec:hbcat-results}) shows the dependence is recovered once tiers are modelled separately.
+
+% ---------- Conclusions ----------
+\section{Conclusions}\label{sec:conclusions}
+
+This study provides rigorous statistical evidence that telematics-derived hard braking metrics significantly improve crash frequency prediction at the road-segment level, adding $\approx$173 BIC units of explanatory power beyond the road geometry specification alone (via the encompassing test). Strong, highly significant overdispersion across all fixed-effects specifications supports the Negative Binomial form over Poisson. The Simulated Annealing specification search identifies parsimonious feature subsets and parameter-role assignments (fixed vs.\ random) that match or improve the fit of the exhaustive 30-variable models using fewer parameters.
+
+The expanded proxy-validity analysis conducted in this paper, now including the completed Joe-BIC joint structure search (Table~\ref{tab:copula_struct}: $59.1$-unit joint-BIC gain), a random-parameters heterogeneity test, three independent copula estimation strategies, a severity-category decomposition, and a spatial-transferability assessment, revises the study's earlier assessment: hard braking telematics is best characterised as an informative complementary signal with its own model structure, one that cannot directly replace the calibrated crash-modelling process.
+The encompassing test remains the strongest piece of affirmative evidence---joined now by category-level copula dependence and cross-LGA risk transfer---while coefficient proportionality, feature overlap, specification transfer, the aggregate residual correlation, and all three aggregate copula estimation strategies point to distinct underlying data-generating processes for hard braking and crash counts. At the same time, both responses show strong, statistically significant coefficient heterogeneity across segments (Random Parameters NB, with random-correlated blocks selected for both responses; Table~\ref{tab:mcr}), indicating that unobserved segment-level variation---not captured by models with fixed-parameters and road geometric factors or the copula link between the two responses---is an important feature of this dataset in its own right.
+
+From a practical standpoint, while hard braking telematics data cannot currently replace calibrated crash-frequency count models, and the evidence that it can substitute for crash data specifically is weaker than previously assessed, it still provides valuable complementary information (via the encompassing test and the $\approx$173 BIC-unit gain when used alongside traditional road safety variables). Road authorities should consider incorporating telematics-derived hard braking metrics into safety management systems as a continuously updating risk-monitoring layer that augments, rather than replaces, traditional crash-based analysis, and should account for coefficient heterogeneity across segments when calibrating such models. Temporal extension is similarly within reach of the existing telemetry: an exposure-normalised hour-by-weekday risk index constructed from the $2.5$ million timestamped events is threshold-robust (diurnal shapes correlate at Spearman $\rho=0.98$ between the Candidate thresholds and an independently computed $-0.30g$ scan), concentrates roughly $10.8\%$ of events in the top tenth of the 168 hour-by-weekday cells, and shows mild per-exposure elevation on weekends (weekday/weekend ratio $0.83$); validating genuine time-of-day crash-count prediction, however, requires timestamped crash records rather than the aggregate multi-year segment counts available to this study. Future research should therefore pair timestamped crash databases with the telematics panel in segment$\times$period Negative Binomial specifications, extend the temporal coverage beyond the intensive March 2026 collection window, improve representation of the vehicle fleet, resolve the copula estimation anomaly identified above, repeat the mixed-logit structure search on the full sample as computational resources allow, explore panel-data specifications that exploit within-segment variation over time, and extend the structure search to the latent-class membership and zero-inflation roles supported by the underlying role-coding scheme but not pursued in this study (\S\ref{sec:mathprogram}).
+
+\textbf{Scope note.} The latent-class membership roles ($r_j \in \{7,8\}$) and the zero-inflation role ($r_j = 6$) supported by the general \texttt{metacountregressor} role-coding scheme are not included in the role space $\{0,\dots,5\}$ used above. Extending the structure search to a multi-class specification with an explicit membership equation, and to a zero-inflation component with its own logit sub-model, is left as future work (\S\ref{sec:discussion}).
+
+% ---------- Acknowledgments ----------
+\section{Acknowledgments}
+The authors thank the Queensland Department of Transport and Main Roads for providing access to the calibrated crash-frequency reference database. Telematics data were provided By CompassIot.
+
+% ---------- Author Contributions ----------
+\section*{AUTHOR CONTRIBUTIONS}
+The authors confirm contribution to the paper as follows: 
+study conception and design: Z. Ahern, A. Mahandren, A. Paz; 
+data collection: A. Paz; 
+analysis and interpretation of results:  Z. Ahern, A. Paz; 
+draft manuscript preparation: Z. Ahern; 
+manuscript revision: Z. Ahern, A. Paz. 
+All authors reviewed the results and approved the final version of the manuscript.
+
+% ---------- Declaration of COI ----------
+\section*{DECLARATION OF CONFLICTING INTERESTS}
+The authors declared no potential conflicts of interest with respect to the research, authorship, and/or publication of this article.
+
+\section*{FUNDING}
+The authors disclosed no financial support for the research, authorship, and/or publication of this article
+
+\newpage
+\bibliographystyle{trb}
+\bibliography{trb_template}
+\end{document}

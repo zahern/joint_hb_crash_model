@@ -1,0 +1,80 @@
+﻿12: % in order at first mention in the body with \FloatBarrier after each block).
+13: % NOTE: back_tables.tex / back_figures.tex are retired and no longer \input.
+36: % headings). This paper cross-references sections extensively
+37: % (\S\ref{sec:...}, \cref{sec:...}), so section numbering is re-enabled.
+58: \section*{Abstract}
+67: \section{Introduction}\label{sec:intro}
+78: \section{Literature Review}\label{sec:litreview}
+79: \subsection{Background}
+107: %\subsection{Telematics Data and Near-Miss Detection}
+128: \subsection{Analysing Safety using Hard Braking Data }
+131: \subsection{Hard Braking Event Construction and Mathematical Definition}
+139: \subsubsection*{Event Segmentation}
+149: \subsubsection*{Speed-Loss Condition}
+159: \subsubsection*{Severity Classification}
+187: \subsubsection*{Segment-Level Aggregation}
+246: \subsection{Segment-Level Near-Miss Proxy Validation}
+250: \citep{Zheng2019ValidatingIndicators, Yang2021Copula-basedMargins} validate traffic conflict indicators against crash data at intersections and corridors. Urban-scale studies
+264: \section{Data}\label{sec:data}
+266: \subsection{Data Sources and Integration}
+271:     \item \textbf{Road Geometry}: 30 candidate variables including but not limited to speed limit, number of lanes, curvature indicators (straight as reference, moderate, sharp, ve
+279: \input{tab_segstats.tex}
+281: \FloatBarrier
+285: \section{Methodology}\label{sec:methodology}
+289: \begin{table}[!ht]
+334: \FloatBarrier
+335: \subsection{Count Regression Framework}
+346: \subsection{Model Comparison Strategy}\label{sec:model-comparison}
+350: \subsection{Parsimonious Model Discovery}\label{sec:de-method}
+360: \subsection{Problem Statement}\label{sec:mathprogram}
+362: The feature- and role-selection procedures described in this and the following section are a restricted case of a single, more general bilevel combinatorial optimisation problem. T
+364: \subsubsection*{Parameter-Role Coding Scheme}
+374: \subsubsection*{Single-Response Predictor Structure}
+391: \subsubsection*{Bivariate Copula Coupling}
+403: \subsubsection*{Hierarchical Hard Braking Category Decomposition}
+415: \subsubsection*{Complete Bilevel Mathematical Program}
+417: The feature-, role-, and distribution-selection procedures described in the preceding subsections form a bilevel combinatorial optimisation problem. The \emph{outer} (upper-level) 
+503: \subsubsection*{Analyst-Imposed Restrictions on the Specification}
+515: \subsubsection*{Convergence Criteria and Decomposition-Level Progress}
+519: \begin{table}[!ht]
+542: \begin{table}[!ht]
+565: \input{fig_convergence.tex}
+567: \FloatBarrier
+571: \input{tab_candidate_vars.tex}
+573: \FloatBarrier
+578: \subsection{Specification Structure Search}\label{sec:mcr-method}
+584: \subsection{Proxy Variable Analysis Framework}\label{sec:proxy-method}
+608: \section{Results}\label{sec:results}
+610: \subsection{Dual GA Search: Optimal Feature Subsets (reported search)}\label{sec:ga-results}
+615: The reported GA best models are the fully-significant benchmarks in \S\ref{sec:de-results}, always refit on the full $N=10{,}780$ sample and reported even when earlier pipeline sta
+617: \FloatBarrier
+620: \subsection{GA Benchmarks and Overdispersion Evidence}\label{sec:de-results}
+624: \input{hb_de_best_nm.tex}
+626: \input{hb_de_best_crash.tex}
+630: \input{rp_check.tex}
+632: \FloatBarrier
+637: \subsection{Fixed-Effects Model Comparison on the Current Sample}\label{sec:model-comparison-local}
+641: \input{local_model_comparison.tex}
+643: \FloatBarrier
+648: \subsection{Unobserved Heterogeneity Modelling Structure Search and Condensed Specifications}\label{sec:mcr-results}
+650: \Cref{tab:mcr} reports the best parameter-role assignment found by the single-start optimisation search (\S\ref{sec:mcr-method}) for each GA-selected feature set, estimated on a $N
+652: \input{tab_mcr.tex}
+654: \FloatBarrier
+659: \input{pruned_specs.tex}
+661: \FloatBarrier
+667: \IfFileExists{hb_final_spec_fixed_nm.tex}{\input{hb_final_spec_fixed_nm.tex}}{}
+668: \IfFileExists{hb_final_spec_fixed_crash.tex}{\input{hb_final_spec_fixed_crash.tex}}{}
+671: \subsection{Best Models on the Full-Year Telematics: Search, Held-Out Prediction, and Transfer}\label{sec:best-models}
+673: The specifications above were selected on a single, short telematics window and evaluated only in-sample. This subsection consolidates the study's model evidence into a single narr
+675: \begin{table}[!ht]
+678:   \input{hb_year_provenance.tex}
+683: \begin{table}[!ht]
+686:   \input{best_models_master.tex}
+689: The consolidated \cref{tab:master_models} reports all three transferability designs---random $K$-fold held-out prediction, leave-one-LGA-out geographic transfer (each region fold p
+691: \FloatBarrier
+694: \subsection{Random-Walk Validation of Specification Stability}\label{sec:randomwalk}
+696: The searches above report a single best specification per response; this section validates that those solutions are members of stable, well-connected regions of the specification s
+698: Starting from the final condensed specifications, 600 steps per response (\Cref{fig:randomwalk}, \Cref{tab:randomwalk}) yield acceptance rates of 12\% (hard braking) and 11\% (cras
+702: \input{fig_randomwalk.tex}
+704: \input{hb_randomwalk.tex}
+706: \FloatBarrier

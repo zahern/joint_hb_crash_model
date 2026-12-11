@@ -1,0 +1,53 @@
+\subsection{Empirical Bayes Estimation}\label{sec:eb}
+The observed five-year crash counts are noisy, low-count random variables; ranking sites by raw counts alone is subject to regression to the mean. We therefore apply the standard Hauer empirical-Bayes (EB) shrinkage estimator for count data: a Negative Binomial count regression $\hat\lambda_i = \exp(\hat\beta_0 + \hat\beta^\top x_i)\,L_i$ is fitted on the fuller 10{,}780-segment dataset and used as the EB shrinkage prior. These are prior-mean count models, not Highway Safety Manual--style Safety Performance Functions (no reference-conditions/CMF structure); ``SPF'' below is shorthand for the EB prior mean; each segment's posterior mean combines the prior with the observed count proportionally to the inverse of the NB dispersion $\hat\alpha$ (Var$(y_i)=\mu_i+\hat\alpha\mu_i^2$):$EB_i = w_i\hat\lambda_i + (1-w_i)y_i$,\; $w_i = 1/(1+\hat\alpha\hat\lambda_i)$.
+
+Crash prior dispersion $\hat\alpha = 0.8340$; hard-braking prior dispersion $\hat\alpha_{HB} = 1.2043$. The mean EB weight across segments is $\bar w = 0.714$: on average 71\% of the posterior mass is assigned to the model prior and 29\% to the observed count, with signal-dependent shrinkage (Figure~\ref{fig:eb_screening}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{eb_screening.png}\caption{Empirical Bayes shrinkage on the fuller dataset: (a) EB weight distribution; (b) EB posterior vs. observed counts; (c) EB posterior vs. the fitted prior mean (panel titles in figure carry the legacy ``SPF'' label).}\label{fig:eb_screening}\end{figure}
+
+\begin{table}[!ht]\footnotesize\caption{Empirical Bayes prior-model coefficients (fuller 10{,}780-segment sample; NB count regressions used as shrinkage priors).}\label{tab:eb_spf}\begin{center}\begin{tabular}{lrrrr|lrrrr}\toprule
+& \multicolumn{4}{c}{Crash \textbf{prior}}& \multicolumn{4}{c}{Hard-braking \textbf{prior}}\\
+Variable & $\hat\beta$ & SE & $z$ & $p$ & $\hat\beta$ & SE & $z$ & $p$\\\midrule
+Const & 0.253 & 0.007 & 34.245 & 0.000 & 4.429 & 0.001 & 4613.236 & 0.000\\
+AADT (std) & 0.724 & 0.022 & 32.482 & 0.000 & 1.047 & 0.003 & 385.187 & 0.000\\
+Speed limit (km/h) & -0.342 & 0.010 & -32.891 & 0.000 & -0.676 & 0.001 & -541.943 & 0.000\\
+No. lanes & 0.016 & 0.021 & 0.734 & 0.463 & -0.004 & 0.002 & -1.658 & 0.097\\
+Skid resist. & 0.214 & 0.009 & 25.048 & 0.000 & 0.333 & 0.001 & 364.998 & 0.000\\
+Curv.: mod. & 0.049 & 0.008 & 6.323 & 0.000 & 0.018 & 0.001 & 20.329 & 0.000\\
+Curv.: sharp & 0.023 & 0.008 & 3.021 & 0.003 & 0.038 & 0.001 & 52.745 & 0.000\\
+Curv.: v. sharp & 0.033 & 0.013 & 2.615 & 0.009 & 0.024 & 0.002 & 11.144 & 0.000\\
+Delin. posts & 0.133 & 0.009 & 14.515 & 0.000 & 0.194 & 0.001 & 147.049 & 0.000\\
+Inters. conflict & 0.141 & 0.011 & 12.863 & 0.000 & 0.135 & 0.001 & 100.758 & 0.000\\
+Inters. present & 0.316 & 0.011 & 27.586 & 0.000 & 0.430 & 0.001 & 304.378 & 0.000\\
+Median present & 0.206 & 0.012 & 16.996 & 0.000 & 0.220 & 0.001 & 154.525 & 0.000\\
+Median barrier & 0.173 & 0.012 & 14.715 & 0.000 & 0.149 & 0.001 & 109.368 & 0.000\\
+Parking (comm.) & -0.202 & 0.008 & -24.453 & 0.000 & -0.354 & 0.001 & -394.348 & 0.000\\
+Speed compl. 1--24\% & 0.057 & 0.009 & 6.096 & 0.000 & 0.085 & 0.001 & 77.542 & 0.000\\
+Speed compl. nil\% & 0.014 & 0.009 & 1.572 & 0.116 & 0.098 & 0.001 & 108.691 & 0.000\\
+Spd diff. $>$24\% & 0.084 & 0.008 & 10.583 & 0.000 & 0.113 & 0.001 & 132.353 & 0.000\\
+Spd diff. 1--24\% & 0.046 & 0.011 & 4.012 & 0.000 & 0.058 & 0.001 & 42.884 & 0.000\\
+Spd diff. nil\% & 0.206 & 0.009 & 22.336 & 0.000 & 0.106 & 0.001 & 99.135 & 0.000\\
+Interact. v. low & -0.073 & 0.008 & -9.393 & 0.000 & -0.124 & 0.003 & -48.280 & 0.000\\
+Interact. low & -0.079 & 0.009 & -8.528 & 0.000 & -0.070 & 0.001 & -65.809 & 0.000\\
+Interact. med & -0.144 & 0.009 & -16.279 & 0.000 & -0.278 & 0.002 & -181.415 & 0.000\\
+Rds. sev. pole $\leq$5m & -0.021 & 0.009 & -2.312 & 0.021 & -0.175 & 0.001 & -157.503 & 0.000\\
+Rds. sev. ditch $\leq$1m & 0.049 & 0.008 & 5.961 & 0.000 & 0.035 & 0.001 & 34.344 & 0.000\\
+Rds. sev. ditch $>$10m & -0.011 & 0.007 & -1.668 & 0.095 & -0.106 & 0.001 & -108.366 & 0.000\\
+Rds. sev. other & -0.111 & 0.009 & -12.612 & 0.000 & -0.331 & 0.001 & -305.223 & 0.000\\
+Rds. sev. pole $\leq$1m & -0.038 & 0.007 & -5.822 & 0.000 & -0.076 & 0.001 & -91.374 & 0.000\\
+Rds. sev. ditch $\leq$5m & -0.305 & 0.008 & -40.143 & 0.000 & -0.124 & 0.001 & -155.810 & 0.000\\
+Rds. sev. pole $\leq$10m & -0.004 & 0.008 & -0.563 & 0.573 & 0.054 & 0.001 & 61.141 & 0.000\\
+Rds. sev. ditch $\leq$10m & 0.010 & 0.008 & 1.302 & 0.193 & -0.037 & 0.001 & -28.248 & 0.000\\
+Rds. sev. pole $>$10m & 0.002 & 0.008 & 0.240 & 0.810 & 0.009 & 0.001 & 9.470 & 0.000\\
+$\hat\alpha$ & \multicolumn{4}{c}{0.8340}& \multicolumn{4}{c}{1.2043}\\
+\bottomrule\end{tabular}\end{center}\end{table}
+
+\begin{table}[!ht]\caption{5-fold cross-validated crash prediction ($N=10{,}780$).}\label{tab:eb_cv}\begin{center}\begin{tabular}{lrrr}\toprule
+Estimator & RMSE & MAE & Spearman $\rho$\\\midrule
+Observed & 4.92 & 2.40 & 1.000\\
+SPF & 11.36 & 2.23 & 0.484\\
+EB(SPF prior) & 1.45 & 0.70 & 0.696\\
+EB(reference prior) & 0.25 & 0.05 & 0.889\\
+\bottomrule\end{tabular}\end{center}\emph{RMSE of the observed-mean baseline is computed against the sample mean within each fold. EB(reference prior) is shrunk with the reference model's own moment dispersion, not the crash SPF dispersion.}\end{table}
+
+Incorporating the EB hard-braking posterior into the crash model (crash $\sim$ geometry + $\log(1+EB_{HB})$) significantly improves fit over geometry alone (LR$=974$, $p=6.79e-214$; the EB-HB model lowers BIC by 965 units), reinforcing the encompassing-test evidence that hard-braking telematics carry crash-relevant information on the fuller sample.

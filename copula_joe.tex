@@ -1,0 +1,19 @@
+\begin{table}[!ht]
+  \caption{Copula dependence, stabilised IFM on DE-spec margins ($N=10{,}780$) --- PROVISIONAL pending rectangle-identity check}\label{tab:copula_joe}
+  \begin{center}
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Model & $\log L$ & BIC & $\Delta$BIC vs.\ indep. & LR & $p$ \\
+      \midrule
+      Frank & -79,383.1 & 159,035.5 & -3,686.8 & 3,696.1 & 0.000 \\
+      Gaussian & -79,676.3 & 159,621.9 & -3,100.4 & 3,109.7 & 0.000 \\
+      Kimeldorf--Sampson & -79,259.7 & 158,788.6 & -3,933.7 & 3,943.0 & 0.000 \\
+      Joe & -80,123.4 & 160,516.1 & -2,206.2 & 2,215.5 & 0.000 \\
+      Gaussian-Joe mixture & -79,674.5 & 159,636.9 & -3,085.5 & 3,113.3 & 0.000 \\
+      Joe, parameterized dependence & -80,099.7 & 160,487.3 & -2,235.0 & 2,262.9 & 0.000 \\
+      RP margins + Gaussian-Joe mixture & -69,406.8 & 139,305.6 & -948.1 & 976.0 & 0.000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \emph{Note:} Multi-start IFM; floored rectangle evaluations $=0$ for Frank, Gaussian, and Kimeldorf--Sampson. Mixture weight $w=0.99$ on Gaussian ($\rho=0.60$), $1-w$ on Joe ($\theta=1.00$). Parameterized Joe: $\theta_i=1+\exp(-0.76-0.08\cdot\mathrm{AADT}_i+0.18\cdot\mathrm{SL}_i)$. RP-margins row: mixture $w=0.98$, $\rho=0.23$, $\theta=1.64$. All rows held provisional because the independence-rectangle log-likelihood does not reproduce the marginal sum on the same sample (see text); not counted as evidence until \texttt{run\_copula\_identity.pbs} lands.
+\end{table}
