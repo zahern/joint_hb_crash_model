@@ -146,6 +146,27 @@ def assert_no_target_leakage(predict, y, rng=None, n_perm=3):
     return True
 
 
+def check_labelled_modes(predictors, y, mode, rng=None):
+    """Refuse a table whose prospective rows use the target they are scored on.
+
+    A prospective row must pass the leakage guard, a retrospective row must
+    fail it. Any other combination means the label is wrong, so this raises.
+    """
+    rng = np.random.default_rng(0) if rng is None else rng
+    for name, pred in predictors.items():
+        try:
+            assert_no_target_leakage(pred, y, rng)
+            leaked = False
+        except LeakageError:
+            leaked = True
+        want = mode[name] == "retrospective"
+        if leaked != want:
+            raise LeakageError(
+                f"{name} is labelled {mode[name]!r} but leakage={leaked}; "
+                "refusing to write the comparison table (issue #7)")
+    return True
+
+
 def eb_posterior(lam, w, y=None, mode="retrospective"):
     if mode not in ("retrospective", "prospective"):
         raise ValueError(f"unknown EB mode {mode!r}")
@@ -228,6 +249,14 @@ def main():
     # dispersion (see ref_prior_dispersion). Reusing the crash SPF dispersion
     # here drove w -> 0 and made EB_ref ~= y (the audit artefact).
     alph_ref = ref_prior_dispersion(post.loc[ok, "ObsCrashes"].values, lam_ref)
+    if not np.isfinite(alph_ref) or alph_ref <= 0:
+        # Issue #7: with zero dispersion the weight is 1 and EB_ref is exactly
+        # ExpCrashes, so every score against it is a tautology.
+        raise SystemExit(
+            "Reference prior has zero dispersion, so EB_ref would equal "
+            "ExpCrashes exactly and any score against it is meaningless "
+            "(issue #7). Fit a dispersion for the reference prior, or drop "
+            "EB_ref. No tables written.")
     w_ref = eb_weight(alph_ref, lam_ref)
     post.loc[ok, "EB_ref"] = eb_posterior(lam_ref, w_ref, post.loc[ok, "ObsCrashes"].values)
     print(f"Reference-prior dispersion alpha_ref={alph_ref:.4f} "
@@ -243,6 +272,9 @@ def main():
     ms = {}
     for est in ["Observed", "SPF", "EB(f=spf)", "EB(f=ref)"]:
         ms[est] = {"rmse": [], "mae": [], "rho": []}
+    MODE = {"Observed": "prospective", "SPF": "prospective",
+            "EB(f=spf)": "retrospective", "EB(f=ref)": "retrospective"}
+    guard_rng = np.random.default_rng(0)
     for f in range(folds):
         te = idx[f*fold_sz:(f+1)*fold_sz] if f < folds-1 else idx[f*fold_sz:]
         tr = np.setdiff1d(np.arange(len(df)), te)
@@ -276,6 +308,16 @@ def main():
         ms["EB(f=ref)"]["rmse"].append(np.sqrt(np.mean((yte[~np.isnan(lr)] - ebr)**2)))
         ms["EB(f=ref)"]["mae"].append(np.mean(np.abs(yte[~np.isnan(lr)] - ebr)))
         ms["EB(f=ref)"]["rho"].append(sps.spearmanr(yte[~np.isnan(lr)], ebr).statistic)
+        # Issue #7: a prospective row must not change when the target is
+        # permuted, and a retrospective row must. Anything else is a mislabel,
+        # so stop before eb_crossval.csv is written.
+        mask_te = ~np.isnan(lr)
+        preds = {
+            "SPF": lambda yy: lam_te,
+            "EB(f=spf)": lambda yy: retrospective_eb(lam_te, wte, yy),
+            "EB(f=ref)": lambda yy: retrospective_eb(lr[mask_te], wr, yy[mask_te]),
+        }
+        check_labelled_modes(preds, yte, MODE, guard_rng)
     cv = pd.DataFrame({k: {kk: float(np.mean(vv)) for kk, vv in v.items()} for k, v in ms.items()}).T
     # Issue #7: the two EB rows put the scored count into its own posterior, so
     # they are retrospective screening, not forecasts. State it in the table.

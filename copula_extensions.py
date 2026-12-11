@@ -36,6 +36,7 @@ CR_RDM_COR = ["SL:normal", "RSDSDL5:normal"]
 EPS = 1e-10
 # Shared floor for both likelihoods (issue #8).
 from copula_numerics import FLOOR
+import copula_numerics as cn
 
 
 def _joe_cop(u, v, theta):
@@ -67,7 +68,7 @@ def _margins(df, nm_model, crash_model, nm_col="HB_Total"):
                 k_indep=nm_model["k"] + crash_model["k"])
 
 
-def _fit_report(name, ll_joint, m, ndep):
+def _fit_report(name, ll_joint, m, ndep, nclip=0):
     n = m["n"]
     k = m["k_indep"] + ndep
     bic = k * np.log(n) - 2 * ll_joint
@@ -76,8 +77,9 @@ def _fit_report(name, ll_joint, m, ndep):
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=ndep))
     return {"model": name, "ll": ll_joint, "bic": bic, "k": k,
             "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n,
+            "nclip": int(nclip),
             "nclip_indep": m.get("nclip_indep", 0),
-            "valid": bool(m.get("nclip_indep", 0) == 0)}
+            "valid": bool(nclip == 0 and m.get("nclip_indep", 0) == 0)}
 
 
 def main():
@@ -109,7 +111,8 @@ def main():
                   options={"maxiter": 500})
     th_j = float(r.x[0])
     ll_j = -float(r.fun)
-    rows.append(_fit_report("Joe", ll_j, M, 1))
+    nclip_j = cn.n_floored(_joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, th_j))
+    rows.append(_fit_report("Joe", ll_j, M, 1, nclip=nclip_j))
     print(f"Joe: theta={th_j:.3f} LL={ll_j:.1f}", flush=True)
 
     # 2. Gaussian-Joe mixture (w, rho, thetaJ)
@@ -124,7 +127,10 @@ def main():
                   options={"maxiter": 300})
     w_m, rho_m, thj_m = (float(x) for x in r.x)
     ll_m = -float(r.fun)
-    rows.append(_fit_report("Gaussian-Joe mixture", ll_m, M, 3))
+    pmf_m = (w_m * _joint_pmf_vec(u1c, u1p, u2c, u2p, _normal_cop, rho_m)
+             + (1 - w_m) * _joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, thj_m))
+    nclip_m = cn.n_floored(pmf_m)
+    rows.append(_fit_report("Gaussian-Joe mixture", ll_m, M, 3, nclip=nclip_m))
     print(f"Mix: w={w_m:.3f} rho={rho_m:.3f} thetaJ={thj_m:.3f} LL={ll_m:.1f}", flush=True)
 
     # 3. Parameterized Joe: theta_i = 1 + exp(g0 + g1*AADT_s + g2*SL_s)
@@ -145,7 +151,11 @@ def main():
                   options={"maxiter": 300})
     g = [float(x) for x in r.x]
     ll_p = -float(r.fun)
-    rows.append(_fit_report("Joe, parameterized dependence", ll_p, M, 3))
+    th_p = 1.0 + np.exp(g[0] + g[1] * Zc[:, 0] + g[2] * Zc[:, 1])
+    pmf_p = cn.rectangle_pmf(u1c, u1p, u2c, u2p, _joe_cop, th_p)
+    nclip_p = cn.n_floored(pmf_p)
+    rows.append(_fit_report("Joe, parameterized dependence", ll_p, M, 3,
+                            nclip=nclip_p))
     print(f"PJoe: g={g} LL={ll_p:.1f}", flush=True)
 
     # 4. Random margins + Gaussian-Joe mixture
@@ -162,8 +172,15 @@ def main():
                   options={"maxiter": 300})
     w_r, rho_r, thj_r = (float(x) for x in r.x)
     ll_mr = -float(r.fun)
-    rows.append(_fit_report("RP margins + Gaussian-Joe mixture", ll_mr, Mr, 3))
+    pmf_mr = (w_r * _joint_pmf_vec(v1c, v1p, v2c, v2p, _normal_cop, rho_r)
+              + (1 - w_r) * _joint_pmf_vec(v1c, v1p, v2c, v2p, _joe_cop, thj_r))
+    nclip_mr = cn.n_floored(pmf_mr)
+    rows.append(_fit_report("RP margins + Gaussian-Joe mixture", ll_mr, Mr, 3,
+                            nclip=nclip_mr))
     print(f"RP-Mix: w={w_r:.3f} rho={rho_r:.3f} thetaJ={thj_r:.3f} LL={ll_mr:.1f}", flush=True)
+
+    # Issue #8: write nothing when a fit hit the floor.
+    cn.gate_or_exit(rows, "copula_extensions")
 
     res = pd.DataFrame(rows)
     res.to_csv(OUT_CSV, index=False)

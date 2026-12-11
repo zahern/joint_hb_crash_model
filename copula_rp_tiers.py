@@ -80,6 +80,7 @@ TIERS = [("hb_candidate", "Candidate"), ("hb_critical", "Critical-Likely"),
 
 EPS = 1e-10
 # One floor for both likelihoods (issue #8).
+import copula_numerics as cn
 from copula_numerics import FLOOR
 STARTS = {"frank": [0.5, 1.0, 3.0], "normal": [-0.3, 0.3, 0.6],
           "kimeldorf": [0.2, 0.5, 2.0], "joe": [1.5, 2.0, 4.0]}
@@ -156,6 +157,10 @@ def fit_mixture(M, k_indep=None):
                   options={"maxiter": 300})
     w, rho, thj = (float(x) for x in r.x)
     ll = -float(r.fun)
+    # Count floors on the fitted mixture, as the gate needs the real value.
+    pmf = (w * _joint_pmf_vec(u1c, u1p, u2c, u2p, _normal_cop, rho)
+           + (1 - w) * _joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, thj))
+    nclip = int((pmf <= FLOOR * 1.000001).sum())
     k = ki + 3
     bic = k * np.log(n) - 2 * ll
     bic0 = ki * np.log(n) - 2 * M["ll_indep"]
@@ -163,7 +168,13 @@ def fit_mixture(M, k_indep=None):
     p = float(1 - scipy_stats.chi2.cdf(max(lr, 0.0), df=3))
     return {"theta": f"w={w:.2f},rho={rho:.2f},thJ={thj:.2f}", "ll": ll,
             "bic": bic, "dBIC": bic - bic0, "lr": lr, "lr_p": p, "n": n,
-            "valid": bool(M["nclip_indep"] == 0)}
+            "nclip": nclip,
+            "valid": bool(nclip == 0 and M["nclip_indep"] == 0)}
+
+
+def _gate(rows, where):
+    """Refuse to write a table that contains a floored likelihood (issue #8)."""
+    cn.gate_or_exit(rows, where)
 
 
 def main():
@@ -229,6 +240,7 @@ def main():
             tier_rows.append(rm)
             print(f"  Mixture: dBIC={rm['dBIC']:+.1f} LR={rm['lr']:.1f}", flush=True)
     if tier_rows:
+        _gate(tier_rows, "copula_tiers")
         tr = pd.DataFrame(tier_rows)
         tr.to_csv(os.path.join(OUT, "copula_tiers.csv"), index=False)
         with open(os.path.join(OUT, "copula_tiers.tex"), "w") as f:
@@ -305,6 +317,7 @@ def main():
                 print(f"RP {r['model']}: th={r['theta'] if isinstance(r['theta'], str) else round(r['theta'], 3)} "
                       f"dBIC={r['dBIC']:+.1f} LR={r['lr']:.1f} nclip={r['nclip']}", flush=True)
             if rp_rows:
+                _gate(rp_rows, "copula_rp_all")
                 rp = pd.DataFrame(rp_rows)
                 rp.to_csv(os.path.join(OUT, "copula_rp_all.csv"), index=False)
                 with open(os.path.join(OUT, "copula_rp_all.tex"), "w") as f:

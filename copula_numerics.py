@@ -99,3 +99,20 @@ def independence_loglik(u1c, u1p, u2c, u2p):
 def fit_is_valid(nclip_copula, nclip_indep):
     """A likelihood ratio is only reportable when neither side hit the floor."""
     return int(nclip_copula) == 0 and int(nclip_indep) == 0
+
+
+def gate_or_exit(rows, where):
+    """Stop the run when any fitted row hit the floor (issue #8).
+
+    Called immediately before a table is written, so an uninterpretable
+    likelihood ratio cannot reach a CSV or a .tex file.
+    """
+    bad = [r for r in rows if not bool(r.get("valid", True))]
+    if bad:
+        for r in bad:
+            print(f"  REJECTED {r.get('model')}: nclip={r.get('nclip')} "
+                  f"nclip_indep={r.get('nclip_indep')}")
+        raise SystemExit(
+            f"{where}: floored rectangle probabilities, so the likelihood "
+            "ratio is not reportable; no table written (issue #8)")
+    return True

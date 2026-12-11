@@ -32,6 +32,7 @@ Three test files run on a plain Python 3 with numpy and scipy:
 
 ```bash
 python test_copula_numerics.py     # copula rectangle likelihood (issue #8)
+python test_gates.py               # the write-time gates (issues #7, #8)
 python test_eb_leakage.py          # EB leakage guard (issue #7, needs statsmodels)
 python hb_search/test_folds.py     # deterministic folds (issue #2)
 ```

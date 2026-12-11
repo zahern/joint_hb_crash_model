@@ -33,6 +33,7 @@ EPS = 1e-10
 # One floor for both likelihoods (issue #8). A 1e-10 floor on the independence
 # baseline and 1e-300 on the copula made each floored row cost 667.75 more in
 # the copula LL, which produced the large negative LRs.
+import copula_numerics as cn
 from copula_numerics import FLOOR
 
 
@@ -128,12 +129,20 @@ def main():
     rj = fit_ifm(M, _joe_cop, (1.001, 20.0), [1.5, 2.0, 4.0], 1, k_indep)
     print(f"Joe check: theta={rj['theta']:.3f} LL={rj['ll']:.1f} dBIC={rj['dBIC']:+.1f}", flush=True)
 
+    # Issue #8: refuse to write anything if a fit hit the floor.
+    cn.gate_or_exit(rows, "copula_classic_fix")
+
     res = pd.DataFrame(rows)
     res.to_csv(os.path.join(HERE, "copula_classic.csv"), index=False)
 
     # rebuild combined table: classics + joe family (read joe rows)
     joe = pd.read_csv(os.path.join(HERE, "copula_joe.csv"))
     joe = joe[~joe["model"].isin(res["model"])]
+    if "valid" in joe.columns and not bool(joe["valid"].all()):
+        bad_joe = joe.loc[~joe["valid"].astype(bool), "model"].tolist()
+        raise SystemExit("copula_classic_fix: copula_joe.csv has invalid rows "
+                         f"{bad_joe}; regenerate it before combining tables "
+                         "(issue #8)")
     full = pd.concat([res[["model", "ll", "bic", "dBIC", "lr", "lr_p"]],
                       joe[["model", "ll", "bic", "dBIC", "lr", "lr_p"]]],
                      ignore_index=True)
