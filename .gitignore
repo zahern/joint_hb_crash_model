@@ -12,6 +12,9 @@ near_miss_hb_ecf.csv
 near_miss_hb_ecf_year.csv
 near_miss_hb_panel_year.csv
 
+# The canonical copies in data_bundle/ are small and stay in the repo.
+!data_bundle/*.csv
+
 # --- Other data and binary bundles ---
 *.gpkg
 *.npz
