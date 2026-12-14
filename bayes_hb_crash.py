@@ -26,6 +26,7 @@ import argparse
 import re
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exposure import OFF, LABEL_TEX, add_exposure_offsets
@@ -154,6 +155,8 @@ def run_one(df, feats, y_col, tag, label, a):
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write("  \\emph{Note:} Compiled from the searched best spec via package-native Bayesian compilation (" + LABEL_TEX + "); MLE not fixed.\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(os.path.join(a.out_dir, f"bayes_{tag}.tex"),
+                 "bayes_hb_crash.py")
     print(f"[{tag}] wrote bayes_{tag} (.tex/.csv): {len(summ)} terms.",
           flush=True)
 

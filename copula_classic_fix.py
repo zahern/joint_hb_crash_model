@@ -10,6 +10,7 @@ Regenerates copula_joe.tex with classic + Joe-family rows in one table.
 import os, sys
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 from scipy.optimize import minimize as scipy_min
 from scipy import stats as scipy_stats
 
@@ -164,6 +165,7 @@ def main():
                 + f"Parameterized Joe: $\\theta_i=1+\\exp({g[0]:.2f}{g[1]:+.2f}\\cdot\\mathrm{{AADT}}_i{g[2]:+.2f}\\cdot\\mathrm{{SL}}_i)$. "
                 + f"RP margins: mixture $w={P['rpmix_w']:.2f}$, $\\rho={P['rpmix_rho']:.2f}$, $\\theta={P['rpmix_thetaJ']:.2f}$.\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(OUT_TEX, "copula_classic_fix.py")
     print("Wrote copula_joe.tex (combined) / copula_all.csv", flush=True)
 
 

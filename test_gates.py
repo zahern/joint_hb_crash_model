@@ -19,6 +19,25 @@ def test_copula_gate_passes_clean_rows():
     print("  clean fits pass the copula gate")
 
 
+def test_gate_names_the_column():
+    rows = [{"copula": "frank", "nclip": 4, "nclip_indep": 0, "valid": False}]
+    try:
+        cn.gate_or_exit(rows, "copula_comparison", name_key="copula")
+    except SystemExit as exc:
+        assert "issue #8" in str(exc), exc
+        print("  gate reports the right row name")
+        return
+    raise AssertionError("gate let a floored fit through")
+
+
+def test_zero_dispersion_drops_eb_ref():
+    assert eb.ref_prior_ok(0.42)
+    assert not eb.ref_prior_ok(0.0)
+    assert not eb.ref_prior_ok(-1.0)
+    assert not eb.ref_prior_ok(float("nan"))
+    print("  zero or negative reference dispersion marks EB_ref unusable")
+
+
 def test_copula_gate_stops_floored_fit():
     rows = [{"model": "Frank", "nclip": 0, "nclip_indep": 0, "valid": True},
             {"model": "Frank (RP margins)", "nclip": 6632, "nclip_indep": 0,
@@ -68,8 +87,9 @@ def test_mislabelled_row_stops_run():
 
 
 if __name__ == "__main__":
-    for fn in [test_copula_gate_passes_clean_rows, test_copula_gate_stops_floored_fit,
-               test_flag_from_counts, test_truthful_mode_labels_pass,
+    for fn in [test_copula_gate_passes_clean_rows, test_gate_names_the_column,
+               test_copula_gate_stops_floored_fit, test_flag_from_counts,
+               test_zero_dispersion_drops_eb_ref, test_truthful_mode_labels_pass,
                test_mislabelled_row_stops_run]:
         print(fn.__name__)
         fn()

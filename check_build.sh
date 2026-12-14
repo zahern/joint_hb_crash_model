@@ -75,6 +75,17 @@ expected_pages () {
     esac
 }
 
+# The version a table states must be the engine its producer recorded. This is
+# the build-side half of mcr_latest.sh: the gate pins the engine, the producers
+# write receipts, and a stale caption cannot ship.
+check_engine_versions () {
+    if ! command -v python >/dev/null 2>&1; then
+        printf 'engine versions        FAIL: no python on PATH\n'
+        return 1
+    fi
+    python "$here/check_engine_versions.py"
+}
+
 # Regenerated artifacts must still be what was reviewed. The manifest lists
 # one sha256 per generated table; a mismatch means a table was regenerated (or
 # edited) since it was checked, so the numbers in the PDF are no longer the
@@ -232,6 +243,7 @@ report () {  # $1 document name (no extension)
 status=0
 check_regen || status=1
 check_offset_naming || status=1
+check_engine_versions || status=1
 for doc in $DOCS; do
     report "${doc%.tex}" || status=1
 done

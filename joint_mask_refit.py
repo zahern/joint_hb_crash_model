@@ -22,6 +22,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nearmiss_hb_analysis import fit_model, VLABEL  # same estimator as paper
@@ -130,6 +131,7 @@ def write_coef_tex(m, feats, path, caption, label, joint_bic):
                 f"Gumbel joint-searched mask, backward elimination to $p<{ALPHA}$; "
                 "zero insignificant coefficients retained.}\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(path, "joint_mask_refit.py")
     print(f"Wrote {path} (k={m['k']}, BIC={m['bic']:.1f})", flush=True)
 
 

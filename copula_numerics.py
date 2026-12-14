@@ -101,7 +101,7 @@ def fit_is_valid(nclip_copula, nclip_indep):
     return int(nclip_copula) == 0 and int(nclip_indep) == 0
 
 
-def gate_or_exit(rows, where):
+def gate_or_exit(rows, where, name_key="model"):
     """Stop the run when any fitted row hit the floor (issue #8).
 
     Called immediately before a table is written, so an uninterpretable
@@ -110,7 +110,7 @@ def gate_or_exit(rows, where):
     bad = [r for r in rows if not bool(r.get("valid", True))]
     if bad:
         for r in bad:
-            print(f"  REJECTED {r.get('model')}: nclip={r.get('nclip')} "
+            print(f"  REJECTED {r.get(name_key)}: nclip={r.get('nclip')} "
                   f"nclip_indep={r.get('nclip_indep')}")
         raise SystemExit(
             f"{where}: floored rectangle probabilities, so the likelihood "

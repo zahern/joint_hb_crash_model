@@ -94,6 +94,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 
 warnings.filterwarnings("ignore")
 
@@ -554,6 +555,8 @@ def run_joint_copula_sparsea_search(dfm, cands, y_hb, y_cr, offset_col,
                 " \\\\\n")
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(os.path.join(out_dir, "eb_search_joint_best.tex"),
+                 "eb_searched_rp.py")
     print(f"[Part S:joint] best HB({len(mh)}) CR({len(mc)}) "
           f"{copula} joint-BIC={float(np.min(out['history_best'])):.1f}",
           flush=True)
@@ -601,6 +604,8 @@ def run_mcr_role_search(dfm, feats, y_col, offset_col, label, out_dir,
                    "latent_classes": res["lc"],
                    "nb": int(res["nb"])}]).to_csv(
         os.path.join(out_dir, f"eb_search_mcr_role_{label}.csv"), index=False)
+    MP.stamp_tex(os.path.join(out_dir, f"eb_search_mcr_role_{label}.csv"),
+                 "eb_searched_rp.py")
     print(f"[Part S:{label}] MCR roles BIC={res['bic']:.1f} fixed="
           f"{res['fixed_orig']} indep={res['rdm_i_orig']} corr="
           f"{res['rdm_c_orig']}", flush=True)
@@ -889,6 +894,8 @@ def main():
     with open(os.path.join(args.out_dir, "eb_searched_spf.tex"), "w",
               encoding="utf-8") as f:
         f.write("\n".join(tex))
+    MP.stamp_tex(os.path.join(args.out_dir, "eb_searched_spf.tex"),
+                 "eb_searched_rp.py")
     print("wrote eb_searched_spf.tex (Table 31 replacement)", flush=True)
 
     # ---- Part B: MCR fixed vs random-parameter NB on searched specs ----

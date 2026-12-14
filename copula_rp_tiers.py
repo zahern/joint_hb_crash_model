@@ -22,6 +22,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.6")
 import argparse
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 from scipy.optimize import minimize as scipy_min
 from scipy import stats as scipy_stats
 
@@ -253,6 +254,8 @@ def main():
             f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
             f.write("  \\emph{Note:} Tier margins use the DE hard-braking specification with tier counts as response; crash margin is the DE crash specification.\n")
             f.write("\\end{table}\n")
+        MP.stamp_tex(os.path.join(OUT, "copula_tiers.tex"),
+                     "copula_rp_tiers.py")
         print(f"Wrote copula_tiers (.tex/.csv): {len(tr)} rows", flush=True)
     else:
         print("WARNING: no tier rows -- copula_tiers NOT written", flush=True)
@@ -331,6 +334,8 @@ def main():
                     f.write("  \\emph{Note:} Margins are the random-parameter NB fits of \\Cref{tab:rp_check}. Floored evaluations: "
                             + ", ".join(f"{r_['model'].split(' (')[0]}={int(r_['nclip'])}" for _, r_ in rp.iterrows()) + ".\n")
                     f.write("\\end{table}\n")
+                MP.stamp_tex(os.path.join(OUT, "copula_rp_all.tex"),
+                             "copula_rp_tiers.py")
                 print(f"Wrote copula_rp_all (.tex/.csv): {len(rp)} rows", flush=True)
             else:
                 print("WARNING: no RP rows -- copula_rp_all NOT written", flush=True)

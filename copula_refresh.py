@@ -20,6 +20,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nearmiss_hb_analysis import fit_model, fit_bivariate_copula
@@ -121,6 +122,9 @@ def main():
         f.write("    \\end{tabular}\n")
         f.write("  \\end{center}\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(os.path.join(args.out_dir,
+                              "tab_copula_joint_refreshed.tex"),
+                 "copula_refresh.py")
     print("Wrote tab_copula_joint_refreshed.tex / copula_joint_refresh.csv",
           flush=True)
 

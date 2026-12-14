@@ -36,6 +36,8 @@ import numpy as np
 import pandas as pd
 from scipy.special import gammaln
 
+import mcr_provenance as MP
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -593,6 +595,8 @@ def main():
                         f"& {int(r['k'])} & {r['pbic'] - base:+,.1f} & {v} \\\\\n")
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(os.path.join(args.out_dir, f"gse_rp_pilot{suffix}.tex"),
+                 "gse_rp_pilot.py")
     print(f"Wrote gse_rp_pilot{suffix}.csv / gse_rp_pilot_verdict{suffix}.csv / "
           f"gse_rp_pilot{suffix}.tex", flush=True)
 

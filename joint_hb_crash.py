@@ -24,6 +24,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.6")
 import argparse
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 from scipy import stats as scipy_stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -220,6 +221,8 @@ def main():
                                      for _, r_ in jd.iterrows())) + ".\n")
                 f.write("\\end{table}\n")
 
+        MP.stamp_tex(os.path.join(OUT, f"joint_hb_crash{suf}.tex"),
+                     "joint_hb_crash.py")
         best = min(rows, key=lambda r: r["bic"]) if rows else None
         link = pd.DataFrame([{
             "margins": tag, "n": M["n"],
@@ -247,6 +250,8 @@ def main():
                        else "mixed/weak linkage (see copula and residual rows)")
             f.write(f"  \\emph{{Note:}} $N={int(r0['n']):,}$ segments, {LABEL_TEX}. Reading: {verdict}.\n")
             f.write("\\end{table}\n")
+        MP.stamp_tex(os.path.join(OUT, f"joint_linkage{suf}.tex"),
+                     "joint_hb_crash.py")
         print(f"Wrote joint_hb_crash{suf} + joint_linkage{suf} (.tex/.csv).",
               flush=True)
 
@@ -323,6 +328,8 @@ def main():
                         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
                         f.write("  \\emph{Note:} Both NB margins and the copula dependence estimated together (joint MLE, " + LABEL_TEX + ").\n")
                         f.write("\\end{table}\n")
+                    MP.stamp_tex(os.path.join(OUT, "joint_mle.tex"),
+                                 "joint_hb_crash.py")
                     print(f"Wrote joint_mle (.tex/.csv): {len(mj_ok)} rows.",
                           flush=True)
             else:

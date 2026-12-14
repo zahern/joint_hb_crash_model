@@ -45,6 +45,9 @@ import scipy.stats as sps
 from scipy.optimize import minimize as scipy_min, differential_evolution
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Shared copula floor and gate (issue #8); the parent folder holds them.
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import copula_numerics as CN
 import provenance as PV
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
@@ -758,9 +761,9 @@ _COPULA_BOUNDS = {"frank": (0.01, 30.0), "normal": (-0.99, 0.99), "kimeldorf": (
 _COPULA_INIT = {"frank": 1.0, "normal": 0.3, "kimeldorf": 0.5}
 
 def _joint_pmf_vec(u1c, u1p, u2c, u2p, cop_fn, theta):
-    p = (cop_fn(u1c, u2c, theta) - cop_fn(u1c, u2p, theta)
-         - cop_fn(u1p, u2c, theta) + cop_fn(u1p, u2p, theta))
-    return np.maximum(p, 1e-300)
+    # One shared floor for the copula and the independence baseline (#8).
+    return np.maximum(
+        CN.rectangle_pmf(u1c, u1p, u2c, u2p, cop_fn, theta), CN.FLOOR)
 
 def _rebuild_mu(df_sub, model):
     feats = model["features"]
@@ -788,7 +791,8 @@ def fit_bivariate_copula(df, nm_col, nm_model, crash_model, copula_name="kimeldo
     u2p = np.where(y2 > 0, np.clip(_nb_cdf(y2 - 1, mu2, alpha2), 0.0, 1 - eps), 0.0)
 
     indep_pmf = _joint_pmf_vec(u1c, u1p, u2c, u2p, lambda u, v, t: u * v, 0.0)
-    ll_indep = float(np.sum(np.log(np.maximum(indep_pmf, eps))))
+    nclip_indep = CN.n_floored(indep_pmf)
+    ll_indep = CN.independence_loglik(u1c, u1p, u2c, u2p)
 
     cop_fn = _COPULA_FNS[copula_name]
     lo, hi = _COPULA_BOUNDS[copula_name]
@@ -801,7 +805,9 @@ def fit_bivariate_copula(df, nm_col, nm_model, crash_model, copula_name="kimeldo
     res = scipy_min(neg_ll, [t0], method="L-BFGS-B",
                     bounds=[(lo, hi)], options={"maxiter": 500, "ftol": 1e-9})
     theta_opt = float(res.x[0])
-    ll_joint = float(np.sum(np.log(_joint_pmf_vec(u1c, u1p, u2c, u2p, cop_fn, theta_opt))))
+    pmf_opt = _joint_pmf_vec(u1c, u1p, u2c, u2p, cop_fn, theta_opt)
+    nclip = CN.n_floored(pmf_opt)
+    ll_joint = float(np.sum(np.log(pmf_opt)))
 
     k_indep = nm_model["k"] + crash_model["k"]
     k_copula = k_indep + 1
@@ -816,6 +822,8 @@ def fit_bivariate_copula(df, nm_col, nm_model, crash_model, copula_name="kimeldo
         "bic_joint": bic_copula, "bic_indep": bic_indep,
         "k_copula": k_copula, "k_indep": k_indep,
         "lr_stat": lr_stat, "p_lr": p_lr,
+        "nclip": nclip, "nclip_indep": nclip_indep,
+        "valid": CN.fit_is_valid(nclip, nclip_indep),
     }
 
 def bivariate_copula_analysis(df, nm_model, crash_model, out_dir):
@@ -849,13 +857,19 @@ def bivariate_copula_analysis(df, nm_model, crash_model, out_dir):
 
     rows = [{"copula": "independence", "theta": np.nan, "n": n, "k": k_indep,
              "ll": ll_indep, "bic": bic_indep, "delta_bic": 0.0,
-             "lr_stat": np.nan, "p_lr": np.nan}]
+             "lr_stat": np.nan, "p_lr": np.nan,
+             "nclip": nclip_indep, "nclip_indep": nclip_indep,
+             "valid": CN.fit_is_valid(0, nclip_indep)}]
     for cn in ("frank", "normal", "kimeldorf"):
         r = fits[cn]
         rows.append({"copula": cn, "theta": r["theta"], "n": r["n"],
                      "k": r["k_copula"], "ll": r["ll_joint"],
                      "bic": r["bic_joint"], "delta_bic": r["bic_joint"] - bic_indep,
-                     "lr_stat": r["lr_stat"], "p_lr": r["p_lr"]})
+                     "lr_stat": r["lr_stat"], "p_lr": r["p_lr"],
+                     "nclip": r["nclip"], "nclip_indep": r["nclip_indep"],
+                     "valid": r["valid"]})
+    # Issue #8: no table when a fit hit the floor.
+    CN.gate_or_exit(rows, "copula_comparison", name_key="copula")
     pd.DataFrame(rows).to_csv(os.path.join(out_dir, "copula_comparison.csv"), index=False)
 
     return {"fits": fits, "best_copula": best_cn, "bic_indep": bic_indep}

@@ -10,6 +10,7 @@ All fits use the discrete rectangle likelihood; LR tests vs independence.
 import os, sys
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 from scipy.optimize import minimize as scipy_min
 from scipy import stats as scipy_stats
 
@@ -199,6 +200,7 @@ def main():
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write(f"  \\emph{{Note:}} Mixture: weight $w={w_m:.2f}$ on Gaussian ($\\rho={rho_m:.2f}$), $1-w$ on Joe ($\\theta={thj_m:.2f}$). Parameterized Joe: $\\theta_i=1+\\exp({g[0]:.2f}{g[1]:+.2f}\\cdot\\mathrm{{AADT}}_i{g[2]:+.2f}\\cdot\\mathrm{{SL}}_i)$. RP margins: random-parameter NB margins (\\Cref{{tab:rp_check}}) with mixture $w={w_r:.2f}$, $\\rho={rho_r:.2f}$, $\\theta={thj_r:.2f}$.\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(OUT_TEX, "copula_extensions.py")
     print("Wrote copula_joe.tex / copula_joe.csv", flush=True)
 
 

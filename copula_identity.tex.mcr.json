@@ -1,0 +1,7 @@
+{
+  "artifact": "copula_identity.tex",
+  "producer": "run_copula_identity.pbs job 25280567",
+  "mcr_version": "1.0.151",
+  "recorded_utc": null,
+  "backfill": "recorded 2026-12-14 from the table header, which names job 25280567 and metacountregressor 1.0.151; no machine receipt existed before this gate"
+}

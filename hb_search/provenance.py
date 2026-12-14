@@ -35,6 +35,11 @@ import time
 
 import pandas as pd
 
+# The shared engine receipt lives at the project root; this package sits one
+# level down so the parent has to be importable when run from hb_search/.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import mcr_provenance as MP  # noqa: E402
+
 HB_COL = "nm_total"
 CRASH_COL = "ObsCrashes"
 
@@ -220,6 +225,7 @@ def record(out_dir, artifact, fp, extra=None):
         "data_file", "data_path", "data_sha256", "data_bytes", "data_mtime",
         "frame_sha256", "frame_sha256_used",
         "n_rows", "hb_total", "crash_total")},
+        "mcr_version": MP.engine_version(),
         "written": time.strftime("%Y-%m-%d %H:%M:%S")}
     if extra:
         row.update({k: v for k, v in extra.items() if k != "artifact"})
@@ -233,6 +239,8 @@ def record(out_dir, artifact, fp, extra=None):
             rows = []
     rows.append(row)
     pd.DataFrame(rows).to_csv(path, index=False)
+    MP.write_receipt(os.path.join(out_dir, artifact),
+                     "hb_search/provenance.record", require=True)
     return path
 
 

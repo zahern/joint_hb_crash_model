@@ -146,6 +146,15 @@ def assert_no_target_leakage(predict, y, rng=None, n_perm=3):
     return True
 
 
+def ref_prior_ok(alph):
+    """A reference prior can only be scored when its dispersion is positive.
+
+    With zero dispersion the EB weight is 1 and the posterior equals the prior
+    exactly, so the column is a copy of ExpCrashes (issue #7).
+    """
+    return bool(np.isfinite(alph) and alph > 0)
+
+
 def check_labelled_modes(predictors, y, mode, rng=None):
     """Refuse a table whose prospective rows use the target they are scored on.
 
@@ -249,18 +258,20 @@ def main():
     # dispersion (see ref_prior_dispersion). Reusing the crash SPF dispersion
     # here drove w -> 0 and made EB_ref ~= y (the audit artefact).
     alph_ref = ref_prior_dispersion(post.loc[ok, "ObsCrashes"].values, lam_ref)
-    if not np.isfinite(alph_ref) or alph_ref <= 0:
-        # Issue #7: with zero dispersion the weight is 1 and EB_ref is exactly
-        # ExpCrashes, so every score against it is a tautology.
-        raise SystemExit(
-            "Reference prior has zero dispersion, so EB_ref would equal "
-            "ExpCrashes exactly and any score against it is meaningless "
-            "(issue #7). Fit a dispersion for the reference prior, or drop "
-            "EB_ref. No tables written.")
-    w_ref = eb_weight(alph_ref, lam_ref)
-    post.loc[ok, "EB_ref"] = eb_posterior(lam_ref, w_ref, post.loc[ok, "ObsCrashes"].values)
-    print(f"Reference-prior dispersion alpha_ref={alph_ref:.4f} "
-          f"(mean w={np.mean(w_ref):.3f})")
+    ref_ok = ref_prior_ok(alph_ref)
+    if ref_ok:
+        w_ref = eb_weight(alph_ref, lam_ref)
+        post.loc[ok, "EB_ref"] = eb_posterior(
+            lam_ref, w_ref, post.loc[ok, "ObsCrashes"].values)
+        print(f"Reference-prior dispersion alpha_ref={alph_ref:.4f} "
+              f"(mean w={np.mean(w_ref):.3f})")
+    else:
+        # Issue #7: zero dispersion gives weight 1, so EB_ref would equal
+        # ExpCrashes exactly and cannot be scored. Drop the column and the
+        # EB(f=ref) row; the rest of the run continues.
+        print("Reference prior has zero dispersion, so EB_ref would equal "
+              "ExpCrashes exactly: EB_ref is dropped (issue #7).")
+        post = post.drop(columns=["EB_ref"], errors="ignore")
 
     post.to_csv(os.path.join(DIR, "eb_posterior.csv"), index=False)
 
@@ -269,8 +280,9 @@ def main():
     folds = 5
     idx = rng.permutation(len(df))
     fold_sz = len(idx) // folds
+    ESTS = ["Observed", "SPF", "EB(f=spf)"] + (["EB(f=ref)"] if ref_ok else [])
     ms = {}
-    for est in ["Observed", "SPF", "EB(f=spf)", "EB(f=ref)"]:
+    for est in ESTS:
         ms[est] = {"rmse": [], "mae": [], "rho": []}
     MODE = {"Observed": "prospective", "SPF": "prospective",
             "EB(f=spf)": "retrospective", "EB(f=ref)": "retrospective"}
@@ -296,27 +308,29 @@ def main():
         ms["EB(f=spf)"]["rmse"].append(np.sqrt(np.mean((yte - eb_te)**2)))
         ms["EB(f=spf)"]["mae"].append(np.mean(np.abs(yte - eb_te)))
         ms["EB(f=spf)"]["rho"].append(sps.spearmanr(yte, eb_te).statistic)
-        # EB with ref prior on test: weight uses the reference model's OWN
-        # dispersion, estimated on the TRAIN fold only (no leakage).
-        ref_tr = pd.to_numeric(trd["ExpCrashes"], errors="coerce").values.astype(float)
-        okr = np.isfinite(ref_tr) & (ref_tr > 0)
-        alphr_tr = ref_prior_dispersion(trd["ObsCrashes"].values[okr], ref_tr[okr]) if okr.any() else alphc_tr
-        ref_te = pd.to_numeric(ted["ExpCrashes"], errors="coerce").values.astype(float)
-        lr = ref_te.copy(); lr[lr <= 0] = np.nan
-        wr = eb_weight(alphr_tr, lr[~np.isnan(lr)])
-        ebr = retrospective_eb(lr[~np.isnan(lr)], wr, yte[~np.isnan(lr)])
-        ms["EB(f=ref)"]["rmse"].append(np.sqrt(np.mean((yte[~np.isnan(lr)] - ebr)**2)))
-        ms["EB(f=ref)"]["mae"].append(np.mean(np.abs(yte[~np.isnan(lr)] - ebr)))
-        ms["EB(f=ref)"]["rho"].append(sps.spearmanr(yte[~np.isnan(lr)], ebr).statistic)
         # Issue #7: a prospective row must not change when the target is
         # permuted, and a retrospective row must. Anything else is a mislabel,
         # so stop before eb_crossval.csv is written.
-        mask_te = ~np.isnan(lr)
         preds = {
             "SPF": lambda yy: lam_te,
             "EB(f=spf)": lambda yy: retrospective_eb(lam_te, wte, yy),
-            "EB(f=ref)": lambda yy: retrospective_eb(lr[mask_te], wr, yy[mask_te]),
         }
+        if ref_ok:
+            # EB with ref prior on test: weight uses the reference model's OWN
+            # dispersion, estimated on the TRAIN fold only (no leakage).
+            ref_tr = pd.to_numeric(trd["ExpCrashes"], errors="coerce").values.astype(float)
+            okr = np.isfinite(ref_tr) & (ref_tr > 0)
+            alphr_tr = ref_prior_dispersion(trd["ObsCrashes"].values[okr], ref_tr[okr]) if okr.any() else alphc_tr
+            ref_te = pd.to_numeric(ted["ExpCrashes"], errors="coerce").values.astype(float)
+            lr = ref_te.copy(); lr[lr <= 0] = np.nan
+            mask_te = ~np.isnan(lr)
+            wr = eb_weight(alphr_tr, lr[mask_te])
+            ebr = retrospective_eb(lr[mask_te], wr, yte[mask_te])
+            ms["EB(f=ref)"]["rmse"].append(np.sqrt(np.mean((yte[mask_te] - ebr)**2)))
+            ms["EB(f=ref)"]["mae"].append(np.mean(np.abs(yte[mask_te] - ebr)))
+            ms["EB(f=ref)"]["rho"].append(sps.spearmanr(yte[mask_te], ebr).statistic)
+            preds["EB(f=ref)"] = (
+                lambda yy: retrospective_eb(lr[mask_te], wr, yy[mask_te]))
         check_labelled_modes(preds, yte, MODE, guard_rng)
     cv = pd.DataFrame({k: {kk: float(np.mean(vv)) for kk, vv in v.items()} for k, v in ms.items()}).T
     # Issue #7: the two EB rows put the scored count into its own posterior, so
