@@ -155,6 +155,32 @@ def ref_prior_ok(alph):
     return bool(np.isfinite(alph) and alph > 0)
 
 
+def attach_eb_ref(post, ok, lam_ref, y_ref, alph_ref):
+    """Add the EB_ref column, or drop it when the reference prior is flat.
+
+    Returns (frame, usable). When the prior has no dispersion the column is
+    gone and the caller must also leave the EB(f=ref) row out of
+    eb_crossval.csv. The other columns stay, so eb_posterior.csv is still
+    written. The input frame is not changed.
+    """
+    post = post.copy()
+    post["EB_ref"] = np.nan
+    if not ref_prior_ok(alph_ref):
+        print("Reference prior has zero dispersion, so EB_ref would equal "
+              "ExpCrashes exactly: EB_ref is dropped (issue #7).")
+        return post.drop(columns=["EB_ref"]), False
+    w = eb_weight(alph_ref, lam_ref)
+    post.loc[ok, "EB_ref"] = eb_posterior(lam_ref, w, y_ref)
+    print(f"Reference-prior dispersion alpha_ref={alph_ref:.4f} "
+          f"(mean w={np.mean(w):.3f})")
+    return post, True
+
+
+def cv_estimators(ref_ok):
+    """Rows of the CV table. EB(f=ref) needs a usable reference prior."""
+    return ["Observed", "SPF", "EB(f=spf)"] + (["EB(f=ref)"] if ref_ok else [])
+
+
 def check_labelled_modes(predictors, y, mode, rng=None):
     """Refuse a table whose prospective rows use the target they are scored on.
 
@@ -258,20 +284,8 @@ def main():
     # dispersion (see ref_prior_dispersion). Reusing the crash SPF dispersion
     # here drove w -> 0 and made EB_ref ~= y (the audit artefact).
     alph_ref = ref_prior_dispersion(post.loc[ok, "ObsCrashes"].values, lam_ref)
-    ref_ok = ref_prior_ok(alph_ref)
-    if ref_ok:
-        w_ref = eb_weight(alph_ref, lam_ref)
-        post.loc[ok, "EB_ref"] = eb_posterior(
-            lam_ref, w_ref, post.loc[ok, "ObsCrashes"].values)
-        print(f"Reference-prior dispersion alpha_ref={alph_ref:.4f} "
-              f"(mean w={np.mean(w_ref):.3f})")
-    else:
-        # Issue #7: zero dispersion gives weight 1, so EB_ref would equal
-        # ExpCrashes exactly and cannot be scored. Drop the column and the
-        # EB(f=ref) row; the rest of the run continues.
-        print("Reference prior has zero dispersion, so EB_ref would equal "
-              "ExpCrashes exactly: EB_ref is dropped (issue #7).")
-        post = post.drop(columns=["EB_ref"], errors="ignore")
+    post, ref_ok = attach_eb_ref(post, ok, lam_ref,
+                                 post.loc[ok, "ObsCrashes"].values, alph_ref)
 
     post.to_csv(os.path.join(DIR, "eb_posterior.csv"), index=False)
 
@@ -280,7 +294,7 @@ def main():
     folds = 5
     idx = rng.permutation(len(df))
     fold_sz = len(idx) // folds
-    ESTS = ["Observed", "SPF", "EB(f=spf)"] + (["EB(f=ref)"] if ref_ok else [])
+    ESTS = cv_estimators(ref_ok)
     ms = {}
     for est in ESTS:
         ms[est] = {"rmse": [], "mae": [], "rho": []}
