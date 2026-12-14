@@ -54,7 +54,8 @@ def test_zero_dispersion_drop_keeps_posterior_csv():
     assert ref_ok is False
     assert "EB_ref" not in post.columns
     assert "EB_ref" not in df.columns, "the input frame must not be changed"
-    assert not any("ref" in est for est in eb.cv_estimators(ref_ok))
+    assert "EB(f=ref)" not in eb.cv_estimators(ref_ok)
+    assert "Reference(ExpCrashes)" in eb.cv_estimators(ref_ok)
 
     with tempfile.TemporaryDirectory() as td:
         path = os.path.join(td, "eb_posterior.csv")

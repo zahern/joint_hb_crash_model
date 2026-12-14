@@ -1,9 +1,9 @@
 \subsection{Empirical Bayes Estimation}\label{sec:eb}
-The observed five-year crash counts are noisy, low-count random variables; ranking sites by raw counts alone is subject to regression to the mean. We therefore apply the standard Hauer empirical-Bayes (EB) shrinkage estimator for count data: a Negative Binomial count regression $\hat\lambda_i = \exp(\hat\beta_0 + \hat\beta^\top x_i)\,L_i$ is fitted on the fuller 10{,}780-segment dataset and used as the EB shrinkage prior. These are prior-mean count models, not Highway Safety Manual--style Safety Performance Functions (no reference-conditions/CMF structure); ``SPF'' below is shorthand for the EB prior mean; each segment's posterior mean combines the prior with the observed count proportionally to the inverse of the NB dispersion $\hat\alpha$ (Var$(y_i)=\mu_i+\hat\alpha\mu_i^2$):$EB_i = w_i\hat\lambda_i + (1-w_i)y_i$,\; $w_i = 1/(1+\hat\alpha\hat\lambda_i)$.
+The observed five-year crash counts are noisy, low-count random variables; ranking sites by raw counts alone is subject to regression-to-the-mean. We therefore apply the standard Hauer empirical-Bayes (EB) shrinkage estimator for count data: a Negative Binomial count regression $\hat\lambda_i = \exp(\hat\beta_0 + \hat\beta^\top x_i)\,L_i$ is fitted on the fuller 10{,}780-segment dataset and used as the EB shrinkage prior. These are prior-mean count models, not Highway Safety Manual--style Safety Performance Functions (no reference-conditions/CMF structure); ``SPF'' below is shorthand for the EB prior mean; each segment's posterior mean combines the prior with the observed count proportionally to the inverse of the NB dispersion $\hat\alpha$ (Var$(y_i)=\mu_i+\hat\alpha\mu_i^2$):$EB_i = w_i\hat\lambda_i + (1-w_i)y_i$,\; $w_i = 1/(1+\hat\alpha\hat\lambda_i)$.
 
 Crash prior dispersion $\hat\alpha = 0.8340$; hard-braking prior dispersion $\hat\alpha_{HB} = 1.2043$. The mean EB weight across segments is $\bar w = 0.714$: on average 71\% of the posterior mass is assigned to the model prior and 29\% to the observed count, with signal-dependent shrinkage (Figure~\ref{fig:eb_screening}).
 
-\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{eb_screening.png}\caption{Empirical Bayes shrinkage on the fuller dataset: (a) EB weight distribution; (b) EB posterior vs. observed counts; (c) EB posterior vs. the fitted prior mean (panel titles in figure carry the legacy ``SPF'' label).}\label{fig:eb_screening}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{eb_screening.png}\caption{Empirical Bayes shrinkage on the fuller dataset: (a) EB weight distribution; (b) EB posterior vs. observed counts; (c) EB posterior vs. the fitted prior mean.}\label{fig:eb_screening}\end{figure}
 
 \begin{table}[!ht]\footnotesize\caption{Empirical Bayes prior-model coefficients (fuller 10{,}780-segment sample; NB count regressions used as shrinkage priors).}\label{tab:eb_spf}\begin{center}\begin{tabular}{lrrrr|lrrrr}\toprule
 & \multicolumn{4}{c}{Crash \textbf{prior}}& \multicolumn{4}{c}{Hard-braking \textbf{prior}}\\
@@ -42,12 +42,12 @@ Rds. sev. pole $>$10m & 0.002 & 0.008 & 0.240 & 0.810 & 0.009 & 0.001 & 9.470 & 
 $\hat\alpha$ & \multicolumn{4}{c}{0.8340}& \multicolumn{4}{c}{1.2043}\\
 \bottomrule\end{tabular}\end{center}\end{table}
 
-\begin{table}[!ht]\caption{5-fold cross-validated crash prediction ($N=10{,}780$).}\label{tab:eb_cv}\begin{center}\begin{tabular}{lrrr}\toprule
-Estimator & RMSE & MAE & Spearman $\rho$\\\midrule
-Observed & 4.92 & 2.40 & 1.000\\
-SPF & 11.36 & 2.23 & 0.484\\
-EB(SPF prior) & 1.45 & 0.70 & 0.696\\
-EB(reference prior) & 0.25 & 0.05 & 0.889\\
-\bottomrule\end{tabular}\end{center}\emph{RMSE of the observed-mean baseline is computed against the sample mean within each fold. EB(reference prior) is shrunk with the reference model's own moment dispersion, not the crash SPF dispersion.}\end{table}
+\begin{table}[!ht]\caption{5-fold cross-validated crash prediction ($N=10{,}780$). Rows marked \emph{prospective} use no information from the count they are scored on; rows marked \emph{retrospective} put that count into their own posterior and are screening scores, not forecasts.}\label{tab:eb_cv}\begin{center}\begin{tabular}{llrrr}\toprule
+Estimator & Mode & RMSE & MAE & Spearman $\rho$\\\midrule
+Observed & prospective & 4.92 & 2.40 & 1.000\\
+SPF & prospective & 11.36 & 2.23 & 0.484\\
+EB(SPF prior) & retrospective & 1.45 & 0.70 & 0.696\\
+Reference(ExpCrashes) & prospective & 0.25 & 0.05 & 0.889\\
+\bottomrule\end{tabular}\end{center}\emph{RMSE of the observed-mean baseline is computed against the sample mean within each fold. The reference prediction is the agency expected-crash model scored unshrunk: its own moment dispersion is zero, so an empirical-Bayes posterior built on that prior equals it exactly and is not reported as a separate EB row.}\end{table}
 
 Incorporating the EB hard-braking posterior into the crash model (crash $\sim$ geometry + $\log(1+EB_{HB})$) significantly improves fit over geometry alone (LR$=974$, $p=6.79e-214$; the EB-HB model lowers BIC by 965 units), reinforcing the encompassing-test evidence that hard-braking telematics carry crash-relevant information on the fuller sample.

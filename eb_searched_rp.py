@@ -65,7 +65,9 @@ job tracks the paper; hardcoded fallbacks match refit_significant.py.)
 Outputs (NEW files; existing eb_results.tex / Table 31 untouched):
   eb_searched_model_features.csv   searched-spec SPF coefs (crash & HB)
   eb_searched_posterior.csv        per-segment SPF, w, EB (searched priors)
-  eb_searched_crossval.csv         5-fold CV on searched specs
+  eb_searched_crossval.csv         5-fold CV on searched specs (mode column:
+                                   prospective rows use no target information;
+                                   reference prediction scored unshrunk)
   eb_searched_encompassing.csv     crash ~ crash-geo + log1p(EB_HB) vs geo
   eb_searched_screening.png        shrinkage figure from searched priors
   eb_searched_spf.tex              Table 31 replacement (union rows, "--"
@@ -94,6 +96,8 @@ import warnings
 
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
+import trb_empirical_bayes as EB
 
 warnings.filterwarnings("ignore")
 
@@ -554,6 +558,8 @@ def run_joint_copula_sparsea_search(dfm, cands, y_hb, y_cr, offset_col,
                 " \\\\\n")
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write("\\end{table}\n")
+    MP.stamp_tex(os.path.join(out_dir, "eb_search_joint_best.tex"),
+                 "eb_searched_rp.py")
     print(f"[Part S:joint] best HB({len(mh)}) CR({len(mc)}) "
           f"{copula} joint-BIC={float(np.min(out['history_best'])):.1f}",
           flush=True)
@@ -601,6 +607,8 @@ def run_mcr_role_search(dfm, feats, y_col, offset_col, label, out_dir,
                    "latent_classes": res["lc"],
                    "nb": int(res["nb"])}]).to_csv(
         os.path.join(out_dir, f"eb_search_mcr_role_{label}.csv"), index=False)
+    MP.stamp_tex(os.path.join(out_dir, f"eb_search_mcr_role_{label}.csv"),
+                 "eb_searched_rp.py")
     print(f"[Part S:{label}] MCR roles BIC={res['bic']:.1f} fixed="
           f"{res['fixed_orig']} indep={res['rdm_i_orig']} corr="
           f"{res['rdm_c_orig']}", flush=True)
@@ -720,9 +728,9 @@ def main():
     alph_ref = max((float(np.sum((yref - lam_ref) ** 2))
                     - float(np.sum(lam_ref)))
                    / max(float(np.sum(lam_ref ** 2)), 1e-9), 0.0)
-    post["EB_ref"] = np.nan
-    post.loc[ok, "EB_ref"] = (eb_weight(alph_ref, lam_ref) * lam_ref
-                              + (1 - eb_weight(alph_ref, lam_ref)) * yref)
+    # Issue #7: a zero-dispersion reference prior makes the posterior a copy of
+    # ExpCrashes, so the column is dropped and its CV row is not written.
+    post, ref_ok = EB.attach_eb_ref(post, ok, lam_ref, yref, alph_ref)
     post.to_csv(os.path.join(args.out_dir, "eb_searched_posterior.csv"),
                 index=False)
 
@@ -731,8 +739,16 @@ def main():
     folds = 5
     idx = rng.permutation(len(df))
     sz = len(idx) // folds
-    ms = {e: {"rmse": [], "mae": [], "rho": []}
-          for e in ["Observed", "SPF-searched", "EB-searched", "EB(ref)"]}
+    # Issue #7: every row carries its mode, and the reference prediction is
+    # scored as itself, not as an empirical-Bayes posterior.
+    REF = "Reference(ExpCrashes)"
+    MODE = {"Observed": "prospective", "SPF-searched": "prospective",
+            REF: "prospective", "EB-searched": "retrospective",
+            "EB(ref)": "retrospective"}
+    ESTS = ["Observed", "SPF-searched", "EB-searched", REF] \
+        + (["EB(ref)"] if ref_ok else [])
+    ms = {e: {"rmse": [], "mae": [], "rho": []} for e in ESTS}
+    guard_rng = np.random.default_rng(0)
     for f in range(folds):
         te = idx[f * sz:(f + 1) * sz] if f < folds - 1 else idx[f * sz:]
         tr = np.setdiff1d(np.arange(len(df)), te)
@@ -754,24 +770,38 @@ def main():
         ms["EB-searched"]["rmse"].append(np.sqrt(np.mean((yte - eb_te) ** 2)))
         ms["EB-searched"]["mae"].append(np.mean(np.abs(yte - eb_te)))
         ms["EB-searched"]["rho"].append(sps.spearmanr(yte, eb_te).statistic)
-        ref_tr = pd.to_numeric(trd["ExpCrashes"],
-                               errors="coerce").values.astype(float)
-        okr = np.isfinite(ref_tr) & (ref_tr > 0)
-        a_r = max((float(np.sum((trd["ObsCrashes"].values[okr]
-                                 - ref_tr[okr]) ** 2))
-                   - float(np.sum(ref_tr[okr])))
-                  / max(float(np.sum(ref_tr[okr] ** 2)), 1e-9), 0.0) \
-            if okr.any() else a_tr
+        # Reference prediction, scored unshrunk: no target information enters,
+        # so it is a prospective row (issue #7).
         ref_te = pd.to_numeric(ted["ExpCrashes"],
                                errors="coerce").values.astype(float)
         m_ = np.isfinite(ref_te) & (ref_te > 0)
-        wr = eb_weight(a_r, ref_te[m_])
-        ebr = wr * ref_te[m_] + (1 - wr) * yte[m_]
-        ms["EB(ref)"]["rmse"].append(np.sqrt(np.mean((yte[m_] - ebr) ** 2)))
-        ms["EB(ref)"]["mae"].append(np.mean(np.abs(yte[m_] - ebr)))
-        ms["EB(ref)"]["rho"].append(sps.spearmanr(yte[m_], ebr).statistic)
+        ms[REF]["rmse"].append(np.sqrt(np.mean((yte[m_] - ref_te[m_]) ** 2)))
+        ms[REF]["mae"].append(np.mean(np.abs(yte[m_] - ref_te[m_])))
+        ms[REF]["rho"].append(sps.spearmanr(yte[m_], ref_te[m_]).statistic)
+        preds = {"SPF-searched": lambda yy: lam_te,
+                 "EB-searched": lambda yy: EB.retrospective_eb(lam_te, wte, yy),
+                 REF: lambda yy: ref_te[m_]}
+        if ref_ok and m_.any():
+            ref_tr = pd.to_numeric(trd["ExpCrashes"],
+                                   errors="coerce").values.astype(float)
+            okr = np.isfinite(ref_tr) & (ref_tr > 0)
+            a_r = max((float(np.sum((trd["ObsCrashes"].values[okr]
+                                     - ref_tr[okr]) ** 2))
+                       - float(np.sum(ref_tr[okr])))
+                      / max(float(np.sum(ref_tr[okr] ** 2)), 1e-9), 0.0) \
+                if okr.any() else a_tr
+            wr = eb_weight(a_r, ref_te[m_])
+            ebr = wr * ref_te[m_] + (1 - wr) * yte[m_]
+            ms["EB(ref)"]["rmse"].append(np.sqrt(np.mean((yte[m_] - ebr) ** 2)))
+            ms["EB(ref)"]["mae"].append(np.mean(np.abs(yte[m_] - ebr)))
+            ms["EB(ref)"]["rho"].append(sps.spearmanr(yte[m_], ebr).statistic)
+            preds["EB(ref)"] = lambda yy: EB.retrospective_eb(ref_te[m_], wr,
+                                                              yy[m_])
+        EB.check_labelled_modes(preds, yte, MODE, guard_rng)
     cv = pd.DataFrame({k: {kk: float(np.mean(vv)) for kk, vv in v.items()}
                        for k, v in ms.items()}).T
+    cv = cv.dropna(how="all")
+    cv["mode"] = [MODE[k] for k in cv.index]
     cv.to_csv(os.path.join(args.out_dir, "eb_searched_crossval.csv"))
     print("\n5-fold CV (searched specs, mean over folds):", flush=True)
     print(cv.round(3).to_string(), flush=True)
@@ -889,6 +919,8 @@ def main():
     with open(os.path.join(args.out_dir, "eb_searched_spf.tex"), "w",
               encoding="utf-8") as f:
         f.write("\n".join(tex))
+    MP.stamp_tex(os.path.join(args.out_dir, "eb_searched_spf.tex"),
+                 "eb_searched_rp.py")
     print("wrote eb_searched_spf.tex (Table 31 replacement)", flush=True)
 
     # ---- Part B: MCR fixed vs random-parameter NB on searched specs ----

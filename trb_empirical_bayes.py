@@ -177,8 +177,14 @@ def attach_eb_ref(post, ok, lam_ref, y_ref, alph_ref):
 
 
 def cv_estimators(ref_ok):
-    """Rows of the CV table. EB(f=ref) needs a usable reference prior."""
-    return ["Observed", "SPF", "EB(f=spf)"] + (["EB(f=ref)"] if ref_ok else [])
+    """Rows of the CV table. EB(f=ref) needs a usable reference prior.
+
+    The reference prediction is always scored, but as itself: when its moment
+    dispersion is zero the EB posterior with that prior is a copy of it, so the
+    row is the unshrunk reference model and not an EB estimate (issue #7).
+    """
+    rows = ["Observed", "SPF", "EB(f=spf)", "Reference(ExpCrashes)"]
+    return rows + (["EB(f=ref)"] if ref_ok else [])
 
 
 def check_labelled_modes(predictors, y, mode, rng=None):
@@ -299,6 +305,7 @@ def main():
     for est in ESTS:
         ms[est] = {"rmse": [], "mae": [], "rho": []}
     MODE = {"Observed": "prospective", "SPF": "prospective",
+            "Reference(ExpCrashes)": "prospective",
             "EB(f=spf)": "retrospective", "EB(f=ref)": "retrospective"}
     guard_rng = np.random.default_rng(0)
     for f in range(folds):
@@ -329,15 +336,26 @@ def main():
             "SPF": lambda yy: lam_te,
             "EB(f=spf)": lambda yy: retrospective_eb(lam_te, wte, yy),
         }
-        if ref_ok:
+        # The agency reference prediction, scored unshrunk. It reads no target
+        # information, so it passes the leakage guard as a prospective
+        # comparator; it is not an EB posterior (see attach_eb_ref).
+        ref_te = pd.to_numeric(ted["ExpCrashes"], errors="coerce").values.astype(float)
+        lr = ref_te.copy(); lr[lr <= 0] = np.nan
+        mask_te = ~np.isnan(lr)
+        if mask_te.any():
+            ms["Reference(ExpCrashes)"]["rmse"].append(
+                np.sqrt(np.mean((yte[mask_te] - lr[mask_te])**2)))
+            ms["Reference(ExpCrashes)"]["mae"].append(
+                np.mean(np.abs(yte[mask_te] - lr[mask_te])))
+            ms["Reference(ExpCrashes)"]["rho"].append(
+                sps.spearmanr(yte[mask_te], lr[mask_te]).statistic)
+            preds["Reference(ExpCrashes)"] = lambda yy: lr[mask_te]
+        if ref_ok and mask_te.any():
             # EB with ref prior on test: weight uses the reference model's OWN
             # dispersion, estimated on the TRAIN fold only (no leakage).
             ref_tr = pd.to_numeric(trd["ExpCrashes"], errors="coerce").values.astype(float)
             okr = np.isfinite(ref_tr) & (ref_tr > 0)
             alphr_tr = ref_prior_dispersion(trd["ObsCrashes"].values[okr], ref_tr[okr]) if okr.any() else alphc_tr
-            ref_te = pd.to_numeric(ted["ExpCrashes"], errors="coerce").values.astype(float)
-            lr = ref_te.copy(); lr[lr <= 0] = np.nan
-            mask_te = ~np.isnan(lr)
             wr = eb_weight(alphr_tr, lr[mask_te])
             ebr = retrospective_eb(lr[mask_te], wr, yte[mask_te])
             ms["EB(f=ref)"]["rmse"].append(np.sqrt(np.mean((yte[mask_te] - ebr)**2)))
@@ -347,10 +365,10 @@ def main():
                 lambda yy: retrospective_eb(lr[mask_te], wr, yy[mask_te]))
         check_labelled_modes(preds, yte, MODE, guard_rng)
     cv = pd.DataFrame({k: {kk: float(np.mean(vv)) for kk, vv in v.items()} for k, v in ms.items()}).T
-    # Issue #7: the two EB rows put the scored count into its own posterior, so
-    # they are retrospective screening, not forecasts. State it in the table.
-    cv["mode"] = ["prospective" if k in ("Observed", "SPF") else "retrospective"
-                  for k in cv.index]
+    cv = cv.dropna(how="all")
+    # Issue #7: the EB rows put the scored count into its own posterior, so they
+    # are retrospective screening, not forecasts. State it in the table.
+    cv["mode"] = [MODE[k] for k in cv.index]
     cv.to_csv(os.path.join(DIR, "eb_crossval.csv"))
     print("\n5-fold CV (mean over folds):")
     print(cv.round(3).to_string())
@@ -487,16 +505,21 @@ def main():
     tex.append("\\bottomrule\\end{tabular}\\end{center}\\end{table}")
     tex.append("")
     tex.append("\\begin{table}[!ht]\\caption{5-fold cross-validated crash prediction "
-               "($N=10{,}780$).}\\label{tab:eb_cv}\\begin{center}\\begin{tabular}{lrrr}\\toprule\n"
-               "Estimator & RMSE & MAE & Spearman $\\rho$\\\\\\midrule")
-    for est in ["Observed", "SPF", "EB(f=spf)", "EB(f=ref)"]:
+               "($N=10{,}780$). Rows marked \\emph{prospective} use no information from "
+               "the count they are scored on; rows marked \\emph{retrospective} put that "
+               "count into their own posterior and are screening scores, not forecasts."
+               "}\\label{tab:eb_cv}\\begin{center}\\begin{tabular}{llrrr}\\toprule\n"
+               "Estimator & Mode & RMSE & MAE & Spearman $\\rho$\\\\\\midrule")
+    for est in cv.index:
         r2 = cv.loc[est]
-        tex.append(f"{est.replace('(f=spf)','(SPF prior)').replace('(f=ref)','(reference prior)')} "
+        tex.append(f"{_est_label(est)} & {r2['mode']} "
                    f"& {fmt2(r2['rmse'])} & {fmt2(r2['mae'])} & {fmt3(r2['rho'])}\\\\")
     tex.append("\\bottomrule\\end{tabular}\\end{center}"
                "\\emph{RMSE of the observed-mean baseline is computed against the "
-               "sample mean within each fold. EB(reference prior) is shrunk with the "
-               "reference model's own moment dispersion, not the crash SPF dispersion.}"
+               "sample mean within each fold. The reference prediction is the agency "
+               "expected-crash model scored unshrunk: its own moment dispersion is "
+               "zero, so an empirical-Bayes posterior built on that prior equals it "
+               "exactly and is not reported as a separate EB row.}"
                "\\end{table}")
     tex.append("")
     tex.append(f"Incorporating the EB hard-braking posterior into the crash model "
@@ -509,6 +532,11 @@ def main():
     with open(os.path.join(DIR, "eb_results.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(tex))
     print("\nwrote eb_results.tex")
+
+
+def _est_label(est):
+    return (est.replace("(f=spf)", "(SPF prior)")
+               .replace("(f=ref)", "(reference prior)"))
 
 
 def _vv(var):
