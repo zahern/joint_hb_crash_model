@@ -8,7 +8,6 @@ and writes a fixed-vs-random comparison (LL/AIC/BIC, LR test, SD significance).
 import os, sys
 import numpy as np
 import pandas as pd
-import mcr_provenance as MP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nearmiss_hb_analysis import fit_model
@@ -87,7 +86,6 @@ def main():
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write("  \\emph{Note:} Random blocks follow the MCR role search: HB, random-independent IC/IV\\_M plus random-correlated PA\\_COM1/RSDSO/RSDSDL5; crashes, random-independent PSDS1T24/RSDSDG10 plus random-correlated SL/RSDSDL5. LR tests and SD significance are reported in \\texttt{rp\\_check.csv}.\n")
         f.write("\\end{table}\n")
-    MP.stamp_tex(OUT_TEX, "run_rp_check.py")
     print("Wrote rp_check.tex / rp_check.csv", flush=True)
 
 

@@ -19,7 +19,6 @@ Python: C:/Users/ahernz/AppData/Local/Temp/opencode/nm_venv/Scripts/python.exe
 import os, sys, warnings, argparse
 import numpy as np
 import pandas as pd
-import mcr_provenance as MP
 import scipy.special as sp_special
 
 warnings.filterwarnings("ignore")
@@ -565,7 +564,6 @@ def model_to_latex(model, filename, caption, label):
 """
     with open(filename, "w") as f:
         f.write(tex)
-    MP.stamp_tex(filename, "nearmiss_crash_analysis.py")
     print(f"  LaTeX table saved: {filename}")
 
 

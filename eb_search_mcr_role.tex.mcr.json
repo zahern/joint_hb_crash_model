@@ -1,7 +1,0 @@
-{
-  "artifact": "eb_search_mcr_role.tex",
-  "producer": "MCR deep role search, job 25455077 (table hand-built from eb_search_mcr_role_{HB,Crash}.csv)",
-  "mcr_version": "1.0.154",
-  "recorded_utc": null,
-  "backfill": "recorded 2026-12-14 from the table header, which names job 25455077 and the 1.0.154 rerun; no machine receipt existed before this gate"
-}

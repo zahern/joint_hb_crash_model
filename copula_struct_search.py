@@ -9,7 +9,6 @@ Min 2 variables per response; checkpointed; capped evaluations.
 import os, sys, itertools
 import numpy as np
 import pandas as pd
-import mcr_provenance as MP
 from scipy.optimize import minimize as scipy_min
 from scipy import stats as scipy_stats
 
@@ -163,8 +162,6 @@ def main():
                 f"Searched HB ({len(mh)}): {', '.join(sorted(mh))}. Searched crash ({len(mc)}): {', '.join(sorted(mc))}.\n")
         f.write("\\end{table}\n")
     pd.DataFrame(hist).to_csv(os.path.join(HERE, "copula_struct_hist.csv"), index=False)
-    MP.stamp_tex(os.path.join(HERE, "copula_struct.tex"),
-                 "copula_struct_search.py")
     print("Wrote copula_struct.tex", flush=True)
 
 

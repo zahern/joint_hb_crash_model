@@ -32,7 +32,6 @@ import sys
 
 import numpy as np
 import pandas as pd
-import mcr_provenance as MP
 from scipy.special import gammaln
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -126,8 +125,6 @@ def main():
         "logpmf_rect": np.round(np.log(np.maximum(rect[worst], EPS)), 2)})
     print(aud.to_string(index=False), flush=True)
     aud.to_csv(os.path.join(args.out_dir, "copula_identity.csv"), index=False)
-    MP.stamp_tex(os.path.join(args.out_dir, "copula_identity.csv"),
-                 "copula_identity_check.py")
 
     if abs(B - A) > 1.0:
         print(f"VERDICT: IDENTITY VIOLATED (gap {B - A:+,.1f} >> 1e-6 tolerance). "

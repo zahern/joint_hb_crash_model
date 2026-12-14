@@ -248,12 +248,10 @@ def build_master_table(df, hb_de, cr_de, hb_feats, cr_feats, st, encomp,
     PV.attach(pd.DataFrame([joint]), fp).to_csv(
         os.path.join(out_dir, "best_models_joint.csv"), index=False)
     PV.record(out_dir, "best_models_master.csv", fp)
+    PV.record(out_dir, "best_models_master.tex", fp)
     PV.record(out_dir, "best_models_joint.csv", fp)
 
     tex = write_master_tex(master, joint, best_cn, fp, out_dir)
-    # The receipt is written only after the table exists, so a failed render
-    # cannot leave an old table carrying a new engine's receipt.
-    PV.record(out_dir, "best_models_master.tex", fp)
 
     # console summary
     print("\n  " + "=" * 66)

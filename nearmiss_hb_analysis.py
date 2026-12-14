@@ -25,7 +25,6 @@ are detected and skipped. Delete the relevant checkpoint to force re-computation
 import os, sys, re, warnings, argparse, json
 import numpy as np
 import pandas as pd
-import mcr_provenance as MP
 import scipy.special as sp_special
 
 warnings.filterwarnings("ignore")
@@ -811,7 +810,6 @@ def model_to_latex(model, filename, caption, label):
 """
     with open(filename, "w") as f:
         f.write(tex)
-    MP.stamp_tex(filename, "nearmiss_hb_analysis.py")
     print(f"  LaTeX table saved: {filename}")
 
 
@@ -1762,8 +1760,6 @@ def transferability_analysis(df, hb_final_feats, crash_final_feats, nm_col, out_
     lines.append("\\hline\n\\end{tabular}\n\\end{table}")
     with open(os.path.join(out_dir, "hb_transferability.tex"), "w") as fh:
         fh.write("\n".join(lines))
-    MP.stamp_tex(os.path.join(out_dir, "hb_transferability.tex"),
-                 "nearmiss_hb_analysis.py")
 
     print(f"  Transferability: mean TI={res['TI'].mean():.3f} (min {res['TI'].min():.3f})" if len(res) else "  no LGAs")
     if len(res):
@@ -2048,8 +2044,6 @@ def main():
         lines.append("\\end{table}")
         with open(os.path.join(OUTPUT_DIR, filename), "w") as f:
             f.write("\n".join(lines))
-        MP.stamp_tex(os.path.join(OUTPUT_DIR, filename),
-                     "nearmiss_hb_analysis.py")
 
     _save_tex_table(
         [["Proportionality factor k", f"{prop['k']:.4f}"],

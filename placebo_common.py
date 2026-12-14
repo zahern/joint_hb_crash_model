@@ -45,7 +45,6 @@ if HERE not in sys.path:
 os.chdir(HERE)
 
 import pandas as pd
-import mcr_provenance as MP
 from scipy import stats as sstats
 from sklearn.preprocessing import StandardScaler
 
@@ -300,7 +299,6 @@ def proportionality(model_hb, model_crash):
 def write_rows(rows, path, columns):
     df = pd.DataFrame(rows, columns=columns)
     df.to_csv(path, index=False)
-    MP.stamp_tex(path, "placebo_common.py")
     print(f"wrote {path} ({len(df)} rows)")
     return df
 
