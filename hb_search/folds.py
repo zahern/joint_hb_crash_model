@@ -2,8 +2,9 @@
 
 The old code drew a fold label per row inside `hb_search/validation.py` and
 never stored the segment IDs, so a split could not be checked after the fact.
-This module builds folds from segment IDs, writes them to a file, and refuses
-to return a split that shares a segment between train and test.
+This module builds folds from segment IDs, can write the membership to a CSV
+(write_folds), and refuses to return a split that shares a segment between
+train and test.
 
 Schemes:
   random  - k folds over segment IDs, seeded
@@ -56,6 +57,13 @@ def check_partition(folds, k, id_col="segment_id"):
     if (folds["fold"].value_counts() == 0).any():
         raise FoldError("an empty fold")
     return True
+
+
+def write_folds(folds, path, id_col="segment_id"):
+    """Write the segment_id -> fold membership so a split can be audited."""
+    cols = [id_col, "fold"]
+    folds[cols].to_csv(path, index=False)
+    return path
 
 
 def split(folds, f, id_col="segment_id"):

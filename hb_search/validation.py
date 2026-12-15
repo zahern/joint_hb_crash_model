@@ -10,6 +10,11 @@ gets genuine out-of-sample prediction, not just in-sample BIC.
   temporal_transfer  train early months -> predict later months (HB panel)
   cross_response     HB spec -> crash response and vice-versa, OOS
 
+Leakage-safe K-fold (issue #2): folds are assigned by `segment_id`
+(`hb_search/folds.py`), so the split is reproducible from (seed, k) and can be
+written out. Feature selection (`select_fn`) and feature scaling
+(`standardize_fold`) use the training rows of each fold only.
+
 Design note on correctness
 --------------------------
 `fit_nb_model` (in hb_vs_crash_prediction_search.py) fits an NB2 model whose
@@ -20,13 +25,39 @@ log-likelihood. `self_check()` asserts this reconstruction reproduces the
 fitted in-sample log-likelihood to numerical tolerance, so the parameterisation
 is verified before any OOS number is reported.
 """
+import hashlib
+
 import numpy as np
 import pandas as pd
 from scipy.special import gammaln
 import scipy.stats as sps
 
-from hb_vs_crash_prediction_search import fit_nb_model
-import provenance as PV
+try:  # imported as part of the hb_search package
+    from . import folds as F
+    from . import provenance as PV
+except ImportError:  # imported flat with hb_search/ on sys.path
+    import folds as F
+    import provenance as PV
+
+# `fit_nb_model` is resolved on first use, so importing this module (and
+# stubbing the fitter in the tests) does not need sklearn / MCR / JAX.
+# Tests may set `validation.fit_nb_model` directly to a stub.
+fit_nb_model = None
+
+
+def _import_fitter():
+    try:
+        from .hb_vs_crash_prediction_search import fit_nb_model as _f
+    except ImportError:
+        from hb_vs_crash_prediction_search import fit_nb_model as _f
+    return _f
+
+
+def _call_fit(*args, **kwargs):
+    global fit_nb_model
+    if fit_nb_model is None:
+        fit_nb_model = _import_fitter()
+    return fit_nb_model(*args, **kwargs)
 
 
 # --------------------------------------------------------------------------
@@ -96,7 +127,7 @@ def oos_metrics(fit, df_test, y_col, offset_col="log_len"):
 
 def self_check(df, features, y_col, offset_col="log_len", tol=1e-3):
     """Verify predict_mean + _nb2_loglik reproduces the fitted in-sample LL."""
-    fit = fit_nb_model(df, features, y_col, offset_col, label="selfcheck")
+    fit = _call_fit(df, features, y_col, offset_col, label="selfcheck")
     mu = predict_mean(fit, df, offset_col)
     ll_recon = _nb2_loglik(df[y_col].values, mu, _alpha_of(fit))
     ok = abs(ll_recon - fit["ll"]) <= tol * max(1.0, abs(fit["ll"]))
@@ -106,23 +137,116 @@ def self_check(df, features, y_col, offset_col="log_len", tol=1e-3):
 
 
 # --------------------------------------------------------------------------
+def _ids_digest(ids):
+    """Short, order-independent digest of a set of segment IDs."""
+    h = hashlib.sha256()
+    for s in sorted(map(str, ids)):
+        h.update(s.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()[:16]
+
+
+def split_table(df, features, y_col, offset_col="log_len", k=5, seed=42):
+    """Usable rows and their fold labels, assigned by segment_id.
+
+    Uses hb_search/folds.assign_folds, so the split is reproducible from
+    (seed, k) and a segment is never in two folds. Raises FoldError if the
+    frame has no segment_id or a segment appears on more than one row.
+    """
+    if "segment_id" not in df.columns:
+        raise F.FoldError(
+            "K-fold design needs a 'segment_id' column so the split can be "
+            "assigned and audited by segment")
+    need = list(features) + [y_col, offset_col]
+    dfx = df.dropna(subset=need).reset_index(drop=True)
+    dfx.attrs = dict(getattr(df, "attrs", {}))
+    if dfx["segment_id"].duplicated().any():
+        raise F.FoldError(
+            "K-fold design: segment_id is not unique in the usable rows")
+    fold_tbl = F.assign_folds(dfx[["segment_id"]], k=k, seed=seed)
+    return dfx, fold_tbl
+
+
+def standardize_fold(tr, te, features):
+    """Standardise features with TRAIN-fold moments only.
+
+    Returns (tr_std, te_std, mu, sd). The held-out rows never contribute to
+    mu or sd; a column with zero training spread gets sd = 1 so it stays
+    finite. Row metadata (including the provenance stamp) is preserved.
+    """
+    mu = tr[features].astype(float).mean()
+    sd = tr[features].astype(float).std(ddof=0)
+    sd = sd.where(sd > 0, 1.0)
+    tr_s = tr.copy()
+    te_s = te.copy()
+    tr_s[features] = (tr[features].astype(float) - mu) / sd
+    te_s[features] = (te[features].astype(float) - mu) / sd
+    return tr_s, te_s, mu, sd
+
+
+def de_selector(candidates, maxiter=60, popsize=15, seed=42, label="DE"):
+    """Return a select_fn(tr, y_col, offset_col) for kfold_oos.
+
+    The returned callable runs the differential-evolution feature search on
+    whatever frame it is given. kfold_oos passes the training fold only, so the
+    search never sees the held-out rows.
+    """
+    def _select(tr, y_col, offset_col):
+        try:
+            from . import hb_vs_crash_prediction_search as P
+        except ImportError:
+            import hb_vs_crash_prediction_search as P
+        _, chosen, _ = P.de_feature_search(
+            tr, list(candidates), y_col, offset_col,
+            label=f"{label}-trainfold", maxiter=maxiter, popsize=popsize,
+            seed=seed)
+        if not chosen:
+            raise ValueError(f"{label}: fold-internal search selected no features")
+        return list(chosen)
+    return _select
+
+
 def kfold_oos(df, features, y_col, offset_col="log_len", k=5, seed=42,
-              label=""):
-    """Random K-fold out-of-sample prediction."""
-    dfx = df.dropna(subset=features + [y_col, offset_col]).reset_index(drop=True)
-    rng = np.random.default_rng(seed)
-    fold = rng.integers(0, k, size=len(dfx))
+              label="", select_fn=None):
+    """Random K-fold out-of-sample prediction with leakage-safe folds.
+
+    Folds are assigned by segment_id through hb_search/folds.py. Inside each
+    fold:
+      * feature selection, when `select_fn` is given, runs on the training
+        rows only: select_fn(tr, y_col, offset_col) -> feature names;
+      * feature scaling uses the training-fold mean and SD only
+        (standardize_fold), and the test rows are transformed with them.
+    `features` is the fixed specification when select_fn is None, or the
+    candidate pool (used to decide which rows are complete) when select_fn is
+    given. Per-fold rows record the fold seed, the digest of the test segment
+    IDs, and the selected features when a selector is used.
+    """
+    dfx, fold_tbl = split_table(df, features, y_col, offset_col, k=k, seed=seed)
     rows = []
     for f in range(k):
-        tr = dfx[fold != f]
-        te = dfx[fold == f]
+        tr_ids, te_ids = F.split(fold_tbl, f)
+        tr = dfx[dfx["segment_id"].isin(tr_ids)].copy()
+        te = dfx[dfx["segment_id"].isin(te_ids)].copy()
         if len(te) < 5 or len(tr) < 50:
             continue
-        fit = fit_nb_model(tr, features, y_col, offset_col, label=f"{label}-f{f}")
-        m = oos_metrics(fit, te, y_col, offset_col)
+        if select_fn is not None:
+            chosen = [str(c) for c in select_fn(tr, y_col, offset_col)]
+            if not chosen:
+                raise ValueError(f"[{label}] fold {f}: selector returned no features")
+        else:
+            chosen = list(features)
+        tr_s, te_s, _, _ = standardize_fold(tr, te, chosen)
+        fit = _call_fit(tr_s, chosen, y_col, offset_col, label=f"{label}-f{f}")
+        m = oos_metrics(fit, te_s, y_col, offset_col)
         m["fold"] = f
         m.update(PV.fit_provenance_cols(fit))
         m["n_train_rows"] = len(tr)
+        m["n_test_rows"] = len(te)
+        m["n_features"] = len(chosen)
+        m["fold_seed"] = seed
+        m["fold_test_ids_sha256"] = _ids_digest(te_ids)
+        if select_fn is not None:
+            m["selected_features"] = ";".join(chosen)
         rows.append(m)
         print(f"  [{label}] fold {f}: OOS LL/obs={m['oos_ll_per_obs']:.4f} "
               f"RMSE={m['rmse']:.3f} MAE={m['mae']:.3f} "
@@ -139,6 +263,7 @@ def kfold_oos(df, features, y_col, offset_col="log_len", k=5, seed=42,
            "pearson": float(res["pearson"].mean()),
            "spearman": float(res["spearman"].mean()),
            "pearson_sd": float(res["pearson"].std()),
+           "fold_seed": seed,
            "design_n_tested": int(res["n"].sum()),
            "design_n_trained": int(len(dfx)),
            "design_n_untested": 0}
@@ -193,7 +318,7 @@ def spatial_transfer(df, features, y_col, offset_col="log_len",
         tr = dfx[dfx[region_col] != reg]
         if len(te) < min_test or len(tr) < 100:
             continue
-        fit = fit_nb_model(tr, features, y_col, offset_col, label=f"{label}-{reg}")
+        fit = _call_fit(tr, features, y_col, offset_col, label=f"{label}-{reg}")
         m = oos_metrics(fit, te, y_col, offset_col)
         # baseline: intercept-only predicting held-out region's mean via train mean
         base_mu = np.full(len(te), max(tr[y_col].mean(), 1e-6))
@@ -250,7 +375,7 @@ def temporal_transfer(df, panel, features, offset_col="log_len",
     base["y_late"] = base["segment_id"].map(l_cnt).fillna(0).astype(int)
     base["off_early"] = base[offset_col] + np.log(len(early))
     base["off_late"] = base[offset_col] + np.log(len(late))
-    fit = fit_nb_model(base, features, "y_early", "off_early", label=f"{label}-early")
+    fit = _call_fit(base, features, "y_early", "off_early", label=f"{label}-early")
     m = oos_metrics(fit, base, "y_late", "off_late")
     print(f"  [temporal {label}] train {early[0]}..{early[-1]} -> "
           f"test {late[0]}..{late[-1]}: r={m['pearson']:.3f} "

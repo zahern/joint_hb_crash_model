@@ -34,8 +34,12 @@ Three test files run on a plain Python 3 with numpy and scipy:
 python test_copula_numerics.py     # copula rectangle likelihood (issue #8)
 python test_gates.py               # the write-time gates (issues #7, #8)
 python test_eb_leakage.py          # EB leakage guard (issue #7, needs statsmodels)
-python hb_search/test_folds.py     # deterministic folds (issue #2)
+python hb_search/test_folds.py     # deterministic, leak-safe folds (issue #2)
+python hb_search/test_cohorts.py   # shared cohort loader and manifest (issue #1)
 ```
+
+`python hb_search/cohorts.py --write` regenerates `data_manifest.json` and
+`cohort_audit.csv` from the cohort CSVs in the project folder.
 
 `ISSUE_AUDIT.md` records what each repository issue found in the code and
 what is still open.

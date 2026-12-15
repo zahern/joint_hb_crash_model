@@ -48,7 +48,13 @@ def main():
     encomp = P.encompassing_test(df, hb_feats, cr_feats, out_dir)
     copula = P.bivariate_copula_analysis(df, hb_de, cr_de, out_dir)
 
-    holdout = finalize.run_holdout(df, panel, hb_feats, cr_feats, out_dir, kfolds=5)
+    # Held-out designs use the raw-scale frame so each training fold performs
+    # its own scaling (#2). This interim generator keeps the established fixed
+    # specifications (no feature search); the full pipeline re-selects inside
+    # each fold via validation.de_selector.
+    df_fold, _ = P.load_data(standardize=False)
+    holdout = finalize.run_holdout(df_fold, panel, hb_feats, cr_feats,
+                                   out_dir, kfolds=5)
     finalize.build_master_table(df, hb_de, cr_de, hb_feats, cr_feats, st, encomp,
                                 copula, holdout, None, None, out_dir)
     P.transferability_summary(st, encomp, copula, out_dir)

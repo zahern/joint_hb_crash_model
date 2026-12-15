@@ -1,0 +1,4 @@
+cohort,kind,file,status,bytes,sha256,rows_raw,rows_used,rows_dropped_missing_crash,rows_dropped_negative_crash,columns_raw,columns_used,n_geo_features,has_centroids,missing_lga_rows,unique_segment_ids,duplicate_segment_rows,zero_hb_rows,obs_crashes_total,nm_total
+hb_ecf,segment,near_miss_hb_ecf.csv,present,7026253,907239375ccc8cbf244e4f45b8cf151a9967fb7c38be15ecffb2d82c0444adaf,10780,10780,0,0,78,79,30,False,3633,10780,0,2748,19716.0,1415932
+hb_ecf_year,segment,near_miss_hb_ecf_year.csv,present,6711719,9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8,10780,10780,0,0,75,76,30,False,3633,10780,0,4156,19716.0,14116580
+legacy_ecf,segment,near_miss_ecf.csv,present,12154634,8c04d148fac5722a112acd3923f4b46ca11eb21a6c4edd8886dfe71fdba36de2,10302,10302,0,0,173,176,30,True,0,7147,3155,2796,11681.0,203154

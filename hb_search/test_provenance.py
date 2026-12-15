@@ -69,7 +69,19 @@ def _fit_stub(seen):
     all the plumbing under test needs and keeps MCR out of this suite.
     """
     import validation as V
-    from sklearn.preprocessing import StandardScaler
+
+    class _Scaler:
+        """Minimal numpy standardiser (no sklearn needed for this test)."""
+
+        def fit(self, X):
+            X = np.asarray(X, float)
+            self.mu = X.mean(axis=0)
+            sd = X.std(axis=0)
+            self.sd = np.where(sd > 0, sd, 1.0)
+            return self
+
+        def transform(self, X):
+            return (np.asarray(X, float) - self.mu) / self.sd
 
     def stub_fit(frame, features, y_col, offset_col="log_len", label=""):
         seen.append(frame)
@@ -77,7 +89,7 @@ def _fit_stub(seen):
         alpha = float(np.log(2.0))                 # softplus(0) = ln 2
         return {"label": label, "features": list(features), "y_col": y_col,
                 "params": np.r_[0.0, np.zeros(len(features)), 0.0],
-                "scaler": StandardScaler().fit(frame[features].to_numpy(float)),
+                "scaler": _Scaler().fit(frame[features].to_numpy(float)),
                 "coef_table": pd.DataFrame(
                     {"Variable": ["(Intercept)"] + list(features)
                      + ["ln(overdispersion)"]}),

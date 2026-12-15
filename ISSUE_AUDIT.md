@@ -11,32 +11,44 @@ files in this folder, not from new fits.
 |-------|--------|-------|
 | #8 | One floor for both copula likelihoods. `copula_classic_fix.py`, `copula_extensions.py` and `copula_rp_tiers.py` now take `FLOOR` from `copula_numerics.py`; the independence baseline no longer floors at `1e-10` while the copula floors at `1e-300`. Each fit reports `nclip`, `nclip_indep` and a `valid` flag, and `copula_numerics.gate_or_exit` stops the script before any CSV or .tex is written when a fit is invalid. The older copula block in `hb_search/hb_vs_crash_prediction_search.py` now uses the same floor and gate for `copula_comparison.csv`. | `python test_copula_numerics.py` and `python test_gates.py` pass: identity gap 3.9e-12, mass 1.000000 for all four families, LR exactly 0 at the independence value, floored fit rejected |
 | #7 | `eb_posterior` takes an explicit `mode`. `prospective_eb` never sees the target; `retrospective_eb` does. `check_labelled_modes` runs inside the CV loop: a prospective row must be invariant to the target and a retrospective row must not, so a wrong label stops the run before `eb_crossval.csv` is written. A zero-dispersion reference prior drops `EB_ref` (and its `EB(f=ref)` CV row) with a printed reason instead of stopping the run, because `EB_ref` would equal `ExpCrashes`; `eb_posterior.csv` and the other rows are still written. | `python test_eb_leakage.py` and `python test_gates.py` pass |
-| #2 | New `hb_search/folds.py`: seeded folds by segment ID, leave-one-LGA-out, `check_partition` and `split` that refuse a shared segment. | `python hb_search/test_folds.py` passes |
+| #1 | New `hb_search/cohorts.py`: one candidate column list, one cleaning rule, one loader per named cohort (`hb_ecf`, `hb_ecf_year`, `legacy_ecf`), `load_panel`, and `write_manifest` writing `data_manifest.json` and `cohort_audit.csv` (bytes, SHA-256, rows, drops, totals, the three offsets). `hb_vs_crash_prediction_search.load_data` now calls it; features load on their raw scale. | `python hb_search/test_cohorts.py` passes; manifest generated from the local tables |
+| #2 | `validation.kfold_oos` splits by `segment_id` through `hb_search/folds.py` (`split_table`), records `fold_seed` and `fold_test_ids_sha256` per row, writes `oos_folds.csv` from `finalize.run_holdout`, and runs feature selection (`select_fn`, `de_selector`) and scaling (`standardize_fold`) on training rows only. `load_data(standardize=False)` gives the held-out designs the raw-scale frame; the pipeline passes a fold-internal DE selector. | `python hb_search/test_folds.py` passes; `python hb_search/test_provenance.py` 19/20 (the last check stops in `PV.record`: no metacountregressor metadata on this machine) |
 
 These tests do not need MetaCount, the data files or the cluster. They also do
 not re-fit anything, so no manuscript number changed.
 
 ## Issue by issue
 
-### #1 - Cohorts, windows, exposure (open)
-Four loaders filter differently: `hb_vs_crash_prediction_search.py:153-184`,
-`nearmiss_crash_analysis.py:114-144`, `nearmiss_hb_analysis.py:186-225`, and
-`hb_search/validation.py:110`. There is no `data_manifest.json` and no
-`cohort_audit.csv`. Three exposure denominators are in use: `log_expo`
-(length x AADT x years, `exposure.py`), `log_len` (the whole validation layer,
-`hb_search/validation.py:109,190`), and `log_len + log(months)`
-(`validation.py:245-247`). `exposure.py` is imported only by
-`joint_mask_refit.py:28`. Offsets are clipped positive, so a zero or negative
-offset cannot occur.
+### #1 - Cohorts, windows, exposure (fixed in code; two loaders pending)
+Four loaders used to filter differently: `hb_vs_crash_prediction_search.py`,
+`nearmiss_crash_analysis.py`, `nearmiss_hb_analysis.py`, and the frames
+`hb_search/validation.py` received. `hb_search/cohorts.py` now holds the one
+candidate column list, the one cleaning rule, a named loader per cohort and
+the manifest writer; `data_manifest.json` and `cohort_audit.csv` are generated
+from the local tables. Features are returned unscaled. The three exposure
+denominators are recorded in the manifest: `log_len`, `log_expo` (length x
+AADT x years, `exposure.py`, imported only by `joint_mask_refit.py`) and
+`log_len + log(months)` (`temporal_transfer`). `hb_vs_crash_prediction_search.load_data`
+now calls the shared loader. `nearmiss_crash_analysis.py` and
+`nearmiss_hb_analysis.py` still keep their own copy of the filter: those files
+carry uncommitted edits and jobs 25082675 / 25082739 are queued, so they were
+left untouched. Switching them to `cohorts.load_segment_table` is the next
+step.
 
-### #2 - Leakage-safe folds (partly fixed)
-`hb_search/validation.py:109-113` draws a fold label per row with
-`rng.integers(0, k, n)` and stores no segment IDs, so the split cannot be
-audited from `oos_kfold.csv`. Feature selection runs on the full sample before
-the split (`hb_vs_crash_prediction_search.py:1050-1051,1146-1148`) and the
-geometry features are z-scored on all rows first (`:173-175`), which leaks into
-the folds. The new `hb_search/folds.py` provides the split; the call sites are
-not yet switched to it.
+### #2 - Leakage-safe folds (fixed in code; held-out tables not regenerated)
+`hb_search/validation.py` now assigns folds by `segment_id` through
+`hb_search/folds.py` (`split_table`), so the split is reproducible from
+`(seed, k)` and each per-fold row carries `fold_seed` and the digest of its
+test segment IDs; `finalize.run_holdout` also writes `oos_folds.csv` with the
+membership. Inside each fold, selection (`select_fn`, `validation.de_selector`)
+and scaling (`validation.standardize_fold`) use the training rows only. The
+pipeline passes `load_data(standardize=False)` (raw-scale features) and a
+fold-internal DE selector; `make_interim_tables.py` gives the holdout design
+the raw-scale frame but keeps its fixed specifications (no search). The
+checked-in `oos_kfold.csv`, `oos_folds.csv` (new) and `best_models_master.*`
+were produced before this change and were not regenerated here: the real fits
+need sklearn, MCR and JAX. They must be regenerated by the HPC run before the
+manuscript quotes K-fold numbers under the leak-safe design.
 
 ### #3 - Comparable baselines and likelihood tables (open)
 - The Poisson rows of `local_model_comparison_results.csv` print `k=12` and
@@ -108,9 +120,10 @@ No config-driven runner and no result registry. `HPC_RERUN_CHECKLIST.md` and the
    forecasts.
 2. Re-run the copula fits with the shared floor and drop every row whose
    `valid` flag is false (#8).
-3. Add `cohorts.py` with one loader per named cohort and a manifest (#1), then
-   switch `kfold_oos` to `hb_search/folds.py` and move selection and scaling
-   inside the training fold (#2).
+3. (code done, needs HPC re-run) `cohorts.py` with one loader per named cohort
+   and a manifest (#1); `kfold_oos` on `hb_search/folds.py` with selection and
+   scaling inside the training fold (#2). Re-run the held-out design on the
+   cluster and switch the two nearmiss loaders to `cohorts`.
 4. Only then run the M0-M5 comparison (#4), the LGA transfer (#6) and the
    structural tests (#5).
 5. Recreate the missing table generators, or mark those tables superseded (#3).

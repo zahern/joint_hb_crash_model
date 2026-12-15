@@ -49,6 +49,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import copula_numerics as CN
 import provenance as PV
+try:
+    from . import cohorts
+except ImportError:
+    import cohorts
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
 
@@ -89,14 +93,8 @@ DATA_CANDIDATES = [
 
 DATA_PATH = next((p for p in DATA_CANDIDATES if os.path.exists(p)), DATA_CANDIDATES[0])
 
-GEO = [
-    "AADT", "SL", "NL", "SKD_SP", "CU_MOD", "CU_SHA", "CU_VSHA",
-    "DEL_P", "IC", "IP", "MEDPM", "MEDSFBar", "PA_COM1",
-    "PSPS1T24", "PSPSNIL", "PSDSG24", "PSDS1T24", "PSDSNIL",
-    "IV_VL", "IV_L", "IV_M", "IV_100",
-    "RSPSDL5", "RSDSDL1", "RSDSDG10", "RSDSO",
-    "RSPSDL1", "RSDSDL5", "RSPSDL10", "RSDSDL10", "RSPSDG10",
-]
+# One definition of the candidate columns lives in hb_search/cohorts.py (#1).
+GEO = list(cohorts.GEO)
 
 RESPONSES = {
     "HB": {"col": "nm_total", "label": "Hard-Braking Total Count"},
@@ -153,29 +151,21 @@ class CheckpointManager:
 # ===================================================================
 # DATA LOADING
 # ===================================================================
-def load_data():
-    df = pd.read_csv(DATA_PATH, low_memory=False)
-    geo = [c for c in GEO if c in df.columns and df[c].std() > 1e-10]
-    df = df.dropna(subset=["ObsCrashes"]).copy()
-    df = df[df["ObsCrashes"] >= 0]
-    for c in geo:
-        if df[c].isna().any():
-            # fill the missing cells only.  Assigning 0.0 to the whole
-            # column silently zeroed every covariate that had a single
-            # missing value, so fits named 14 variables while using 11.
-            df[c] = df[c].fillna(0.0)
-    df["seg_len_km"] = (
-        pd.to_numeric(df.get("segment_length_m", 0), errors="coerce")
-        .fillna(0) / 1000.0
-    ).clip(lower=0.001)
-    df["log_len"] = np.log(df["seg_len_km"])
-    for c in ["nm_total", "nm_braking", "hb_critical", "hb_extreme",
-              "hb_candidate", "ObsCrashes"]:
-        if c in df.columns and df[c].isna().any():
-            df[c] = df[c].fillna(0.0)
-    for c in geo:
-        if df[c].std() > 1e-10:
-            df[c] = (df[c] - df[c].mean()) / df[c].std()
+def load_data(standardize=True):
+    """Load the modelling table through hb_search/cohorts.py (issue #1).
+
+    `standardize=True` keeps the legacy frame used by the in-sample pipeline
+    and its receipts: geometry columns are z-scored with the whole-table
+    moments. That transform cancels inside fit_nb_model (which fits its own
+    scaler), but it must not enter a held-out design. The K-fold and LGA
+    callers load `standardize=False`: features stay on their raw scale and
+    every training fold is standardised by its own rows only (#2).
+    """
+    df, geo = cohorts.load_segment_table(DATA_PATH)
+    if standardize:
+        for c in geo:
+            if df[c].std() > 1e-10:
+                df[c] = (df[c] - df[c].mean()) / df[c].std()
     print(f"  Segments: {len(df):,} | Geometry features: {len(geo)}")
     print(f"  Crashes: {int(df['ObsCrashes'].sum()):,} | HB: {int(df['nm_total'].sum()):,}")
 
@@ -1158,8 +1148,17 @@ def main():
     master = None
     if not args.skip_validation:
         import finalize
-        holdout = finalize.run_holdout(df, panel, hb_feats, cr_feats, out_dir,
-                                       kfolds=args.kfolds)
+        import validation as V
+        # Held-out designs get the raw-scale frame: standardisation happens
+        # inside each training fold (#2). Feature selection is re-run inside
+        # each training fold too, so the full-sample DE sets above do not
+        # score held-out rows.
+        df_fold, _ = load_data(standardize=False)
+        selector = V.de_selector(geo, maxiter=args.maxiter,
+                                 popsize=args.popsize)
+        holdout = finalize.run_holdout(
+            df_fold, panel, hb_feats, cr_feats, out_dir,
+            kfolds=args.kfolds, selector=selector, candidates=geo)
         ckpt.save_results("holdout", holdout)
         master, _ = finalize.build_master_table(
             df, hb_de, cr_de, hb_feats, cr_feats, st, encomp, copula,

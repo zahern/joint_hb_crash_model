@@ -21,8 +21,17 @@ import provenance as PV
 
 # --------------------------------------------------------------------------
 def run_holdout(df, panel, hb_feats, cr_feats, out_dir, kfolds=5,
-                region_col="lga"):
-    """Run all held-out designs for both responses; write CSVs; return dict."""
+                region_col="lga", selector=None, candidates=None, seed=42):
+    """Run all held-out designs for both responses; write CSVs; return dict.
+
+    K-fold (issue #2): the split is assigned by segment_id through
+    validation.split_table / hb_search/folds.py, and its membership is written
+    to oos_folds.csv so every fold can be audited. When `selector` is given
+    (validation.de_selector), features are re-selected inside each training
+    fold; scaling is always fitted on training rows only (standardize_fold).
+    `candidates` is the candidate pool for the fold-internal search; when it
+    is None the passed specification is used as the pool.
+    """
     print(f"\n{'#'*70}\n  HELD-OUT PREDICTION (K-fold / spatial / temporal)\n{'#'*70}")
     res = {}
 
@@ -35,16 +44,26 @@ def run_holdout(df, panel, hb_feats, cr_feats, out_dir, kfolds=5,
 
     specs = [("HB", hb_feats, "nm_total"), ("CRASH", cr_feats, "ObsCrashes")]
 
-    # 1) random K-fold
+    # 1) random K-fold (segment-ID folds; selection and scaling in-fold)
     kf_rows = []
+    fold_rows = []
     res["kfold"] = {}
     for name, feats, y in specs:
-        agg, per = V.kfold_oos(df, feats, y, k=kfolds, label=name)
+        pool = (list(candidates) if (selector is not None and candidates is not None)
+                else list(feats))
+        agg, per = V.kfold_oos(df, pool, y, k=kfolds, seed=seed, label=name,
+                               select_fn=selector)
         res["kfold"][name] = agg
         per["response"] = name
         kf_rows.append(per)
+        _, ftbl = V.split_table(df, pool, y, k=kfolds, seed=seed)
+        ftbl = ftbl.copy()
+        ftbl["response"] = name
+        fold_rows.append(ftbl)
     pd.concat(kf_rows, ignore_index=True).to_csv(
         os.path.join(out_dir, "oos_kfold.csv"), index=False)
+    pd.concat(fold_rows, ignore_index=True).to_csv(
+        os.path.join(out_dir, "oos_folds.csv"), index=False)
     pd.DataFrame([{"response": n, **res["kfold"][n]} for n, _, _ in specs]).to_csv(
         os.path.join(out_dir, "oos_kfold_summary.csv"), index=False)
 
