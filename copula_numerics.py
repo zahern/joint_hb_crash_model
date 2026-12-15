@@ -154,14 +154,21 @@ def ifm_fit(u1c, u1p, u2c, u2p, cop_fn, bounds, starts, maxiter=1000):
 
     best = None
     for s in starts:
-        # Nelder-Mead is derivative-free. L-BFGS-B with a finite-difference
-        # gradient can stop at its start value when the counts are large,
-        # because the log-likelihood differences are then below the
-        # summation noise. Powell with bounds can also fail on a line search
-        # that touches a bound.
-        r = minimize(neg_ll, [float(s)], method="Nelder-Mead", bounds=[bounds],
-                     options={"maxiter": maxiter, "xatol": 1e-8,
-                              "fatol": 1e-10})
+        # L-BFGS-B is the main fit and is fast. With large counts its
+        # finite-difference gradient can stop at the start value because the
+        # log-likelihood differences fall below the summation noise, or it can
+        # report failure. Fall back to the derivative-free Nelder-Mead in only
+        # those cases, so the HPC scripts keep the fast optimizer otherwise.
+        x0 = [float(s)]
+        r = minimize(neg_ll, x0, method="L-BFGS-B", bounds=[bounds],
+                     options={"maxiter": maxiter})
+        stuck = abs(float(r.x[0]) - float(s)) < 1e-10
+        if (not r.success) or stuck:
+            r_nm = minimize(neg_ll, x0, method="Nelder-Mead", bounds=[bounds],
+                            options={"maxiter": maxiter, "xatol": 1e-8,
+                                     "fatol": 1e-10})
+            if float(r_nm.fun) < float(r.fun):
+                r = r_nm
         if best is None or float(r.fun) < best[0]:
             best = (float(r.fun), float(r.x[0]), bool(r.success))
     theta = best[1]
