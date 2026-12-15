@@ -9,7 +9,8 @@ when the copula is nested inside independence.
 This module holds one floor constant and one rectangle-pmf implementation so
 both likelihoods are computed on the same footing. `test_copula_numerics.py`
 checks the identity, normalisation, non-negativity and the sign of the
-likelihood ratio.
+likelihood ratio. `test_copula_stress.py` checks parameter recovery on
+synthetic samples with known copula parameters.
 
 Nothing here imports MetaCount, so the tests run without the model package.
 """
@@ -128,7 +129,7 @@ COPULA_STARTS = {
 }
 
 
-def ifm_fit(u1c, u1p, u2c, u2p, cop_fn, bounds, starts, maxiter=500):
+def ifm_fit(u1c, u1p, u2c, u2p, cop_fn, bounds, starts, maxiter=1000):
     """Fit one copula parameter by IFM under the shared floor.
 
     Both the independence baseline and the copula likelihood use `log_pmf`
@@ -139,17 +140,28 @@ def ifm_fit(u1c, u1p, u2c, u2p, cop_fn, bounds, starts, maxiter=500):
 
     indep_pmf = rectangle_pmf(u1c, u1p, u2c, u2p,
                               lambda u, v, t: u * v, 0.0)
-    ll_indep = float(np.sum(log_pmf(indep_pmf)))
+    indep_log = log_pmf(indep_pmf)
+    ll_indep = float(np.sum(indep_log))
     nclip_indep = n_floored(indep_pmf)
 
     def neg_ll(t):
         pmf = rectangle_pmf(u1c, u1p, u2c, u2p, cop_fn, float(t[0]))
-        return -float(np.sum(log_pmf(pmf)))
+        # Centre on the independence log-likelihood row by row. The constant
+        # does not move the optimum, but it keeps the finite-difference
+        # gradient resolvable when the counts (and so the log-likelihood)
+        # are large; without it L-BFGS-B can stop at its start value.
+        return -float(np.sum(log_pmf(pmf) - indep_log))
 
     best = None
     for s in starts:
-        r = minimize(neg_ll, [float(s)], method="L-BFGS-B", bounds=[bounds],
-                     options={"maxiter": maxiter})
+        # Nelder-Mead is derivative-free. L-BFGS-B with a finite-difference
+        # gradient can stop at its start value when the counts are large,
+        # because the log-likelihood differences are then below the
+        # summation noise. Powell with bounds can also fail on a line search
+        # that touches a bound.
+        r = minimize(neg_ll, [float(s)], method="Nelder-Mead", bounds=[bounds],
+                     options={"maxiter": maxiter, "xatol": 1e-8,
+                              "fatol": 1e-10})
         if best is None or float(r.fun) < best[0]:
             best = (float(r.fun), float(r.x[0]), bool(r.success))
     theta = best[1]
