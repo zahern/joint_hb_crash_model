@@ -4,10 +4,9 @@ Replaces the provisional-generation Tables tab:copula_joint / tab:copula_pred
 (N=10,302, non-converged Hessians, negative LRs) with:
 
   * IFM re-estimation on DE-spec margins with multi-start optimisation
-    (Frank / Gaussian / Kimeldorf-Sampson), clip audit included;
-  * Joint-MLE attempt via nearmiss_hb_analysis.fit_bivariate_copula
-    (margins + theta optimised together), with convergence flag;
-  * A refreshed tab_copula_joint.tex + copula_joint_refresh.csv.
+    (Frank / Gaussian / Kimeldorf-Sampson), using the shared rectangle floor
+    in copula_numerics and the write-time floor gate (issue #8);
+  * A refreshed tab_copula_joint_refreshed.tex + copula_joint_refresh.csv.
 
 The stabilised IFM result (copula_joe.tex, all p<0.001) remains the reported
 aggregate-copula estimate; this script supplies the queued joint-MLE check.
@@ -22,10 +21,26 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nearmiss_hb_analysis import fit_model, fit_bivariate_copula
+from nearmiss_hb_analysis import fit_model, _rebuild_mu
 from run_rp_check import HB_FEATS, CRASH_FEATS
+import copula_numerics as cn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _margins(df, hb_model, cr_model):
+    """Shared sample and CDF arguments for both margins."""
+    feats = sorted(set(hb_model["features"]) | set(cr_model["features"]))
+    df_c = df.dropna(
+        subset=feats + ["HB_Total", "ObsCrashes", "log_len"]
+    ).reset_index(drop=True)
+    mu1, a1 = _rebuild_mu(df_c, hb_model)
+    mu2, a2 = _rebuild_mu(df_c, cr_model)
+    y1 = df_c["HB_Total"].values.astype(int)
+    y2 = df_c["ObsCrashes"].values.astype(int)
+    u1c, u1p = cn.nb_margins(y1, mu1, a1)
+    u2c, u2p = cn.nb_margins(y2, mu2, a2)
+    return df_c, u1c, u1p, u2c, u2p
 
 
 def main():
@@ -46,30 +61,44 @@ def main():
     print(f"HB LL={m_hb['ll']:.1f} BIC={m_hb['bic']:.1f}; "
           f"Crash LL={m_cr['ll']:.1f} BIC={m_cr['bic']:.1f}", flush=True)
 
+    df_c, u1c, u1p, u2c, u2p = _margins(df, m_hb, m_cr)
+    n = len(df_c)
+    k_indep = m_hb["k"] + m_cr["k"]
+    indep_pmf = cn.rectangle_pmf(u1c, u1p, u2c, u2p,
+                                 lambda u, v, t: u * v, 0.0)
+    ll_indep = float(np.sum(cn.log_pmf(indep_pmf)))
+    bic_indep = k_indep * np.log(n) - 2 * ll_indep
+
     rows = []
     for cop in ["frank", "normal", "kimeldorf"]:
-        print(f"--- joint MLE: {cop} ---", flush=True)
+        print(f"--- IFM copula: {cop} ---", flush=True)
         try:
-            r = fit_bivariate_copula(df, "HB_Total", m_hb, m_cr, copula_name=cop)
-            theta = r.get("theta", np.nan)
-            ll = r.get("ll_joint", r.get("ll", np.nan))
-            bic = r.get("bic_joint", r.get("bic", np.nan))
-            conv = r.get("converged", "NA")
-            print(f"{cop}: theta={theta} LL={ll} BIC={bic} converged={conv}",
+            fit = cn.ifm_fit(
+                u1c, u1p, u2c, u2p, cn.COPULA_FUNCS[cop],
+                cn.COPULA_BOUNDS[cop], cn.COPULA_STARTS[cop])
+            theta, ll = fit["theta"], fit["ll"]
+            bic = (k_indep + 1) * np.log(n) - 2 * ll
+            print(f"{cop}: theta={theta:.3f} LL={ll:.1f} BIC={bic:.1f} "
+                  f"converged={fit['converged']} nclip={fit['nclip']} "
+                  f"nclip_indep={fit['nclip_indep']} valid={fit['valid']}",
                   flush=True)
             rows.append({"copula": cop, "theta": theta, "ll": ll,
-                         "bic": bic, "converged": conv})
+                         "bic": bic, "converged": fit["converged"],
+                         "ll_indep": fit["ll_indep"],
+                         "nclip": fit["nclip"],
+                         "nclip_indep": fit["nclip_indep"],
+                         "valid": fit["valid"]})
         except Exception as e:  # noqa: BLE001 - must log, not crash the batch
             print(f"{cop} FAILED: {e}", flush=True)
             rows.append({"copula": cop, "theta": np.nan, "ll": np.nan,
-                         "bic": np.nan, "converged": f"ERROR: {e}"})
+                         "bic": np.nan, "converged": f"ERROR: {e}",
+                         "ll_indep": np.nan, "nclip": np.nan,
+                         "nclip_indep": np.nan, "valid": False})
 
+    # Issue #8: write nothing when a fit hit the floor.
+    cn.gate_or_exit(rows, "copula_refresh", name_key="copula")
     res = pd.DataFrame(rows)
-    # Independence baseline on the same margins.
-    ll_indep = m_hb["ll"] + m_cr["ll"]
-    k_indep = m_hb["k"] + m_cr["k"]
-    n = m_hb["n"]
-    bic_indep = k_indep * np.log(n) - 2 * ll_indep
+    res["n"] = n
     res["ll_indep"] = ll_indep
     res["bic_indep"] = bic_indep
     res["dBIC"] = res["bic"] - bic_indep
@@ -120,6 +149,11 @@ def main():
         f.write("      \\bottomrule\n")
         f.write("    \\end{tabular}\n")
         f.write("  \\end{center}\n")
+        f.write("  \\emph{Note:} Shared floor for both likelihoods; floored "
+                "rectangle evaluations: "
+                + ", ".join(f"{r['copula']}={int(r['nclip'])}"
+                            for _, r in res.iterrows())
+                + f" (independence={cn.n_floored(indep_pmf)}).\n")
         f.write("\\end{table}\n")
     print("Wrote tab_copula_joint_refreshed.tex / copula_joint_refresh.csv",
           flush=True)

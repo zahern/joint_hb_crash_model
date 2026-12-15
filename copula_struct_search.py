@@ -13,9 +13,9 @@ from scipy.optimize import minimize as scipy_min
 from scipy import stats as scipy_stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nearmiss_hb_analysis import fit_model, _nb_cdf, _joint_pmf_vec, _rebuild_mu
-from copula_extensions import _joe_cop
+from nearmiss_hb_analysis import fit_model, _rebuild_mu
 from exposure import OFF, add_exposure_offsets
+import copula_numerics as cn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "near_miss_hb_ecf.csv")
@@ -35,7 +35,6 @@ HB0 = ["AADT", "SL", "NL", "SKD_SP", "IC", "IP", "PA_COM1",
 CR0 = ["AADT", "SL", "IP", "MEDSFBar", "PSDS1T24", "PSDSNIL",
        "IV_VL", "RSDSDG10", "RSDSO", "RSDSDL5"]
 
-EPS = 1e-10
 MAX_EVALS = 100
 CKPT = os.path.join(HERE, "copula_struct_ckpt.csv")
 ALPHA = 0.10  # significance gate (paper rule)
@@ -68,17 +67,23 @@ def joint_bic(df, mh, mc):
     mu2, a2 = _rebuild_mu(df_c, m2)
     y1 = df_c["HB_Total"].values.astype(int)
     y2 = df_c["ObsCrashes"].values.astype(int)
-    u1c = np.clip(_nb_cdf(y1, mu1, a1), EPS, 1 - EPS)
-    u1p = np.where(y1 > 0, np.clip(_nb_cdf(y1 - 1, mu1, a1), 0.0, 1 - EPS), 0.0)
-    u2c = np.clip(_nb_cdf(y2, mu2, a2), EPS, 1 - EPS)
-    u2p = np.where(y2 > 0, np.clip(_nb_cdf(y2 - 1, mu2, a2), 0.0, 1 - EPS), 0.0)
+    u1c, u1p = cn.nb_margins(y1, mu1, a1)
+    u2c, u2p = cn.nb_margins(y2, mu2, a2)
+
+    indep = cn.rectangle_pmf(u1c, u1p, u2c, u2p,
+                             lambda u, v, t: u * v, 0.0)
+    ll_indep = float(np.sum(cn.log_pmf(indep)))
+    nclip_indep = cn.n_floored(indep)
 
     def neg_ll(t):
-        pmf = _joint_pmf_vec(u1c, u1p, u2c, u2p, _joe_cop, float(t[0]))
-        return -float(np.sum(np.log(pmf)))
+        pmf = cn.rectangle_pmf(u1c, u1p, u2c, u2p, cn.joe_cop, float(t[0]))
+        return -float(np.sum(cn.log_pmf(pmf)))
     r = scipy_min(neg_ll, [2.0], method="L-BFGS-B", bounds=[(1.001, 20.0)],
                   options={"maxiter": 300})
-    th, ll = float(r.x[0]), -float(r.fun)
+    th = float(r.x[0])
+    pmf = cn.rectangle_pmf(u1c, u1p, u2c, u2p, cn.joe_cop, th)
+    ll = float(np.sum(cn.log_pmf(pmf)))
+    nclip = cn.n_floored(pmf)
     n = len(df_c)
     k = m1["k"] + m2["k"] + 1
     bic = k * np.log(n) - 2 * ll
@@ -86,7 +91,10 @@ def joint_bic(df, mh, mc):
     pbic = bic + PENALTY * n_insig
     out = {"bic": bic, "pbic": pbic, "n_insig": n_insig,
            "ll": ll, "theta": th, "k": k, "n": n,
-           "ll1": m1["ll"], "ll2": m2["ll"]}
+           "ll1": m1["ll"], "ll2": m2["ll"],
+           "ll_indep": ll_indep, "nclip": nclip,
+           "nclip_indep": nclip_indep,
+           "valid": cn.fit_is_valid(nclip, nclip_indep)}
     _cache[key] = out
     return out
 
@@ -101,9 +109,15 @@ def main():
 
     mh, mc = list(HB0), list(CR0)
     cur = joint_bic(df, mh, mc)
-    print(f"START HB({len(mh)}) CR({len(mc)}) jointBIC={cur['bic']:.1f} pBIC={cur['pbic']:.1f} theta={cur['theta']:.3f}", flush=True)
+    print(f"START HB({len(mh)}) CR({len(mc)}) jointBIC={cur['bic']:.1f} pBIC={cur['pbic']:.1f} theta={cur['theta']:.3f} "
+          f"nclip={cur['nclip']} nclip_indep={cur['nclip_indep']} valid={cur['valid']}", flush=True)
+    # Issue #8: stop before the search can write an invalid starting fit.
+    cn.gate_or_exit([{"model": "DE masks (start)", **cur}],
+                    "copula_struct_search")
     hist = [{"eval": 0, "bic": cur["bic"], "pbic": cur["pbic"], "theta": cur["theta"],
-             "n_hb": len(mh), "n_cr": len(mc)}]
+             "n_hb": len(mh), "n_cr": len(mc),
+             "nclip": cur["nclip"], "nclip_indep": cur["nclip_indep"],
+             "valid": cur["valid"]}]
     neval = 0
     for p in range(3):
         improved = False
@@ -127,6 +141,10 @@ def main():
                 print(f"  eval failed {v}: {e}", flush=True)
                 continue
             neval += 1
+            if not s["valid"]:
+                print(f"  pass {p}: skip invalid {v} nclip={s['nclip']} "
+                      f"nclip_indep={s['nclip_indep']}", flush=True)
+                continue
             scored.append((s["pbic"], side, v, th, tc, s))
             if neval % 10 == 0:
                 print(f"  pass {p}: {neval} evals, best-so-far {min(s['pbic'] for s in [cur] + [x[5] for x in scored]):.1f}", flush=True)
@@ -140,6 +158,8 @@ def main():
                   f"HB({len(mh)}) CR({len(mc)})", flush=True)
         hist.append({"eval": neval, "bic": cur["bic"], "pbic": cur["pbic"], "theta": cur["theta"],
                      "n_hb": len(mh), "n_cr": len(mc),
+                     "nclip": cur["nclip"], "nclip_indep": cur["nclip_indep"],
+                     "valid": cur["valid"],
                      "mh": "+".join(sorted(mh)), "mc": "+".join(sorted(mc))})
         pd.DataFrame(hist).to_csv(CKPT, index=False)
         if not improved or neval >= MAX_EVALS:
@@ -149,6 +169,10 @@ def main():
     print(f"\nFINAL jointBIC={cur['bic']:.1f} pBIC={cur['pbic']:.1f} theta={cur['theta']:.3f}", flush=True)
     print(f"HB({len(mh)}): {sorted(mh)}", flush=True)
     print(f"CR({len(mc)}): {sorted(mc)}", flush=True)
+    # Issue #8: refuse to write the final table if either reported fit hit the floor.
+    cn.gate_or_exit([{"model": "DE masks (start)", **hist[0]},
+                     {"model": "Searched masks", **cur}],
+                    "copula_struct_search")
     with open(os.path.join(HERE, "copula_struct.tex"), "w") as f:
         f.write("\\begin{table}[!ht]\n")
         f.write("  \\caption{Joint structure search scored on penalised Joe-copula BIC (warm-started at DE masks)}\\label{tab:copula_struct}\n")
@@ -159,7 +183,10 @@ def main():
         f.write(f"      Searched masks & {cur['bic']:,.1f} & {cur['pbic']:,.1f} & {cur['theta']:.2f} \\\\\n")
         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
         f.write(f"  \\emph{{Note:}} Greedy best-improvement toggles over $J=30$ candidates per response ({neval} joint refits) on penalised joint BIC (BIC$+10\\times$#insig across both margins). "
-                f"Searched HB ({len(mh)}): {', '.join(sorted(mh))}. Searched crash ({len(mc)}): {', '.join(sorted(mc))}.\n")
+                f"Searched HB ({len(mh)}): {', '.join(sorted(mh))}. Searched crash ({len(mc)}): {', '.join(sorted(mc))}. "
+                f"Floored rectangle evaluations: start={int(hist[0]['nclip'])} "
+                f"(independence {int(hist[0]['nclip_indep'])}), searched={int(cur['nclip'])} "
+                f"(independence {int(cur['nclip_indep'])}).\n")
         f.write("\\end{table}\n")
     pd.DataFrame(hist).to_csv(os.path.join(HERE, "copula_struct_hist.csv"), index=False)
     print("Wrote copula_struct.tex", flush=True)

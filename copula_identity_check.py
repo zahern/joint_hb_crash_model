@@ -35,21 +35,15 @@ import pandas as pd
 from scipy.special import gammaln
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nearmiss_hb_analysis import (
-    _joint_pmf_vec,
-    _nb_cdf,
-    _nb_pmf,
-    _rebuild_mu,
-    fit_model,
-)
+from nearmiss_hb_analysis import _rebuild_mu, fit_model
 from refit_sparsea_agds import load_like_main
+import copula_numerics as cn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HB_FEATS = ["AADT", "SL", "NL", "SKD_SP", "IC", "IP", "PA_COM1",
             "PSDSG24", "PSDS1T24", "IV_VL", "IV_M", "RSPSDL5", "RSDSO", "RSDSDL5"]
 CRASH_FEATS = ["AADT", "SL", "IP", "MEDSFBar", "PSDS1T24", "PSDSNIL",
                "IV_VL", "RSDSDG10", "RSDSO", "RSDSDL5"]
-EPS = 1e-10
 
 
 def nb2_logpmf(y, mu, alpha):
@@ -91,38 +85,42 @@ def main():
     A2 = float(nb2_logpmf(y2, mu2, a2).sum())
     A = A1 + A2
 
-    # C: scipy-pmf-product marginal LLs (isolates scipy nbinom error)
-    C1 = float(np.log(np.maximum(_nb_pmf(y1, mu1, a1), 1e-300)).sum())
-    C2 = float(np.log(np.maximum(_nb_pmf(y2, mu2, a2), 1e-300)).sum())
+    # C: scipy-pmf-product marginal LLs under the shared floor
+    pmf1 = cn.nb_pmf(y1, mu1, a1)
+    pmf2 = cn.nb_pmf(y2, mu2, a2)
+    C1 = float(np.sum(cn.log_pmf(pmf1)))
+    C2 = float(np.sum(cn.log_pmf(pmf2)))
     C = C1 + C2
 
-    # B: independence-rectangle LL via the reported CDF path
-    u1c = np.clip(_nb_cdf(y1, mu1, a1), EPS, 1 - EPS)
-    u1p = np.where(y1 > 0, np.clip(_nb_cdf(y1 - 1, mu1, a1), 0.0, 1 - EPS), 0.0)
-    u2c = np.clip(_nb_cdf(y2, mu2, a2), EPS, 1 - EPS)
-    u2p = np.where(y2 > 0, np.clip(_nb_cdf(y2 - 1, mu2, a2), 0.0, 1 - EPS), 0.0)
-    rect = _joint_pmf_vec(u1c, u1p, u2c, u2p, lambda u, v, t: u * v, 0.0)
-    B = float(np.log(np.maximum(rect, EPS)).sum())
+    # B: independence-rectangle LL via the shared CDF path and floor
+    u1c, u1p = cn.nb_margins(y1, mu1, a1)
+    u2c, u2p = cn.nb_margins(y2, mu2, a2)
+    rect = cn.rectangle_pmf(u1c, u1p, u2c, u2p,
+                            lambda u, v, t: u * v, 0.0)
+    B = float(np.sum(cn.log_pmf(rect)))
 
     # per-margin rectangle check: P1 rect pmf = u1c-u1p vs exact pmf
-    r1 = np.maximum(u1c - u1p, 1e-300)
-    r2 = np.maximum(u2c - u2p, 1e-300)
-    B1 = float(np.log(np.maximum(r1, EPS)).sum())
-    B2 = float(np.log(np.maximum(r2, EPS)).sum())
+    r1 = u1c - u1p
+    r2 = u2c - u2p
+    B1 = float(np.sum(cn.log_pmf(r1)))
+    B2 = float(np.sum(cn.log_pmf(r2)))
 
     print(f"A  exact marginal sum      = {A:,.1f}  (HB {A1:,.1f} + CR {A2:,.1f})", flush=True)
     print(f"C  scipy pmf-product sum   = {C:,.1f}  (HB {C1:,.1f} + CR {C2:,.1f})", flush=True)
     print(f"B  indep-rectangle (CDF)   = {B:,.1f}  (HB {B1:,.1f} + CR {B2:,.1f})", flush=True)
     print(f"gap B-A = {B - A:+,.1f} | C-A = {C - A:+,.1f} "
           f"| HB part {B1 - A1:+,.1f} | CR part {B2 - A2:+,.1f}", flush=True)
+    print(f"floored (shared floor {cn.FLOOR:g}): B_rect={cn.n_floored(rect)}, "
+          f"C_marginal={cn.n_floored(pmf1) + cn.n_floored(pmf2)}",
+          flush=True)
 
-    worst = np.argsort(np.log(np.maximum(rect, EPS)))[:10]
+    worst = np.argsort(cn.log_pmf(rect))[:10]
     aud = pd.DataFrame({
         "y_hb": y1[worst], "y_crash": y2[worst],
         "mu_hb": np.round(mu1[worst], 2), "mu_crash": np.round(mu2[worst], 3),
         "logpmf_exact": np.round(nb2_logpmf(y1[worst], mu1[worst], a1)
                                  + nb2_logpmf(y2[worst], mu2[worst], a2), 2),
-        "logpmf_rect": np.round(np.log(np.maximum(rect[worst], EPS)), 2)})
+        "logpmf_rect": np.round(cn.log_pmf(rect[worst]), 2)})
     print(aud.to_string(index=False), flush=True)
     aud.to_csv(os.path.join(args.out_dir, "copula_identity.csv"), index=False)
 

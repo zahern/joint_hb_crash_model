@@ -96,6 +96,78 @@ def independence_loglik(u1c, u1p, u2c, u2p):
                                               lambda u, v, t: u * v, 0.0))))
 
 
+def nb_margins(y, mu, alpha):
+    """CDF rectangle arguments (P(Y<=y), P(Y<=y-1)) with shared clipping."""
+    y = np.asarray(y, dtype=float)
+    cdf = nb_cdf(y, mu, alpha)
+    cdf_prev = np.where(y > 0, nb_cdf(y - 1, mu, alpha), 0.0)
+    return (np.clip(cdf, CDF_EPS, 1.0 - CDF_EPS),
+            np.where(y > 0, np.clip(cdf_prev, 0.0, 1.0 - CDF_EPS), 0.0))
+
+
+COPULA_FUNCS = {
+    "frank": frank_cop,
+    "normal": normal_cop,
+    "kimeldorf": clayton_cop,
+    "clayton": clayton_cop,
+    "joe": joe_cop,
+}
+COPULA_BOUNDS = {
+    "frank": (0.01, 30.0),
+    "normal": (-0.99, 0.99),
+    "kimeldorf": (0.001, 20.0),
+    "clayton": (0.001, 20.0),
+    "joe": (1.001, 20.0),
+}
+COPULA_STARTS = {
+    "frank": [0.5, 1.0, 3.0],
+    "normal": [-0.3, 0.3, 0.6],
+    "kimeldorf": [0.2, 0.5, 2.0],
+    "clayton": [0.2, 0.5, 2.0],
+    "joe": [1.5, 2.0, 4.0],
+}
+
+
+def ifm_fit(u1c, u1p, u2c, u2p, cop_fn, bounds, starts, maxiter=500):
+    """Fit one copula parameter by IFM under the shared floor.
+
+    Both the independence baseline and the copula likelihood use `log_pmf`
+    with the single `FLOOR`. The result reports both floor counts and the
+    `valid` flag that `gate_or_exit` checks before any table is written.
+    """
+    from scipy.optimize import minimize
+
+    indep_pmf = rectangle_pmf(u1c, u1p, u2c, u2p,
+                              lambda u, v, t: u * v, 0.0)
+    ll_indep = float(np.sum(log_pmf(indep_pmf)))
+    nclip_indep = n_floored(indep_pmf)
+
+    def neg_ll(t):
+        pmf = rectangle_pmf(u1c, u1p, u2c, u2p, cop_fn, float(t[0]))
+        return -float(np.sum(log_pmf(pmf)))
+
+    best = None
+    for s in starts:
+        r = minimize(neg_ll, [float(s)], method="L-BFGS-B", bounds=[bounds],
+                     options={"maxiter": maxiter})
+        if best is None or float(r.fun) < best[0]:
+            best = (float(r.fun), float(r.x[0]), bool(r.success))
+    theta = best[1]
+    pmf = rectangle_pmf(u1c, u1p, u2c, u2p, cop_fn, theta)
+    ll = float(np.sum(log_pmf(pmf)))
+    nclip = n_floored(pmf)
+    return {
+        "theta": theta,
+        "ll": ll,
+        "ll_indep": ll_indep,
+        "nclip": nclip,
+        "nclip_indep": nclip_indep,
+        "lr": 2.0 * (ll - ll_indep),
+        "valid": fit_is_valid(nclip, nclip_indep),
+        "converged": best[2],
+    }
+
+
 def fit_is_valid(nclip_copula, nclip_indep):
     """A likelihood ratio is only reportable when neither side hit the floor."""
     return int(nclip_copula) == 0 and int(nclip_indep) == 0

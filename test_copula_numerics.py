@@ -98,9 +98,32 @@ def test_single_floor():
     print("  floor: one constant for both likelihoods, gate rejects any floor")
 
 
+def test_ifm_fit_reports_floor_counts():
+    y1 = np.array([0, 1, 2, 3, 4, 5], dtype=float)
+    y2 = np.array([1, 0, 3, 2, 5, 4], dtype=float)
+    mu1 = np.full(6, 2.0)
+    mu2 = np.full(6, 2.5)
+    u1c, u1p = cn.nb_margins(y1, mu1, 0.5)
+    u2c, u2p = cn.nb_margins(y2, mu2, 0.7)
+    fit = cn.ifm_fit(u1c, u1p, u2c, u2p, cn.frank_cop,
+                     cn.COPULA_BOUNDS["frank"], cn.COPULA_STARTS["frank"])
+    assert fit["valid"] is True
+    assert fit["nclip"] == 0 and fit["nclip_indep"] == 0
+    assert fit["ll"] >= fit["ll_indep"] - 1e-8
+    assert np.isclose(fit["lr"], 2.0 * (fit["ll"] - fit["ll_indep"]))
+    # A rectangle that underflows must be flagged as invalid on both sides.
+    ones = np.ones(1) * (1.0 - cn.CDF_EPS)
+    bad = cn.ifm_fit(ones, ones, ones, ones, cn.frank_cop,
+                     cn.COPULA_BOUNDS["frank"], [1.0])
+    assert bad["nclip"] == 1 and bad["nclip_indep"] == 1
+    assert bad["valid"] is False
+    print("  IFM fit: shared floor, nclip/nclip_indep counts, valid flag")
+
+
 if __name__ == "__main__":
     for fn in [test_single_floor, test_independence_identity, test_nonnegative_without_floor,
-               test_normalisation, test_likelihood_ratio_sign]:
+               test_normalisation, test_likelihood_ratio_sign,
+               test_ifm_fit_reports_floor_counts]:
         print(fn.__name__)
         fn()
     print("PASSED test_copula_numerics")
