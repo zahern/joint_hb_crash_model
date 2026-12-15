@@ -101,10 +101,8 @@ def simulate(family, theta, n, mu1, a1, mu2, a2, seed):
         y1 = sps.nbinom.rvs(1.0 / a1, p1, size=n, random_state=rng)
         y2 = sps.nbinom.rvs(1.0 / a2, p2, size=n, random_state=rng)
         return y1.astype(float), y2.astype(float)
-    rng2 = np.random.default_rng(seed + 1)
-    # A second stream keeps the U(0, 1) draws independent of the first.
     v = rng.random(n)
-    target = rng2.random(n)
+    target = rng.random(n)
     u = _invert_cond(target, v, _cond_cdf(family), float(theta))
     lo, hi = cn.CDF_EPS, 1.0 - cn.CDF_EPS
     y1 = sps.nbinom.ppf(np.clip(u, lo, hi), 1.0 / a1, p1)
@@ -188,10 +186,7 @@ def test_parameter_recovery():
                 est = fit["theta"]
                 lo, hi = cn.COPULA_BOUNDS[family]
                 assert lo <= est <= hi, f"{family}: fit {est} outside bounds"
-                if level == "independence":
-                    gap = abs(est - theta)
-                else:
-                    gap = abs(est - theta)
+                gap = abs(est - theta)
                 tol = _tol(family, level, regime)
                 worst.append((gap / tol, family, regime, level, theta, est, gap, tol))
                 print(f"  {family:7s} {regime:15s} {level:12s} "
