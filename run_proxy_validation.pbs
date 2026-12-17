@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -N hb_proxy_oos
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?Submit with qsub from the repository root}"
+: "${HB_PROXY_INPUT:?Set HB_PROXY_INPUT to a prepared segment CSV}"
+: "${HB_PROXY_GEOMETRY:?Set HB_PROXY_GEOMETRY to comma-separated fixed geometry columns}"
+: "${HB_PROXY_HB_RATE:?Set HB_PROXY_HB_RATE to the exposure-normalised observed HB rate column}"
+: "${HB_PROXY_CRASH_EXPOSURE:?Set HB_PROXY_CRASH_EXPOSURE to the crash exposure column}"
+: "${HB_PROXY_OUTPUT:?Set HB_PROXY_OUTPUT to a new empty output directory}"
+python -m hb_search.proxy_validation \
+  --input "$HB_PROXY_INPUT" --out "$HB_PROXY_OUTPUT" \
+  --geometry "$HB_PROXY_GEOMETRY" --hb "$HB_PROXY_HB_RATE" \
+  --exposure "$HB_PROXY_CRASH_EXPOSURE" \
+  --crash "${HB_PROXY_CRASH:-ObsCrashes}" \
+  --segment "${HB_PROXY_SEGMENT:-segment_id}" \
+  --tiers "${HB_PROXY_TIERS:-}" \
+  --folds "${HB_PROXY_FOLDS:-5}" --seed "${HB_PROXY_SEED:-42}"
