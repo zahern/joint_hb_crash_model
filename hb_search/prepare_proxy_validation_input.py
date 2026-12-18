@@ -73,7 +73,7 @@ def prepare(df, geometry=GEOMETRY):
     for col in geometry:
         out[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
 
-    for key in ("hb", "candidate", "critical", "extreme"):
+    for key in HB_COUNT_COLUMNS:
         rate = counts[key] / exposure
         rate = rate.where(coverage, np.nan)
         out[f"{key}_per_km"] = rate
@@ -110,7 +110,6 @@ def main(argv=None):
     dst.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dst, index=False)
     summary["input"] = str(src)
-    summary["intercept_only_rows_kept_for_audit"] = True
     print(json.dumps(summary, indent=2))
     print(f"wrote {dst} ({len(out):,} rows)")
 
