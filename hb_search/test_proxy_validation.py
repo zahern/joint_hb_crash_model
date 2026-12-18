@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hb_search.proxy_validation import validate  # noqa: E402
+from hb_search.proxy_validation import _fit_predict, validate  # noqa: E402
 
 
 def test_heldout_and_missing_coverage():
@@ -43,6 +43,36 @@ def test_heldout_and_missing_coverage():
         assert not (test_ids & train_ids)
 
 
+def test_unstable_m3_fit_is_stabilized():
+    rng = np.random.default_rng(23)
+
+    def make(n, extreme=False):
+        aadt = rng.normal(size=n)
+        length = rng.uniform(0.2, 2.0, size=n)
+        cand = np.exp(rng.normal(scale=0.4, size=n))
+        crit = np.exp(rng.normal(scale=0.4, size=n))
+        ext = np.exp(rng.normal(scale=0.4, size=n))
+        mu = length * np.exp(-1.0 + 0.4 * aadt + 0.25 * np.log1p(ext))
+        y = rng.negative_binomial(2.0, 2.0 / (2.0 + mu))
+        frame = pd.DataFrame({'ObsCrashes': y, 'length': length,
+                              'AADT': aadt, 'cand_rate': cand,
+                              'crit_rate': crit, 'ext_rate': ext})
+        if extreme:
+            frame.loc[0, 'ext_rate'] = 1e9
+        return frame
+
+    train = make(300)
+    test = make(60, extreme=True)
+    mu, alpha, stabilized = _fit_predict(
+        train, test, ['AADT', 'cand_rate', 'crit_rate', 'ext_rate'],
+        'ObsCrashes', 'length')
+    assert stabilized is True
+    assert np.isfinite(alpha) and alpha > 0
+    assert np.all(np.isfinite(mu)) and np.all(mu > 0)
+    assert float(mu.max()) < 25.0 * max(1.0, float(train.ObsCrashes.max()))
+
+
 if __name__ == '__main__':
     test_heldout_and_missing_coverage()
+    test_unstable_m3_fit_is_stabilized()
     print('proxy validation smoke test passed')

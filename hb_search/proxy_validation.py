@@ -38,17 +38,35 @@ def _hash(path):
     return h.hexdigest()
 
 
-def _fit_predict(train, test, features, ycol, offset_col):
+# Fit-stability limits. A fit that breaks these rules is rejected. If no
+# ordinary fit is stable, refit with standardized predictors clipped to a
+# bounded range so extreme test-only rate outliers cannot dominate a fold.
+FEATURE_Z_CLIP = 5.0
+MAX_TEST_Z = 10.0
+MAX_COEF = 10.0
+MAX_ALPHA = 1e4
+MAX_PRED_RATIO = 25.0
+MAX_CONDITION = 1e8
+
+
+def _standardized(train, test, features):
     # Transformations are fitted on the training fold only.
     mean = train[features].astype(float).mean()
     sd = train[features].astype(float).std(ddof=0).replace(0.0, 1.0)
-    xtr = ((train[features].astype(float) - mean) / sd).to_numpy(dtype=float)
-    xte = ((test[features].astype(float) - mean) / sd).to_numpy(dtype=float)
-    xtr = sm.add_constant(xtr, has_constant='add')
-    xte = sm.add_constant(xte, has_constant='add')
-    y = train[ycol].to_numpy(dtype=float)
-    off_tr = np.log(train[offset_col].to_numpy(dtype=float))
-    off_te = np.log(test[offset_col].to_numpy(dtype=float))
+    ztr = ((train[features].astype(float) - mean) / sd).to_numpy(dtype=float)
+    zte = ((test[features].astype(float) - mean) / sd).to_numpy(dtype=float)
+    return ztr, zte
+
+
+def _fit_candidates(ztr, zte, y, off_tr, off_te, limit_pred):
+    # Zero-variance predictors in this training fold carry no information.
+    active = np.any(ztr != 0, axis=0)
+    if not active.any():
+        return None, 'all predictors are constant in the training fold'
+    ztr = ztr[:, active]
+    zte = zte[:, active]
+    xtr = sm.add_constant(ztr, has_constant='add')
+    xte = sm.add_constant(zte, has_constant='add')
     model = sm.NegativeBinomial(y, xtr, loglike_method='nb2', offset=off_tr)
     # The default Poisson start can overflow on heavy-tailed crash counts.
     # Try it, then fall back to explicit moment-based starts for alpha.
@@ -61,31 +79,87 @@ def _fit_predict(train, test, features, ycol, offset_col):
     for a0 in (alpha0, 1.0, 3.0):
         candidates.append(np.r_[start_beta, a0])
     best = None
-    last_err = None
+    last_reason = 'no candidate converged'
     for sp in candidates:
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore')
                 res = model.fit(start_params=sp, disp=False, maxiter=500)
         except Exception as exc:  # singular Hessian / overflow
-            last_err = exc
+            last_reason = f'fit error: {exc}'
             continue
         pars = np.asarray(res.params, dtype=float)
         alpha = float(pars[-1])
-        if (not np.all(np.isfinite(pars)) or not np.isfinite(alpha)
-                or alpha <= 0 or not np.isfinite(res.llf)):
+        if not np.all(np.isfinite(pars)) or not np.isfinite(alpha):
+            last_reason = 'non-finite parameters'
             continue
-        mu_try = np.asarray(res.predict(xte, offset=off_te))
-        if not np.all(np.isfinite(mu_try)) or np.any(mu_try <= 0):
+        if alpha <= 0 or alpha > MAX_ALPHA:
+            last_reason = f'alpha outside stable range: {alpha}'
             continue
-        score = (bool(res.mle_retvals.get('converged', False)), float(res.llf))
+        if not np.isfinite(res.llf):
+            last_reason = 'non-finite log likelihood'
+            continue
+        if not bool(res.mle_retvals.get('converged', False)):
+            last_reason = 'fit did not converge'
+            continue
+        if np.max(np.abs(pars[1:-1])) > MAX_COEF:
+            last_reason = 'standardized coefficient exceeds stability limit'
+            continue
+        try:
+            bse = np.asarray(res.bse, dtype=float)
+        except Exception:
+            bse = np.array([np.nan])
+        if not np.all(np.isfinite(bse)):
+            last_reason = 'non-finite standard errors'
+            continue
+        cond = np.linalg.cond(xtr)
+        if not np.isfinite(cond) or cond > MAX_CONDITION:
+            last_reason = f'ill-conditioned design matrix: cond={cond}'
+            continue
+        mu_tr = np.asarray(res.predict(xtr, offset=off_tr), dtype=float)
+        mu_te = np.asarray(res.predict(xte, offset=off_te), dtype=float)
+        if (not np.all(np.isfinite(mu_tr)) or np.any(mu_tr <= 0)
+                or not np.all(np.isfinite(mu_te)) or np.any(mu_te <= 0)):
+            last_reason = 'non-finite or non-positive prediction'
+            continue
+        if float(np.max(mu_te)) > MAX_PRED_RATIO * limit_pred:
+            last_reason = 'predicted mean exceeds stability limit'
+            continue
+        score = float(res.llf)
         if best is None or score > best[0]:
-            best = (score, mu_try, alpha)
+            best = (score, mu_te, alpha)
+    return best, last_reason
+
+
+def _fit_predict(train, test, features, ycol, offset_col):
+    """Fit NB2, reject unstable fits, and return (mu_test, alpha, stabilized)."""
+    ztr_raw, zte_raw = _standardized(train, test, features)
+    y = train[ycol].to_numpy(dtype=float)
+    off_tr = np.log(train[offset_col].to_numpy(dtype=float))
+    off_te = np.log(test[offset_col].to_numpy(dtype=float))
+    limit_pred = max(1.0, float(np.max(y)))
+    best = None
+    last_reason = 'not attempted'
+    if float(np.max(np.abs(zte_raw))) <= MAX_TEST_Z:
+        best, last_reason = _fit_candidates(
+            ztr_raw, zte_raw, y, off_tr, off_te, limit_pred)
+    else:
+        last_reason = (
+            'test predictor exceeds training support: max |z|='
+            f'{float(np.max(np.abs(zte_raw))):.1f} > {MAX_TEST_Z:.1f}')
+    stabilized = False
     if best is None:
-        raise RuntimeError(f'Negative Binomial fit failed: {last_err}')
-    if not best[0][0]:
-        raise RuntimeError('Negative Binomial fit did not converge')
-    return best[1], best[2]
+        # Stabilized fallback: bound predictors in both fit and prediction.
+        ztr = np.clip(ztr_raw, -FEATURE_Z_CLIP, FEATURE_Z_CLIP)
+        zte = np.clip(zte_raw, -FEATURE_Z_CLIP, FEATURE_Z_CLIP)
+        best, fallback_reason = _fit_candidates(
+            ztr, zte, y, off_tr, off_te, limit_pred)
+        if best is None:
+            raise RuntimeError(
+                'No stable Negative Binomial fit: '
+                f'{last_reason}; stabilized retry: {fallback_reason}')
+        stabilized = True
+    return best[1], best[2], stabilized
 
 
 def _score(y, mu, alpha):
@@ -137,14 +211,15 @@ def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed):
             raise ValueError(f'Empty train or test fold {fold}')
         y = te[crash].to_numpy(dtype=int)
         for name, cols in models.items():
-            mu, alpha = _fit_predict(tr, te, cols, crash, exposure)
+            mu, alpha, stabilized = _fit_predict(tr, te, cols, crash, exposure)
             ll = _score(y, mu, alpha)
             for sid, yi, pred, score in zip(te[segment], y, mu, ll):
                 rows.append({'fold': fold + 1, 'segment_id': str(sid),
                              'model': name,
                              'observed_crashes': int(yi),
                              'predicted_crashes': float(pred),
-                             'log_score': float(score), 'alpha': alpha})
+                             'log_score': float(score), 'alpha': alpha,
+                             'fit_stabilized': int(stabilized)})
     pred = pd.DataFrame(rows)
     base = pred[pred.model == 'M1_geometry'][
         ['fold', 'segment_id', 'log_score']].rename(
@@ -158,9 +233,25 @@ def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed):
         mean_log_score=('log_score', 'mean'),
         mean_delta_log_score=('delta_log_score', 'mean'),
         mae=('abs_error', 'mean'))
+    stabilized_fits = sorted({
+        f"{row['model']}:fold{row['fold']}"
+        for _, row in paired[paired.fit_stabilized == 1].iterrows()})
     return paired, summary, {'rows_after_complete_case': len(data),
                              'models': models,
                              'fold_source': 'hb_search.folds.assign_folds',
+                             'stabilized_fits': stabilized_fits,
+                             'fit_stability': {
+                                 'max_test_z': MAX_TEST_Z,
+                                 'clip_z': FEATURE_Z_CLIP,
+                                 'max_coef': MAX_COEF,
+                                 'max_alpha': MAX_ALPHA,
+                                 'max_pred_ratio': MAX_PRED_RATIO,
+                                 'max_condition': MAX_CONDITION,
+                                 'rule': ('Reject non-converged, non-finite, ill-conditioned, '
+                                          'or extrapolating fits; if no stable fit remains, '
+                                          'refit with standardized predictors clipped to '
+                                          '+/-clip_z SD.'),
+                             },
                              'note': 'HB columns must be exposure-normalised rates; missing coverage rows excluded'}
 
 
