@@ -10,13 +10,23 @@ Does **observed**, exposure-normalised HB improve held-out crash-frequency predi
 
 `hb_search/proxy_validation.py` fits M1 (fixed geometry and traffic), M2 (M1 plus observed HB rate), and optional M3 (M1 plus observed severity-specific rates). Standardisation and NB2 estimation are training-fold only; held-out crash outcomes are used only for scoring. The input must contain one row per segment, a positive crash exposure, and exposure-normalised HB rate columns; unavailable fleet coverage must be missing, **not zero**. Rows missing any required predictor are excluded from all models together. This complete-case design is a sensitivity baseline, not a correction for non-random fleet coverage. The script does not perform fold-local feature selection, time-based crash validation, or a joint copula fit; those remain follow-up requirements in issues #12 and #13.
 
-Example, replacing column names with the actual canonical cohort schema:
+`hb_search/prepare_proxy_validation_input.py` builds the prepared input from the canonical full-year table. It separates the 3,633 segments with no LGA label and no matched telematics events (missing coverage, HB rates set to missing) from the 523 zero-HB segments with an LGA label (observed zeros). Both raw rates per km and `log1p(rate)` columns are written; the `log1p` columns are used for modelling because a few very short segments have extreme events-per-km values that destabilise M3. Missing geometry cells are filled with 0.0 per the repository cohort rule.
+
+Example:
 
 ```bash
-python -m hb_search.proxy_validation --input prepared_segments.csv --out runs/proxy_first_pass --segment segment_id --crash ObsCrashes --exposure segment_length_km --geometry 'AADT,SL,IP' --hb hb_per_gps_point --tiers 'candidate_per_gps_point,critical_per_gps_point,extreme_per_gps_point' --folds 5 --seed 42
+python hb_search/prepare_proxy_validation_input.py \
+  --input near_miss_hb_ecf_year.csv --out prepared_segments.csv
+python -m hb_search.proxy_validation \
+  --input prepared_segments.csv --out runs/proxy_first_pass \
+  --segment segment_id --crash ObsCrashes --exposure crash_exposure \
+  --geometry 'AADT,SL,IP,MEDSFBar,PSDS1T24,PSDSNIL,IV_VL,RSDSDG10,RSDSO,RSDSDL5' \
+  --hb log1p_hb_per_km \
+  --tiers 'log1p_candidate_per_km,log1p_critical_per_km,log1p_extreme_per_km' \
+  --folds 5 --seed 42
 ```
 
-For PBS, export `HB_PROXY_INPUT`, `HB_PROXY_OUTPUT`, `HB_PROXY_GEOMETRY`, `HB_PROXY_HB_RATE`, `HB_PROXY_CRASH_EXPOSURE` and optionally `HB_PROXY_TIERS`, then run `qsub -V run_proxy_validation.pbs`. The environment must provide numpy, pandas, scipy, scikit-learn and statsmodels. Inspect `proxy_oos_predictions.csv`, `proxy_oos_folds.csv`, and `manifest.json`. An empty output directory is required. Do not copy numbers into the paper before run review.
+For PBS, export `HB_PROXY_INPUT`, `HB_PROXY_OUTPUT`, `HB_PROXY_GEOMETRY`, `HB_PROXY_HB_RATE`, `HB_PROXY_CRASH_EXPOSURE` and optionally `HB_PROXY_TIERS`, then run `qsub -P FPAXJW8067 -v ... run_proxy_validation.pbs`. The environment must provide numpy, pandas, scipy and statsmodels. Inspect `proxy_oos_predictions.csv`, `proxy_oos_folds.csv`, and `manifest.json`. An empty output directory is required. Do not copy numbers into the paper before run review.
 
 ## Direct manuscript edits to preprint_main.tex
 
