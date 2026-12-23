@@ -1,36 +1,24 @@
-"""Observed-HB predictor for NB2 crash models, without zero inflation.
+"""Model C observed-HB feature contract, without zero inflation.
 
-The HB exposure must measure *observed telematics coverage*; crash exposure
-is a separate offset. No coverage is missing, not a measured zero event count.
+Telematics coverage and exposure-normalised rates come from the existing
+hb_search.prepare_proxy_validation_input module: missing coverage is NaN, not
+an observed zero, and observed zeros stay log1p(0)=0. Crash exposure is the
+separate ``crash_exposure`` column.
 """
 from __future__ import annotations
-import numpy as np
-import pandas as pd
+
+try:
+    from .prepare_proxy_validation_input import GEOMETRY, prepare
+except ImportError:  # imported flat with hb_search/ on sys.path
+    from prepare_proxy_validation_input import GEOMETRY, prepare
+
+HB_FEATURE = "log1p_hb_per_km"
+CRASH_EXPOSURE = "crash_exposure"
+COVERAGE_COL = "telematics_coverage"
 
 
-def observed_hb_log_rate(frame: pd.DataFrame, *, hb_col: str = 'HB_Total',
-                         hb_exposure_col: str = 'hb_observed_exposure',
-                         output_col: str = 'log1p_hb_rate') -> pd.DataFrame:
-    if hb_col not in frame or hb_exposure_col not in frame:
-        raise KeyError(f'Required columns: {hb_col}, {hb_exposure_col}')
-    out = frame.copy()
-    hb = pd.to_numeric(out[hb_col], errors='coerce').to_numpy(dtype=float)
-    exposure = pd.to_numeric(out[hb_exposure_col], errors='coerce').to_numpy(dtype=float)
-    invalid = (~np.isfinite(hb) | ~np.isfinite(exposure) |
-               (hb < 0) | (exposure < 0) |
-               ((exposure == 0) & (hb > 0)))
-    if np.any(invalid):
-        raise ValueError('Invalid HB count or telematics exposure')
-    rate = np.full(len(out), np.nan)
-    covered = exposure > 0
-    rate[covered] = np.log1p(hb[covered] / exposure[covered])
-    out[output_col] = rate
-    out['hb_coverage_available'] = covered
-    return out
-
-
-def crash_proxy_features(geometry_features, *, hb_feature='log1p_hb_rate'):
-    """Fixed-effect candidate universe for M2, preserving HB as testable term."""
+def crash_proxy_features(geometry_features, *, hb_feature=HB_FEATURE):
+    """Fixed-effect candidate universe for Model C, preserving HB as a term."""
     if hb_feature in geometry_features:
-        raise ValueError('HB term already in geometry-only baseline')
+        raise ValueError("HB term already in geometry-only baseline")
     return list(geometry_features) + [hb_feature]
