@@ -1,0 +1,149 @@
+{
+  "rows_after_complete_case": 7147,
+  "models": {
+    "M1_geometry": [
+      "AADT",
+      "SL",
+      "IP",
+      "MEDSFBar",
+      "PSDS1T24",
+      "PSDSNIL",
+      "IV_VL",
+      "RSDSDG10",
+      "RSDSO",
+      "RSDSDL5"
+    ],
+    "M2_observed_HB": [
+      "AADT",
+      "SL",
+      "IP",
+      "MEDSFBar",
+      "PSDS1T24",
+      "PSDSNIL",
+      "IV_VL",
+      "RSDSDG10",
+      "RSDSO",
+      "RSDSDL5",
+      "log1p_hb_per_km"
+    ]
+  },
+  "fold_source": "hb_search.folds.assign_folds",
+  "offset_col": "crash_exposure",
+  "offset": "log(crash_exposure)",
+  "complete_case_columns": [
+    "segment_id",
+    "ObsCrashes",
+    "log1p_hb_per_km",
+    "crash_exposure",
+    "AADT",
+    "SL",
+    "IP",
+    "MEDSFBar",
+    "PSDS1T24",
+    "PSDSNIL",
+    "IV_VL",
+    "RSDSDG10",
+    "RSDSO",
+    "RSDSDL5"
+  ],
+  "identical_rows_all_models": true,
+  "heldout_summary": {
+    "M1_geometry": {
+      "n": 7147,
+      "mean_log_score": -1.670686743584642,
+      "mean_delta_log_score": 0.0,
+      "mae": 4.861407425152913
+    },
+    "M2_observed_HB": {
+      "n": 7147,
+      "mean_log_score": -1.6707366829544703,
+      "mean_delta_log_score": -4.993936982835789e-05,
+      "mae": 4.967088512315285
+    }
+  },
+  "gamma": {
+    "model": "M2_observed_HB",
+    "feature": "log1p_hb_per_km",
+    "exposure": "crash_exposure",
+    "by_fold": [
+      {
+        "fold": 1,
+        "estimate": -0.04469957497160388,
+        "std_err": 0.011282828146188181,
+        "z": -3.9617349827937685,
+        "p": 7.440710342088153e-05,
+        "n_train": 5717,
+        "n_test": 1430,
+        "fit_stabilized": 0
+      },
+      {
+        "fold": 2,
+        "estimate": -0.04450148922398363,
+        "std_err": 0.01160213058706631,
+        "z": -3.8356307826419824,
+        "p": 0.00012524243871658847,
+        "n_train": 5717,
+        "n_test": 1430,
+        "fit_stabilized": 0
+      },
+      {
+        "fold": 3,
+        "estimate": -0.03959469744046164,
+        "std_err": 0.011350993030468067,
+        "z": -3.4882144085704647,
+        "p": 0.0004862579795881228,
+        "n_train": 5718,
+        "n_test": 1429,
+        "fit_stabilized": 0
+      },
+      {
+        "fold": 4,
+        "estimate": -0.017755864468085216,
+        "std_err": 0.011482672626378265,
+        "z": -1.546318095605724,
+        "p": 0.1220277638200411,
+        "n_train": 5718,
+        "n_test": 1429,
+        "fit_stabilized": 0
+      },
+      {
+        "fold": 5,
+        "estimate": -0.018470066763659712,
+        "std_err": 0.011341209930849616,
+        "z": -1.6285799201563713,
+        "p": 0.10340197790574268,
+        "n_train": 5718,
+        "n_test": 1429,
+        "fit_stabilized": 0
+      }
+    ],
+    "n_folds_with_gamma": 5,
+    "all_folds_finite": true,
+    "missing_folds": [],
+    "mean_estimate": -0.03300433857355882,
+    "sd_across_folds": 0.01374915340183363
+  },
+  "stabilized_fits": [],
+  "fit_stability": {
+    "max_test_z": 10.0,
+    "clip_z": 5.0,
+    "max_coef": 10.0,
+    "max_alpha": 10000.0,
+    "max_pred_ratio": 25.0,
+    "max_condition": 100000000.0,
+    "rule": "Reject non-converged, non-finite, ill-conditioned, or extrapolating fits; if no stable fit remains, refit with standardized predictors clipped to +/-clip_z SD."
+  },
+  "note": "HB columns must be exposure-normalised rates; missing coverage rows excluded",
+  "input": "prepared_segments.csv",
+  "sha256": "bad5a5cdf0ccea1d92349844afe076149b9a0443e72d8396353c589b0bae2649",
+  "seed": 42,
+  "folds": 5,
+  "crash": "ObsCrashes",
+  "hb": "log1p_hb_per_km",
+  "tiers": [],
+  "exposure": "crash_exposure",
+  "model_c": true,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "pandas": "3.0.5",
+  "statsmodels": "0.14.6"
+}
