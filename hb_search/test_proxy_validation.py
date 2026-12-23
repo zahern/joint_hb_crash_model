@@ -43,6 +43,13 @@ def test_heldout_and_missing_coverage():
     assert str(1) in set(pred.segment_id)
     assert pred.groupby(['model', 'segment_id']).size().eq(1).all()
     assert pred.groupby('segment_id').fold.nunique().eq(1).all()
+    m1 = pred[pred.model == 'M1_geometry'].sort_values(['fold', 'segment_id'])
+    m2 = pred[pred.model == 'M2_observed_HB'].sort_values(['fold', 'segment_id'])
+    assert m1[['fold', 'segment_id', 'observed_crashes']].reset_index(
+        drop=True).equals(
+        m2[['fold', 'segment_id', 'observed_crashes']].reset_index(drop=True))
+    assert meta['identical_rows_all_models'] is True
+    assert meta['offset_col'] == 'length'
     assert np.isfinite(pred.log_score).all()
     assert pred.alpha.gt(0).all() and np.isfinite(pred.alpha).all()
     assert pred.fit_stabilized.isin([0, 1]).all()
@@ -67,10 +74,10 @@ def test_fold_isolation_and_test_outcome_independence():
     calls = []
     real_fit = pv._fit_predict
 
-    def spy(train, test, features, ycol, offset_col):
+    def spy(train, test, features, ycol, offset_col, **kwargs):
         calls.append((set(train.segment_id.astype(str)),
                       set(test.segment_id.astype(str))))
-        return real_fit(train, test, features, ycol, offset_col)
+        return real_fit(train, test, features, ycol, offset_col, **kwargs)
 
     pv._fit_predict = spy
     try:
@@ -176,6 +183,59 @@ def test_unstable_m3_fit_is_stabilized():
     assert float(mu.max()) < 25.0 * max(1.0, float(train.ObsCrashes.max()))
 
 
+def test_model_c_gamma_identical_rows_and_crash_offset():
+    rng = np.random.default_rng(41)
+    n = 600
+    exposure = rng.uniform(0.2, 2.0, size=n)
+    aadt = rng.normal(size=n)
+    hb = rng.uniform(0.0, 3.0, size=n)
+    mu = exposure * np.exp(-0.5 + 0.4 * aadt + 0.6 * hb)
+    y = rng.negative_binomial(1.0, 1.0 / (1.0 + mu))
+    df = pd.DataFrame({
+        'segment_id': np.arange(n),
+        'ObsCrashes': y,
+        'crash_exposure': exposure,
+        'AADT': aadt,
+        'log1p_hb_per_km': hb,
+    })
+    pred, folds, meta = pv.validate_model_c(
+        df, ['AADT'], folds=3, seed=13)
+    m1 = pred[pred.model == 'M1_geometry'].sort_values(['fold', 'segment_id'])
+    m2 = pred[pred.model == 'M2_observed_HB'].sort_values(['fold', 'segment_id'])
+    assert m1[['fold', 'segment_id', 'observed_crashes']].reset_index(
+        drop=True).equals(
+        m2[['fold', 'segment_id', 'observed_crashes']].reset_index(drop=True))
+    assert meta['identical_rows_all_models'] is True
+    assert meta['offset_col'] == 'crash_exposure'
+    m2_folds = folds[folds.model == 'M2_observed_HB'].sort_values('fold')
+    assert np.isfinite(m2_folds.gamma).all()
+    assert (m2_folds.gamma_se > 0).all()
+    assert abs(float(m2_folds.gamma.mean()) - 0.6) < 0.25
+    assert folds.loc[folds.model == 'M1_geometry', 'gamma'].isna().all()
+    # Both models use the crash exposure offset. Double exposure only for
+    # fold-1 held-out segments; their fold-1 training rows are unchanged, so
+    # fold-1 predictions for M1 and M2 must double and gamma must stay fixed.
+    fold1_ids = set(pred.loc[pred.fold == 1, 'segment_id'].astype(str))
+    df2 = df.copy()
+    mask = df2['segment_id'].astype(str).isin(fold1_ids)
+    df2.loc[mask, 'crash_exposure'] *= 2.0
+    pred2, folds2, _ = pv.validate_model_c(df2, ['AADT'], folds=3, seed=13)
+    for model in ('M1_geometry', 'M2_observed_HB'):
+        a = pred[(pred.fold == 1) & (pred.model == model)].sort_values(
+            'segment_id')
+        b = pred2[(pred2.fold == 1) & (pred2.model == model)].sort_values(
+            'segment_id')
+        assert np.allclose(b.predicted_crashes,
+                           2.0 * a.predicted_crashes, rtol=1e-5)
+    g1 = folds[(folds.model == 'M2_observed_HB') &
+               (folds.fold == 1)].gamma.iloc[0]
+    g2 = folds2[(folds2.model == 'M2_observed_HB') &
+                (folds2.fold == 1)].gamma.iloc[0]
+    assert np.isclose(g1, g2)
+    gain = float(m2.delta_log_score.mean())
+    assert np.isfinite(gain) and gain > 0.0
+
+
 def test_prepare_input_separates_missing_and_zero_coverage():
     df = pd.DataFrame({
         'segment_id': ['missing', 'zero', 'positive'],
@@ -211,5 +271,6 @@ if __name__ == '__main__':
     test_constant_feature_is_dropped_before_extrapolation_check()
     test_nb2_default_start_failure_uses_explicit_start()
     test_unstable_m3_fit_is_stabilized()
+    test_model_c_gamma_identical_rows_and_crash_offset()
     test_prepare_input_separates_missing_and_zero_coverage()
     print('proxy validation tests passed')

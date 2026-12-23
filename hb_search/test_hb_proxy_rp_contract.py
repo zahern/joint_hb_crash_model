@@ -39,7 +39,7 @@ from hb_search.hb_proxy_terms import (  # noqa: E402
     crash_proxy_features,
 )
 from hb_search.prepare_proxy_validation_input import prepare  # noqa: E402
-from hb_search.proxy_validation import validate  # noqa: E402
+from hb_search.proxy_validation import validate_model_c  # noqa: E402
 
 
 def _synthetic_frame(n=160, seed=7):
@@ -214,9 +214,8 @@ def test_model_c_runs_through_heldout_validator():
     prepared, _ = prepare(raw, geometry=["AADT"])
     features = crash_proxy_features(["AADT"])
     assert features == ["AADT", HB_FEATURE]
-    pred, folds, meta = validate(
-        prepared, ["AADT"], "ObsCrashes", HB_FEATURE, [],
-        CRASH_EXPOSURE, "segment_id", 3, 42,
+    pred, folds, meta = validate_model_c(
+        prepared, ["AADT"], "ObsCrashes", [], "segment_id", 3, 42,
     )
     assert set(pred["model"]) == {"M1_geometry", "M2_observed_HB"}
     assert meta["rows_after_complete_case"] == n - 1
@@ -226,6 +225,11 @@ def test_model_c_runs_through_heldout_validator():
     assert np.isfinite(pred["log_score"]).all()
     assert pred.groupby(["model", "segment_id"]).size().eq(1).all()
     assert np.isfinite(folds["mean_delta_log_score"]).all()
+    assert meta["identical_rows_all_models"] is True
+    assert meta["offset_col"] == CRASH_EXPOSURE
+    assert np.isfinite(
+        folds.loc[folds.model == "M2_observed_HB", "gamma"]).all()
+    assert folds.loc[folds.model == "M1_geometry", "gamma"].isna().all()
 
 
 if __name__ == "__main__":
