@@ -220,6 +220,16 @@ def _score(y, mu, alpha):
     return nbinom.logpmf(y, size, p)
 
 
+def nb2_starts(xtr, y, off):
+    """Return the default plus explicit NB2 starts for diagnostics."""
+    return _nb2_starts(xtr, y, off)
+
+
+def nb2_log_score(y, mu, alpha):
+    """Return the NB2 log probability mass for each observation."""
+    return _score(y, mu, alpha)
+
+
 def _prepare_data(df, geometry, crash, hb, tiers, exposure, segment):
     needed = [segment, crash, hb, exposure] + geometry + tiers
     if len(set(needed)) != len(needed):
@@ -241,6 +251,17 @@ def _prepare_data(df, geometry, crash, hb, tiers, exposure, segment):
     return data
 
 
+def prepare_data(df, geometry, crash, hb, tiers, exposure, segment):
+    """Return complete-case rows used by all validation models."""
+    return _prepare_data(
+        df, geometry, crash, hb, tiers, exposure, segment)
+
+
+def file_sha256(path):
+    """Return the SHA-256 hex digest of one input file."""
+    return _hash(path)
+
+
 def _stabilized_fits(paired):
     hits = paired.loc[
         paired.fit_stabilized == 1, ['model', 'fold']].drop_duplicates()
@@ -248,7 +269,46 @@ def _stabilized_fits(paired):
                   for model, fold in hits.itertuples(index=False, name=None))
 
 
-def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed):
+def _fold_table_for_data(fold_table, data, segment, folds):
+    """Validate a supplied fold table against the complete-case rows."""
+    if segment not in fold_table.columns or 'fold' not in fold_table.columns:
+        raise ValueError('fold_table must contain segment and fold columns')
+    tbl = fold_table[[segment, 'fold']].copy()
+    if tbl['fold'].isna().any():
+        raise ValueError('fold_table has missing fold labels')
+    try:
+        labels = pd.to_numeric(tbl['fold'], errors='raise')
+    except (TypeError, ValueError) as exc:
+        raise ValueError('fold_table labels must be integers') from exc
+    if not np.allclose(labels.astype(float), np.rint(labels.astype(float))):
+        raise ValueError('fold_table labels must be integers')
+    labels = labels.astype(int)
+    keys = tbl[segment].astype(str)
+    if keys.duplicated().any():
+        raise ValueError('fold_table has duplicate segment IDs')
+    data_keys = data[segment].astype(str)
+    data_set = set(data_keys)
+    table_set = set(keys)
+    if data_set != table_set:
+        missing = len(data_set - table_set)
+        extra = len(table_set - data_set)
+        raise ValueError(
+            'fold_table must cover the same segment IDs as complete-case data '
+            f'(missing={missing}, extra={extra})')
+    mapping = dict(zip(keys, labels))
+    out = pd.DataFrame({
+        segment: data[segment].to_numpy(),
+        'fold': [int(mapping[k]) for k in data_keys],
+    })
+    if set(out['fold'].unique()) != set(range(folds)):
+        raise ValueError(
+            f'fold_table must use integer labels 0..{folds - 1}')
+    F.check_partition(out, k=folds, id_col=segment)
+    return out
+
+
+def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed,
+             fold_table=None, fold_source=None):
     # A segment without telematics coverage must not be interpreted as zero HB.
     if folds < 2:
         raise ValueError('folds must be at least 2')
@@ -269,9 +329,15 @@ def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed):
     }
     if tiers:
         models['M3_severity'] = list(geometry) + list(tiers)
-    # Deterministic fold membership by segment ID (hb_search/folds.py).
-    fold_tbl = F.assign_folds(data[[segment]], k=folds, seed=seed,
-                              id_col=segment)
+    # Deterministic fold membership by segment ID (hb_search/folds.py),
+    # unless the caller supplies an audited fold table (e.g. spatial groups).
+    if fold_table is None:
+        fold_tbl = F.assign_folds(data[[segment]], k=folds, seed=seed,
+                                  id_col=segment)
+        fold_source_label = 'hb_search.folds.assign_folds'
+    else:
+        fold_tbl = _fold_table_for_data(fold_table, data, segment, folds)
+        fold_source_label = fold_source or 'custom fold_table'
     rows = []
     gamma_rows = []
     for fold in range(folds):
@@ -385,7 +451,7 @@ def validate(df, geometry, crash, hb, tiers, exposure, segment, folds, seed):
     return paired, summary, {
         'rows_after_complete_case': len(data),
         'models': models,
-        'fold_source': 'hb_search.folds.assign_folds',
+        'fold_source': fold_source_label,
         'offset_col': exposure,
         'offset': f'log({exposure})',
         'complete_case_columns': (
@@ -422,13 +488,15 @@ def _model_c_contract():
 
 
 def validate_model_c(df, geometry, crash='ObsCrashes', tiers=(),
-                     segment='segment_id', folds=5, seed=42):
+                     segment='segment_id', folds=5, seed=42,
+                     fold_table=None, fold_source=None):
     """Run Model C with the observed-HB and crash-exposure contract columns."""
     terms = _model_c_contract()
     terms.crash_proxy_features(geometry)
     return validate(
         df, geometry, crash, terms.HB_FEATURE, list(tiers),
-        terms.CRASH_EXPOSURE, segment, folds, seed)
+        terms.CRASH_EXPOSURE, segment, folds, seed,
+        fold_table=fold_table, fold_source=fold_source)
 
 
 def main(argv=None):

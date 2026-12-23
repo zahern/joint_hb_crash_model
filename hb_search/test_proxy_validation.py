@@ -11,6 +11,10 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import hb_search.proxy_validation as pv  # noqa: E402
 from hb_search.prepare_proxy_validation_input import prepare  # noqa: E402
+from hb_search.proxy_spatial_stability import (  # noqa: E402
+    assign_group_folds, run_spatial_stability)
+from hb_search.proxy_model_c_diagnostics import (  # noqa: E402
+    cv_diagnostics, fit_nb2, predict_nb2)
 
 
 def _synthetic_frame(rng, n, include_tiers=False):
@@ -236,6 +240,178 @@ def test_model_c_gamma_identical_rows_and_crash_offset():
     assert np.isfinite(gain) and gain > 0.0
 
 
+def test_spatial_group_folds_are_intact_and_fold_table_is_checked():
+    rng = np.random.default_rng(43)
+    n = 180
+    df = _synthetic_frame(rng, n)
+    df['lga'] = rng.choice(['A', 'B', 'C', 'D', 'E', 'F'], size=n)
+    fold_tbl = assign_group_folds(df, group_col='lga', k=3, seed=11)
+    merged = df.merge(fold_tbl, on='segment_id', validate='one_to_one')
+    assert merged.groupby('lga').fold.nunique().max() == 1
+    fold_tbl2 = assign_group_folds(df, group_col='lga', k=3, seed=11)
+    assert fold_tbl.equals(fold_tbl2)
+    kwargs = (['AADT'], 'ObsCrashes', 'hb_rate', [],
+              'length', 'segment_id', 3, 11)
+    pred, _, meta = pv.validate(
+        df, *kwargs, fold_table=fold_tbl, fold_source='grouped test folds')
+    assert meta['fold_source'] == 'grouped test folds'
+    assert meta['identical_rows_all_models'] is True
+    assert set(pred.fold) == {1, 2, 3}
+    assert pred.groupby('model').size().eq(n).all()
+    for _, row in fold_tbl.iterrows():
+        fold = int(row.fold) + 1
+        model_fold = pred[(pred.fold == fold) &
+                          (pred.model == 'M1_geometry')]
+        assert len(model_fold) >= 1
+    bad = fold_tbl.copy()
+    bad.loc[0, 'fold'] = 99
+    try:
+        pv.validate(df, *kwargs, fold_table=bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('invalid fold labels accepted')
+    missing = fold_tbl.iloc[1:].copy()
+    try:
+        pv.validate(df, *kwargs, fold_table=missing)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('fold table with missing segments accepted')
+
+
+def test_spatial_stability_repeats_and_loo_report_heldout_groups():
+    rng = np.random.default_rng(47)
+    n = 360
+    exposure = rng.uniform(0.2, 2.0, size=n)
+    aadt = rng.normal(size=n)
+    hb = rng.uniform(0.0, 3.0, size=n)
+    mu = exposure * np.exp(-0.5 + 0.4 * aadt + 0.5 * hb)
+    y = rng.negative_binomial(1.0, 1.0 / (1.0 + mu))
+    groups = np.array([f'G{k}' for k in range(6)])
+    group_sizes = [120, 90, 60, 45, 30, 15]
+    lga = np.repeat(groups, group_sizes)
+    rng.shuffle(lga)
+    df = pd.DataFrame({
+        'segment_id': np.arange(n),
+        'ObsCrashes': y,
+        'crash_exposure': exposure,
+        'AADT': aadt,
+        'log1p_hb_per_km': hb,
+        'lga': lga,
+    })
+    sizes = pd.Series(lga).value_counts()
+    result = run_spatial_stability(
+        df, ['AADT'], 'lga', folds=3, repeats=2, seed=5, progress=False)
+    meta = result['metadata']
+    assert meta['rows'] == n
+    assert meta['n_groups'] == 6
+    assert meta['repeats_completed'] == 2
+    assert meta['gain_summary']['n'] == 2
+    assert meta['fold_gamma_summary']['n'] == 6
+    assert meta['identical_rows_all_models'] is True
+    for _, sub in result['repeat_folds'].groupby('repeat'):
+        m2_sub = sub[sub.model == 'M2_observed_HB']
+        held = []
+        for row in m2_sub.itertuples():
+            labels = str(row.heldout_groups).split(';')
+            assert row.n == sum(int(sizes[g]) for g in labels)
+            held.extend(labels)
+        assert sorted(held) == sorted(groups)
+    loo = result['leave_one_group_out_folds']
+    loo_m2 = loo[loo.model == 'M2_observed_HB']
+    for row in loo_m2.itertuples():
+        assert row.n == int(sizes[row.heldout_groups])
+    assert sorted(loo_m2.heldout_groups) == sorted(groups)
+    assert sorted(result['leave_one_group_out']['gain_by_group']) == sorted(
+        groups)
+    repeat_folds = result['repeat_folds']
+    assert meta['n_stabilized_fits'] == int(
+        (repeat_folds.fit_stabilized == 1).sum())
+    assert meta['n_stabilized_fits_combined'] == (
+        meta['n_stabilized_fits']
+        + result['leave_one_group_out']['n_stabilized_fits'])
+    repeat_m2_stabilized = int((
+        repeat_folds.loc[repeat_folds.model == 'M2_observed_HB',
+                         'fit_stabilized'] == 1).sum())
+    assert meta['n_stabilized_m2_folds'] == repeat_m2_stabilized
+    assert meta['n_stabilized_m2_folds_combined'] == (
+        repeat_m2_stabilized
+        + result['leave_one_group_out']['n_stabilized_m2_folds'])
+    assert len(meta['stabilized_fits']) == meta['n_stabilized_fits']
+    assert len(meta['stabilized_fits_combined']) == meta[
+        'n_stabilized_fits_combined']
+
+
+def test_diagnostics_nb2_fit_predict_and_score():
+    rng = np.random.default_rng(53)
+    n = 400
+    exposure = rng.uniform(0.2, 2.0, size=n)
+    aadt = rng.normal(size=n)
+    hb = rng.uniform(0.0, 3.0, size=n)
+    mu = exposure * np.exp(-0.5 + 0.4 * aadt + 0.6 * hb)
+    y = rng.negative_binomial(1.0, 1.0 / (1.0 + mu))
+    df = pd.DataFrame({
+        'ObsCrashes': y,
+        'crash_exposure': exposure,
+        'log_crash_exposure': np.log(exposure),
+        'AADT': aadt,
+        'log1p_hb_per_km': hb,
+    })
+    fit = fit_nb2(
+        df, ['AADT', 'log_crash_exposure', 'log1p_hb_per_km'],
+        offset=False)
+    assert abs(fit['coefs']['log_crash_exposure']['estimate'] - 1.0) < 0.3
+    assert abs(fit['coefs']['log1p_hb_per_km']['estimate'] - 0.6) < 0.3
+    pred = predict_nb2(fit, df, offset=False)
+    assert np.all(np.isfinite(pred)) and np.all(pred > 0)
+    scores = pv.nb2_log_score(y, pred, fit['alpha'])
+    assert np.all(np.isfinite(scores))
+    assert float(scores.mean()) > -5.0
+
+
+def test_diagnostics_cv_contrasts_and_scores():
+    rng = np.random.default_rng(59)
+    n = 240
+    exposure = rng.uniform(0.2, 2.0, size=n)
+    aadt = rng.normal(size=n)
+    hb = rng.uniform(0.0, 3.0, size=n)
+    zero = (rng.uniform(size=n) < 0.2).astype(float)
+    hb = hb * (1.0 - zero)
+    mu = exposure * np.exp(-0.5 + 0.4 * aadt + 0.3 * hb + 0.2 * zero)
+    y = rng.negative_binomial(1.0, 1.0 / (1.0 + mu))
+    data = pd.DataFrame({
+        'segment_id': np.arange(n),
+        'ObsCrashes': y,
+        'crash_exposure': exposure,
+        'log_crash_exposure': np.log(exposure),
+        'AADT': aadt,
+        'log1p_hb_per_km': hb,
+        'hb_zero_observed': zero,
+    })
+    scores, folds, contrasts = cv_diagnostics(
+        data, ['AADT'], folds=2, seed=7)
+    assert set(scores['model']) == {
+        'canonical_M1', 'canonical_M2', 'free_M1', 'free_M2',
+        'zero_M2', 'free_zero_M2'}
+    assert (scores['n'] == n).all()
+    assert np.isfinite(scores['mean_log_score']).all()
+    assert set(folds['fold']) == {1, 2}
+    assert (contrasts['n'] == n).all()
+    assert np.isfinite(contrasts['mean_delta_log_score']).all()
+    by_name = contrasts.set_index('contrast')
+    assert set(by_name.index) == {
+        'canonical_HB_gain', 'free_length_HB_gain',
+        'zero_M2_vs_canonical_M1', 'free_zero_M2_vs_free_M1',
+        'free_M1_vs_canonical_M1', 'free_M2_vs_canonical_M2',
+        'zero_M2_vs_canonical_M2'}
+    score_by_model = scores.set_index('model')['mean_log_score']
+    assert np.isclose(
+        float(by_name.loc['canonical_HB_gain', 'mean_delta_log_score']),
+        float(score_by_model['canonical_M2']
+              - score_by_model['canonical_M1']))
+
+
 def test_prepare_input_separates_missing_and_zero_coverage():
     df = pd.DataFrame({
         'segment_id': ['missing', 'zero', 'positive'],
@@ -272,5 +448,9 @@ if __name__ == '__main__':
     test_nb2_default_start_failure_uses_explicit_start()
     test_unstable_m3_fit_is_stabilized()
     test_model_c_gamma_identical_rows_and_crash_offset()
+    test_spatial_group_folds_are_intact_and_fold_table_is_checked()
+    test_spatial_stability_repeats_and_loo_report_heldout_groups()
+    test_diagnostics_nb2_fit_predict_and_score()
+    test_diagnostics_cv_contrasts_and_scores()
     test_prepare_input_separates_missing_and_zero_coverage()
     print('proxy validation tests passed')
