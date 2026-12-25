@@ -1,0 +1,17 @@
+{
+  "out": "runs/rp_recovery",
+  "n": 2000,
+  "true_sd": [
+    0.0,
+    0.6
+  ],
+  "draws": [
+    200,
+    500,
+    1000
+  ],
+  "seeds": 5,
+  "workers": 8,
+  "mcr_source": "wheel",
+  "mcr_version": "1.0.231"
+}

@@ -1,0 +1,10 @@
+specification,fitted_to,bic,delta_bic,converged
+HB_Total,HB_Total,101151.68915824633,0.0,True
+hb_critical,HB_Total,101190.17610128685,38.48694304052333,True
+ObsCrashes,HB_Total,101405.8294686119,254.14031036557571,True
+HB_Total,hb_critical,32968.45335212734,23.708267783978954,True
+hb_critical,hb_critical,32944.74508434336,0.0,True
+ObsCrashes,hb_critical,33013.615086397855,68.87000205449294,True
+HB_Total,ObsCrashes,22636.93954942668,62.699918560956576,True
+hb_critical,ObsCrashes,22673.33479068852,99.09515982279845,True
+ObsCrashes,ObsCrashes,22574.239630865723,0.0,True

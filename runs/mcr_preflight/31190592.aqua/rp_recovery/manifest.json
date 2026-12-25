@@ -1,0 +1,17 @@
+{
+  "out": "/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template/runs/mcr_preflight/31190592.aqua/rp_recovery",
+  "n": 2000,
+  "true_sd": [
+    0.0,
+    0.6
+  ],
+  "draws": [
+    200,
+    500,
+    1000
+  ],
+  "seeds": 5,
+  "workers": 8,
+  "mcr_source": "wheel",
+  "mcr_version": "1.0.231"
+}

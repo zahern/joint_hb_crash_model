@@ -1,0 +1,34 @@
+{
+  "input": "near_miss_hb_ecf_year.csv",
+  "input_sha256": "9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8",
+  "rows_in_sample": 10780,
+  "rows_held_out": 7147,
+  "crash_features": [
+    "AADT",
+    "SL",
+    "IP",
+    "MEDSFBar",
+    "PSDS1T24",
+    "PSDSNIL",
+    "IV_VL",
+    "RSDSDG10",
+    "RSDSO",
+    "RSDSDL5"
+  ],
+  "hb_features": [
+    "AADT",
+    "SL",
+    "NL",
+    "SKD_SP",
+    "IC",
+    "IP",
+    "PA_COM1",
+    "PSDSG24",
+    "PSDS1T24",
+    "IV_VL",
+    "IV_M",
+    "RSPSDL5",
+    "RSDSO",
+    "RSDSDL5"
+  ]
+}

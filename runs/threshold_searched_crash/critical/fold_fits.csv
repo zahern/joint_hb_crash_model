@@ -1,0 +1,45 @@
+scheme,seed,arm,fold,lga,gamma,gamma_se,exposure_elasticity,stabilized
+leave_one_lga_out,42,G0,0,Brisbane City,,,1.0,False
+leave_one_lga_out,42,G1,0,Brisbane City,,,0.542483099403473,False
+leave_one_lga_out,42,H0,0,Brisbane City,-0.05270162791062436,0.019265153816584904,1.0,False
+leave_one_lga_out,42,H1,0,Brisbane City,0.10334966289258643,0.01638132137797583,0.5222108997050118,False
+leave_one_lga_out,42,G0,1,Gold Coast City,,,1.0,False
+leave_one_lga_out,42,G1,1,Gold Coast City,,,0.5431894971481318,False
+leave_one_lga_out,42,H0,1,Gold Coast City,-0.029033581066615483,0.018170776304349778,1.0,False
+leave_one_lga_out,42,H1,1,Gold Coast City,0.12163043485112741,0.015346277456081458,0.5193338099802265,False
+leave_one_lga_out,42,G0,2,Ipswich City,,,1.0,False
+leave_one_lga_out,42,G1,2,Ipswich City,,,0.5359620550354488,False
+leave_one_lga_out,42,H0,2,Ipswich City,-0.0734553902364973,0.016257011627694436,1.0,False
+leave_one_lga_out,42,H1,2,Ipswich City,0.10360313101673976,0.014034334910521211,0.5107468920830541,False
+leave_one_lga_out,42,G0,3,Lockyer Valley Regional,,,1.0,True
+leave_one_lga_out,42,G1,3,Lockyer Valley Regional,,,0.5383988086904251,True
+leave_one_lga_out,42,H0,3,Lockyer Valley Regional,-0.07117363087967832,0.015901821209298995,1.0,True
+leave_one_lga_out,42,H1,3,Lockyer Valley Regional,0.1010235516521446,0.01371143291041024,0.5147901898908143,True
+leave_one_lga_out,42,G0,4,Logan City,,,1.0,False
+leave_one_lga_out,42,G1,4,Logan City,,,0.5445538889688016,False
+leave_one_lga_out,42,H0,4,Logan City,-0.05276273552859432,0.016705628452710935,1.0,False
+leave_one_lga_out,42,H1,4,Logan City,0.11125941252650089,0.014229412606865733,0.5203993003297618,False
+leave_one_lga_out,42,G0,5,Moreton Bay City,,,1.0,True
+leave_one_lga_out,42,G1,5,Moreton Bay City,,,0.5647323249993332,True
+leave_one_lga_out,42,H0,5,Moreton Bay City,-0.033125329641832915,0.016828842939032345,1.0,True
+leave_one_lga_out,42,H1,5,Moreton Bay City,0.11045802514595576,0.01452442564810194,0.5414055311729931,True
+leave_one_lga_out,42,G0,6,Noosa Shire,,,1.0,False
+leave_one_lga_out,42,G1,6,Noosa Shire,,,0.5405948217105725,False
+leave_one_lga_out,42,H0,6,Noosa Shire,-0.06826740845266911,0.01584084412824447,1.0,False
+leave_one_lga_out,42,H1,6,Noosa Shire,0.10051141787150487,0.013631182794093621,0.5175812056348172,False
+leave_one_lga_out,42,G0,7,Redland City,,,1.0,False
+leave_one_lga_out,42,G1,7,Redland City,,,0.5366557995509184,False
+leave_one_lga_out,42,H0,7,Redland City,-0.06554622971732046,0.016146572327248435,1.0,False
+leave_one_lga_out,42,H1,7,Redland City,0.1042599581599751,0.013872245825373428,0.5127922632780351,False
+leave_one_lga_out,42,G0,8,Scenic Rim Regional,,,1.0,True
+leave_one_lga_out,42,G1,8,Scenic Rim Regional,,,0.5397379116068061,True
+leave_one_lga_out,42,H0,8,Scenic Rim Regional,-0.06664700386134147,0.015863413382516022,1.0,True
+leave_one_lga_out,42,H1,8,Scenic Rim Regional,0.10257958277493281,0.013654989654475279,0.5161323517515166,True
+leave_one_lga_out,42,G0,9,Somerset Regional,,,1.0,False
+leave_one_lga_out,42,G1,9,Somerset Regional,,,0.5402613200672952,False
+leave_one_lga_out,42,H0,9,Somerset Regional,-0.06448346814359816,0.015840642075924557,1.0,False
+leave_one_lga_out,42,H1,9,Somerset Regional,0.10427992857817965,0.013634129116069447,0.5162323009613818,False
+leave_one_lga_out,42,G0,10,Sunshine Coast Regional,,,1.0,False
+leave_one_lga_out,42,G1,10,Sunshine Coast Regional,,,0.5298360202674108,False
+leave_one_lga_out,42,H0,10,Sunshine Coast Regional,-0.09343779654178536,0.01686479171017328,1.0,False
+leave_one_lga_out,42,H1,10,Sunshine Coast Regional,0.09475354065657628,0.014603544403462732,0.5064648222049021,False

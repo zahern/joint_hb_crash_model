@@ -1,0 +1,55 @@
+{
+  "input": "prepared_segments.csv",
+  "input_sha256": "bad5a5cdf0ccea1d92349844afe076149b9a0443e72d8396353c589b0bae2649",
+  "group_source": "near_miss_hb_ecf_year.csv",
+  "group_source_sha256": "9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8",
+  "rows": 7147,
+  "geometry": [
+    "AADT",
+    "SL",
+    "IP",
+    "MEDSFBar",
+    "PSDS1T24",
+    "PSDSNIL",
+    "IV_VL",
+    "RSDSDG10",
+    "RSDSO",
+    "RSDSDL5",
+    "total_hb_rate"
+  ],
+  "threshold": "extreme",
+  "beyond_total": true,
+  "hb_feature": "log1p_extreme_per_km",
+  "hb_exposure": "segment length (km)",
+  "crash_exposure": "crash_exposure",
+  "arms": {
+    "G0": [
+      "fixed",
+      false
+    ],
+    "G1": [
+      "free",
+      false
+    ],
+    "H0": [
+      "fixed",
+      true
+    ],
+    "H1": [
+      "free",
+      true
+    ]
+  },
+  "folds": 5,
+  "repeats": 30,
+  "seed": 42,
+  "failed_splits": [
+    {
+      "scheme": "lga_grouped",
+      "seed": 63,
+      "error": "No stable Negative Binomial fit: test predictor exceeds training support: max |z|=10.4 > 10.0; stabilized retry: predicted mean exceeds stability limit"
+    }
+  ],
+  "stabilized_fits": 168,
+  "total_fits": 1224
+}

@@ -1,0 +1,7 @@
+response_a,response_b,best_spec_jaccard,mean_jaccard_across_seeds
+HB_Total,HB_Total,1.0,1.0
+HB_Total,hb_critical,0.6428571428571429,0.6428571428571429
+HB_Total,ObsCrashes,0.4375,0.4375
+hb_critical,hb_critical,1.0,1.0
+hb_critical,ObsCrashes,0.5384615384615384,0.5384615384615384
+ObsCrashes,ObsCrashes,1.0,1.0

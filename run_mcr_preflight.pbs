@@ -1,0 +1,53 @@
+#!/bin/bash -l
+#PBS -N mcr_preflight
+#PBS -l walltime=04:00:00
+#PBS -l select=1:ncpus=8:mem=32GB
+#PBS -j oe
+#PBS -r n
+# Release gate for metacountregressor (PR #17). Builds an environment for this
+# job only, so the shared conda env is read but never upgraded, then checks
+#   1. the wheel's version and SHA-256, and that it is the code that imports;
+#   2. the random-parameter API (hb_search.test_hb_proxy_rp_contract);
+#   3. recovery of known zero and nonzero random SDs (rp_recovery_check.py);
+#   4. that the package did not change while the job ran.
+# Any failure makes the job exit nonzero.
+#
+#   qsub -P FPAXJW8067 -v MCR_EXPECTED_VERSION=1.0.231,MCR_EXPECTED_SHA256=f7ef9fc87e34229906ae7cbec846bf040cd4ed55887c02f75daf0f94ddec9af8 run_mcr_preflight.pbs
+
+PROJ_DIR="${PROJ_DIR:-/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template}"
+module purge
+module load Anaconda3/2024.02-1
+conda activate zigenv
+module unload Anaconda3
+set -euo pipefail
+cd "$PROJ_DIR"
+: "${MCR_EXPECTED_VERSION:?Set MCR_EXPECTED_VERSION}"
+: "${MCR_EXPECTED_SHA256:?Set MCR_EXPECTED_SHA256}"
+export MCR_EXPECTED_VERSION MCR_EXPECTED_SHA256
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/mcr_preflight.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+OUT="$PROJ_DIR/runs/mcr_preflight/${PBS_JOBID:-manual_$(date +%Y%m%d_%H%M%S)}"
+mkdir -p "$OUT"
+# No source checkout may replace the wheel (_metacount_source.py).
+export METACOUNT_SOURCE="$WORK/no_checkout"
+unset PYTHONPATH
+export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1
+
+python -m venv --system-site-packages "$WORK/env"
+PY="$WORK/env/bin/python"
+"$PY" -m pip download --quiet --no-deps --only-binary=:all: \
+    --dest "$WORK/wheel" "metacountregressor==$MCR_EXPECTED_VERSION"
+WHEEL="$(ls "$WORK"/wheel/metacountregressor-*.whl)"
+"$PY" -m pip install --quiet --no-deps --ignore-installed "$WHEEL"
+
+"$PY" scripts/verify_mcr_release.py --receipt "$OUT/start.json" --wheel "$WHEEL"
+"$PY" -m pip freeze > "$OUT/pip_freeze.txt"
+"$PY" -m hb_search.test_hb_proxy_rp_contract 2>&1 | tee "$OUT/rp_contract.log"
+# A REJECT must not skip the closing package check.
+RC=0
+"$PY" rp_recovery_check.py --out "$OUT/rp_recovery" --workers 8 || RC=$?
+"$PY" scripts/verify_mcr_release.py --receipt "$OUT/end.json" --wheel "$WHEEL" \
+    --same-as "$OUT/start.json"
+echo "RP recovery exit=$RC; receipts in $OUT"
+exit "$RC"

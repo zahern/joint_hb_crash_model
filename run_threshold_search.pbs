@@ -1,0 +1,57 @@
+#!/bin/bash -l
+#PBS -N hb_threshold
+#PBS -l walltime=04:00:00
+#PBS -l select=1:ncpus=8:mem=32GB
+#PBS -j oe
+#PBS -r n
+# Feature search for total hard braking, Critical-Likely hard braking and
+# crashes under identical conditions (hb_search/threshold_search.py): covered
+# segments, estimated length coefficient, five seeds each. It writes only to
+# runs/threshold_search and replaces no published result.
+#
+# metacountregressor goes into an environment for this job only, as in
+# run_mcr_preflight.pbs; the shared conda env is read but never upgraded.
+#
+#   qsub -P FPAXJW8067 -v MCR_EXPECTED_VERSION=1.0.231,MCR_EXPECTED_SHA256=f7ef9fc87e34229906ae7cbec846bf040cd4ed55887c02f75daf0f94ddec9af8 run_threshold_search.pbs
+#
+# Finished searches are saved one by one. If the job is killed, submit the same
+# command again and it continues. Set THRESHOLD_OUT for a different folder.
+
+PROJ_DIR="${PROJ_DIR:-/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template}"
+module purge
+module load Anaconda3/2024.02-1
+conda activate zigenv
+module unload Anaconda3
+set -euo pipefail
+cd "$PROJ_DIR"
+: "${MCR_EXPECTED_VERSION:?Set MCR_EXPECTED_VERSION}"
+: "${MCR_EXPECTED_SHA256:?Set MCR_EXPECTED_SHA256}"
+export MCR_EXPECTED_VERSION MCR_EXPECTED_SHA256
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/hb_threshold.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+OUT="${THRESHOLD_OUT:-$PROJ_DIR/runs/threshold_search}"
+RECEIPTS="$OUT/receipts/${PBS_JOBID:-manual_$(date +%Y%m%d_%H%M%S)}"
+mkdir -p "$RECEIPTS"
+# No source checkout may replace the wheel (_metacount_source.py).
+export METACOUNT_SOURCE="$WORK/no_checkout"
+unset PYTHONPATH
+export JAX_PLATFORMS=cpu PYTHONIOENCODING=utf-8
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+python -m venv --system-site-packages "$WORK/env"
+PY="$WORK/env/bin/python"
+"$PY" -m pip download --quiet --no-deps --only-binary=:all: \
+    --dest "$WORK/wheel" "metacountregressor==$MCR_EXPECTED_VERSION"
+WHEEL="$(ls "$WORK"/wheel/metacountregressor-*.whl)"
+"$PY" -m pip install --quiet --no-deps --ignore-installed "$WHEEL"
+"$PY" scripts/verify_mcr_release.py --receipt "$RECEIPTS/start.json" --wheel "$WHEEL"
+"$PY" -m pip freeze > "$RECEIPTS/pip_freeze.txt"
+
+# A REJECT must not skip the closing package check.
+RC=0
+"$PY" -u -m hb_search.threshold_search --out "$OUT" --workers 8 || RC=$?
+"$PY" scripts/verify_mcr_release.py --receipt "$RECEIPTS/end.json" --wheel "$WHEEL" \
+    --same-as "$RECEIPTS/start.json"
+echo "threshold search exit=$RC; results in $OUT"
+exit "$RC"
