@@ -68,6 +68,31 @@ Held-out log-score gain per segment, `runs/proxy_four_arm`:
 
 Grouped seed 63 failed the stability gate, as in PR #16. The clipped fallback was used in 168 of 1,224 fits, all in the region-held-out schemes.
 
+### Braking threshold (exploratory)
+The total is 99.6% Candidate events. `--threshold` in `hb_search/proxy_four_arm.py` swaps in one tier's rate on the same rows and folds (`runs/threshold_four_arm`). H1-G1, leave-one-LGA-out, per segment x10^-3; p is an exact sign-flip test over 11 LGAs, unadjusted:
+
+| Rate | Gain [95%, resampling LGAs] | LGAs > 0 | p |
+|---|---|---|---|
+| All hard braking | +2.1 [-4.2, +6.7] | 9/11 | 0.474 |
+| Critical-Likely | +5.8 [+3.2, +9.0] | 10/11 | 0.005 |
+| Extreme | +5.3 [+0.6, +8.4] | 10/11 | 0.097 |
+| Critical-Likely minus all hard braking | +3.7 [+0.5, +8.5] | 7/11 | 0.077 |
+
+Critical-Likely has a held-out gain; that it beats the total is not established. With length fixed at 1, no tier gains when LGAs are held out. The comparison was made after the total's result was known.
+
+`--crash-search runs/threshold_search/searches.csv` repeats this with the crash variables selected by the new search (`runs/threshold_searched_crash`, leave-one-LGA-out only). Critical-Likely: +5.5 [+3.1, +8.6], 10/11, p = 0.003. Total: +2.0 [-3.3, +6.2], 9/11, p = 0.433. Critical-Likely minus total: +3.4 [+0.4, +8.1], 8/11, p = 0.067. Critical-Likely on top of the total: +2.1 [-0.1, +5.4], p = 0.132. The variables were selected on all covered segments, so this is a sensitivity check, not a nested validation.
+
+### Repeated feature search
+Covered segments, length estimated, five seeds (`runs/threshold_search`, `tab_threshold_search.tex`):
+
+| | All hard braking | Critical-Likely |
+|---|---|---|
+| Shared with the crash model | 7 of 16 (0.44) | 7 of 13 (0.54) |
+| Its variables fitted to crashes, delta BIC | +62.7 | +99.1 |
+| Crash variables fitted to it, delta BIC | +254.1 | +68.9 |
+
+The published 0.27 is for condensed specifications. The published search winners before condensing share 7 of 17 (0.41), which is the like-for-like comparison: for the total, freeing length and dropping uncovered segments barely changes the overlap. The two measures disagree on whether Critical-Likely is structurally closer to crashes.
+
 ### Checklist
 | Item | Status | Evidence |
 |---|---|---|
@@ -75,7 +100,8 @@ Grouped seed 63 failed the stability gate, as in PR #16. The clipped fallback wa
 | Paired uncertainty, per-LGA results | PASS | table above; `leave_one_lga_out.csv` |
 | Search and imputation inside training folds | NOT_RUN | geometry fixed in advance from a full-data search; only scaling is train-only |
 | Calibration and hotspot capture for the four arms | NOT_RUN | |
-| Sensitivity: fleet mix, coverage propensity, tiers, horizon | NOT_RUN | zero-HB and short segments: see PR #16 diagnostics |
+| Sensitivity: severity tiers | PASS | table above |
+| Sensitivity: fleet mix, coverage propensity, horizon | NOT_RUN | zero-HB and short segments: see PR #16 diagnostics |
 | HB exposure from measured travel | BLOCKED | no fleet denominator in the prepared table; segment length used |
 | Fail-closed version, wheel hash, start/end check | PASS | `scripts/verify_mcr_release.py`; the committed version had a placeholder PyPI host and could never reach the index |
 | Isolated environment on the HPC | PASS | `run_mcr_preflight.pbs`, Aqua job 31190592, exit 0: wheel 1.0.231 verified at start and end, RP API test passed, all six SD-recovery cells accepted |
@@ -83,10 +109,11 @@ Grouped seed 63 failed the stability gate, as in PR #16. The clipped fallback wa
 | Zero/nonzero SD recovery, 200/500/1000 draws, 5 seeds | PASS | `runs/rp_recovery`, one independent normal RP, n = 2000 |
 | Recovery with a correlated RP block | NOT_RUN | |
 | Bootstrap for variance components | NOT_RUN | chi-bar-square reference in `rp_boundary.py` is used instead |
-| Five-seed structure searches | NOT_RUN | HPC |
+| Five-seed feature searches, total and Critical-Likely HB and crashes | PASS | `runs/threshold_search`, Aqua job 31191878, exit 0: all five seeds agree for each response and all 15 winners match the metacountregressor 1.0.231 refit. Overlap with the crash model (Jaccard): total 0.44, Critical-Likely 0.54; transfer to crashes costs +62.7 and +99.1 BIC. Random-parameter roles not searched; selection uses all covered segments |
 | Receipts name the code that ran | PASS for new tables | `_metacount_source.py` runs a local checkout ahead of the wheel; receipts written on the PC before today do not record this and cannot be corrected without a rerun |
 | Copula dependence with length free | PASS | `runs/copula_exposure_check`; it survives. On covered segments the one-month Kimeldorf LR is 176.9 (fixed) and 264.3 (free), against 673.4 published on all segments |
-| Severity-tier copulas, overlap, proportionality, spec transfer with length free and covered rows only | NOT_RUN | stated as a limitation |
+| Overlap and spec transfer with length free and covered rows only | PASS | `runs/threshold_search`; full search winners, not condensed |
+| Severity-tier copulas and proportionality with length free and covered rows only | NOT_RUN | stated as a limitation |
 | Manuscript corrections | DRAFTED, not in this PR | predicted and observed HB separated; votes removed; counts reconciled; cross-K null stated; EB called retrospective; intervention schedule withdrawn; notation and bilevel program in Supplement S1 |
 
 `mcr_latest.sh` still installs its pin (1.0.227) into the shared environment and still accepts `MCR_ALLOW_UNVERIFIED=1`; the production PBS jobs were not changed.

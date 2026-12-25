@@ -17,8 +17,18 @@ hb_search.proxy_validation. The geometry columns are fixed in advance and are
 not searched again inside each fold. HB exposure is segment length, because no
 fleet travel denominator is in the prepared table.
 
+--threshold replaces total hard braking by the rate of one severity tier, i.e.
+by a stricter braking threshold, on the same rows and folds. --beyond-total
+also puts the total in all four arms, so H1-G1 is what the tier adds to it.
+
+--crash-search takes the searches.csv of hb_search.threshold_search and uses
+the best accepted crash model's variables instead of the published ones. That
+search used all covered rows, so this is a sensitivity check of the baseline,
+not a nested validation.
+
 Usage:
   python -m hb_search.proxy_four_arm --out runs/proxy_four_arm --workers 6
+  python -m hb_search.proxy_four_arm --threshold critical --out runs/threshold_four_arm/critical
 """
 from __future__ import annotations
 
@@ -33,13 +43,18 @@ import pandas as pd
 
 from . import folds as F
 from . import proxy_validation as pv
-from .hb_proxy_terms import CRASH_EXPOSURE, GEOMETRY, HB_FEATURE
+from .hb_proxy_terms import CRASH_EXPOSURE, GEOMETRY, HB_FEATURE, prepare
 from .proxy_spatial_stability import _load_with_groups, assign_group_folds
 
 SEGMENT = 'segment_id'
 CRASH = 'ObsCrashes'
 LOG_EXPOSURE = 'log_crash_exposure'
 UNIT = 'unit_exposure'
+TOTAL_RATE = 'total_hb_rate'
+THRESHOLDS = {'total': HB_FEATURE,
+              'candidate': 'log1p_candidate_per_km',
+              'critical': 'log1p_critical_per_km',
+              'extreme': 'log1p_extreme_per_km'}
 # arm: (exposure form, has the HB term)
 ARMS = {'G0': ('fixed', False), 'G1': ('free', False),
         'H0': ('fixed', True), 'H1': ('free', True)}
@@ -61,6 +76,43 @@ def hb_contrast(alternative, baseline):
 CONTRASTS = {'H0-G0': hb_contrast('H0', 'G0'),
              'H1-G1': hb_contrast('H1', 'G1'),
              'G1-G0': ('G1', 'G0')}
+
+
+def with_threshold(df, geometry, threshold='total', beyond_total=False):
+    """Put one tier's rate in the HB column; return (frame, base columns)."""
+    if threshold not in THRESHOLDS:
+        raise ValueError(f'unknown threshold {threshold!r}; '
+                         f'known: {sorted(THRESHOLDS)}')
+    geometry = list(geometry)
+    if threshold == 'total':
+        if beyond_total:
+            raise ValueError('the total cannot be tested beyond the total')
+        return df, geometry
+    df = df.copy()
+    rate = df[THRESHOLDS[threshold]]
+    if beyond_total:
+        df[TOTAL_RATE] = df[HB_FEATURE]
+        geometry.append(TOTAL_RATE)
+    df[HB_FEATURE] = rate
+    return df, geometry
+
+
+def searched_geometry(path):
+    """Variables of the best accepted crash model in a searches.csv."""
+    table = pd.read_csv(path)
+    table = table[(table['response'] == CRASH)
+                  & (table['status'] == 'ACCEPT')]
+    if table.empty:
+        raise ValueError(f'{path} has no accepted crash model')
+    return table.loc[table['penalised_bic'].idxmin(), 'features'].split()
+
+
+def load_raw(path, geometry):
+    """Prepare the raw segment table with a chosen set of base columns."""
+    raw = pd.read_csv(path, low_memory=False)
+    df, _ = prepare(raw, list(geometry))
+    df['lga'] = raw['lga']
+    return df
 
 
 def cohort(df, geometry):
@@ -189,17 +241,29 @@ def main(argv=None):
     ap.add_argument('--repeats', type=int, default=30)
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--threshold', choices=list(THRESHOLDS), default='total')
+    ap.add_argument('--beyond-total', action='store_true')
+    ap.add_argument('--crash-search', metavar='SEARCHES_CSV',
+                    help='read --group-source and use the searched crash '
+                         'variables; --input is not read')
     args = ap.parse_args(argv)
     out = Path(args.out)
     if out.exists() and any(out.iterdir()):
         ap.error('--out must be a new or empty directory')
-    df = _load_with_groups(args.input, args.group_source, 'lga', SEGMENT)
-    data = cohort(df, GEOMETRY)
-    jobs = [('leave_one_lga_out', args.seed, data, list(GEOMETRY), None)]
+    if args.crash_search:
+        args.input = args.group_source
+        base = searched_geometry(args.crash_search)
+        df = load_raw(args.group_source, base)
+    else:
+        base = GEOMETRY
+        df = _load_with_groups(args.input, args.group_source, 'lga', SEGMENT)
+    df, geometry = with_threshold(df, base, args.threshold,
+                                  args.beyond_total)
+    data = cohort(df, geometry)
+    jobs = [('leave_one_lga_out', args.seed, data, geometry, None)]
     for i in range(args.repeats):
         for scheme in ('random', 'lga_grouped'):
-            jobs.append((scheme, args.seed + i, data, list(GEOMETRY),
-                         args.folds))
+            jobs.append((scheme, args.seed + i, data, geometry, args.folds))
     # One thread per worker: the processes already use the cores.
     for var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[var] = '1'
@@ -229,8 +293,12 @@ def main(argv=None):
         'input': args.input, 'input_sha256': pv.file_sha256(args.input),
         'group_source': args.group_source,
         'group_source_sha256': pv.file_sha256(args.group_source),
-        'rows': int(len(data)), 'geometry': list(GEOMETRY),
-        'hb_feature': HB_FEATURE, 'hb_exposure': 'segment length (km)',
+        'rows': int(len(data)), 'geometry': geometry,
+        'crash_search': args.crash_search,
+        'crash_search_sha256': (pv.file_sha256(args.crash_search)
+                                if args.crash_search else None),
+        'threshold': args.threshold, 'beyond_total': args.beyond_total,
+        'hb_feature': THRESHOLDS[args.threshold], 'hb_exposure': 'segment length (km)',
         'crash_exposure': CRASH_EXPOSURE, 'arms': ARMS,
         'folds': args.folds, 'repeats': args.repeats, 'seed': args.seed,
         'failed_splits': failed,

@@ -84,3 +84,91 @@ def test_grouped_folds_keep_each_region_whole():
     folds = fa.grouped_folds(df, 'lga', 3, 1)
     merged = df.merge(folds, on='segment_id')
     assert (merged.groupby('lga')['fold'].nunique() == 1).all()
+
+
+def with_tiers(df, seed=1):
+    """Add a rare-event rate that is unrelated to crashes, and one that is."""
+    rng = np.random.default_rng(seed)
+    df = df.copy()
+    df['log1p_critical_per_km'] = df['log1p_hb_per_km']
+    df['log1p_hb_per_km'] = np.abs(rng.normal(2, 1, len(df)))
+    df['log1p_extreme_per_km'] = np.abs(rng.normal(2, 1, len(df)))
+    return df
+
+
+def threshold_gain(df, name, beyond_total=False):
+    data, geom = fa.with_threshold(df, GEOM, name, beyond_total)
+    pred = fa.run_split(data, geom, fa.random_folds(data, 5, 42))
+    return fa.contrasts(pred).set_index('contrast')['mean_gain']['H1-G1']
+
+
+def test_threshold_selects_the_rate_that_enters_the_hb_arms():
+    df = with_tiers(make(gamma=0.5))
+    assert threshold_gain(df, 'critical') > 0.02
+    assert abs(threshold_gain(df, 'total')) < 0.005
+    assert abs(threshold_gain(df, 'extreme')) < 0.005
+
+
+def test_total_threshold_leaves_the_published_arms_unchanged():
+    df = with_tiers(make(400))
+    data, geom = fa.with_threshold(df, GEOM, 'total')
+    assert geom == GEOM
+    pd.testing.assert_frame_equal(data, df)
+
+
+def test_beyond_total_puts_the_total_in_every_arm():
+    """A tier that copies the total has nothing left to add beyond it."""
+    df = with_tiers(make(gamma=0.5))
+    df['log1p_hb_per_km'] = (df['log1p_critical_per_km']
+                             + np.random.default_rng(3).normal(0, .01, len(df)))
+    assert threshold_gain(df, 'critical') > 0.02
+    assert abs(threshold_gain(df, 'critical', beyond_total=True)) < 0.005
+    with pytest.raises(ValueError, match='total'):
+        fa.with_threshold(df, GEOM, 'total', beyond_total=True)
+
+
+def test_unknown_or_missing_threshold_is_refused():
+    with pytest.raises(ValueError, match='threshold'):
+        fa.with_threshold(make(50), GEOM, 'severe')
+    with pytest.raises(KeyError, match='log1p_candidate_per_km'):
+        fa.with_threshold(make(50), GEOM, 'candidate')
+
+
+def search_table():
+    return pd.DataFrame({
+        'response': ['ObsCrashes', 'ObsCrashes', 'ObsCrashes', 'HB_Total'],
+        'features': ['AADT SL', 'AADT IP', 'AADT NL', 'SL NL'],
+        'penalised_bic': [120.0, 110.0, 90.0, 10.0],
+        'status': ['ACCEPT', 'ACCEPT', 'REJECT', 'ACCEPT']})
+
+
+def test_searched_geometry_is_the_best_accepted_crash_model(tmp_path):
+    path = tmp_path / 'searches.csv'
+    search_table().to_csv(path, index=False)
+    assert fa.searched_geometry(path) == ['AADT', 'IP']
+
+
+def test_searched_geometry_refuses_a_search_with_no_accepted_model(tmp_path):
+    path = tmp_path / 'searches.csv'
+    table = search_table()
+    table['status'] = 'REJECT'
+    table.to_csv(path, index=False)
+    with pytest.raises(ValueError, match='accepted'):
+        fa.searched_geometry(path)
+
+
+def test_raw_table_is_prepared_with_the_searched_geometry(tmp_path):
+    """Uncovered rows stay missing, and the searched columns are carried."""
+    raw = pd.DataFrame({
+        'segment_id': ['a', 'b', 'c'], 'lga': ['X', 'Y', None],
+        'seg_len_km': [1.0, 2.0, 1.0], 'ObsCrashes': [1, 0, 2],
+        'HB_Total': [3, 0, 0], 'hb_candidate': [2, 0, 0],
+        'hb_critical': [1, 0, 0], 'hb_extreme': [0, 0, 0],
+        'AADT': [1.0, 2.0, 3.0], 'NL': [2.0, 2.0, 4.0]})
+    path = tmp_path / 'raw.csv'
+    raw.to_csv(path, index=False)
+    df = fa.load_raw(path, ['AADT', 'NL'])
+    assert list(df['NL']) == [2.0, 2.0, 4.0]
+    assert list(df['lga'][:2]) == ['X', 'Y']
+    assert df['log1p_critical_per_km'].isna().tolist() == [False, False, True]
+    assert len(fa.cohort(df, ['AADT', 'NL'])) == 2

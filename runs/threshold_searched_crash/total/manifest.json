@@ -1,0 +1,50 @@
+{
+  "input": "near_miss_hb_ecf_year.csv",
+  "input_sha256": "9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8",
+  "group_source": "near_miss_hb_ecf_year.csv",
+  "group_source_sha256": "9f7d7f4963a389877a068fef21998a82c0e2ff4a83997f5d305dfc23593418a8",
+  "rows": 7147,
+  "geometry": [
+    "AADT",
+    "SL",
+    "DEL_P",
+    "IP",
+    "PSDS1T24",
+    "RSPSDL5",
+    "RSDSDG10",
+    "RSDSO",
+    "RSPSDL1",
+    "RSDSDL5"
+  ],
+  "crash_search": "runs/threshold_search/searches.csv",
+  "crash_search_sha256": "1ffe597d4d29e4be3c3ab5d76f37d79f7ac71ce73f506976bd2f1ce46266bdb0",
+  "threshold": "total",
+  "beyond_total": false,
+  "hb_feature": "log1p_hb_per_km",
+  "hb_exposure": "segment length (km)",
+  "crash_exposure": "crash_exposure",
+  "arms": {
+    "G0": [
+      "fixed",
+      false
+    ],
+    "G1": [
+      "free",
+      false
+    ],
+    "H0": [
+      "fixed",
+      true
+    ],
+    "H1": [
+      "free",
+      true
+    ]
+  },
+  "folds": 5,
+  "repeats": 0,
+  "seed": 42,
+  "failed_splits": [],
+  "stabilized_fits": 12,
+  "total_fits": 44
+}
