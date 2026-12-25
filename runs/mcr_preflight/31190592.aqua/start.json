@@ -1,0 +1,11 @@
+{
+  "status": "PASS_VERSION_AND_WHEEL",
+  "package": "metacountregressor",
+  "installed_version": "1.0.231",
+  "python": "3.12.14 (main, Sep  2 2026, 23:27:36) [GCC 15.3.0]",
+  "distribution_location": "/tmp/pbs.31190592.aqua/mcr_preflight.nWCQQx/env/lib/python3.12/site-packages",
+  "expected_version": "1.0.231",
+  "module_path": "/tmp/pbs.31190592.aqua/mcr_preflight.nWCQQx/env/lib/python3.12/site-packages/metacountregressor/__init__.py",
+  "wheel": "metacountregressor-1.0.231-py3-none-any.whl",
+  "wheel_sha256": "f7ef9fc87e34229906ae7cbec846bf040cd4ed55887c02f75daf0f94ddec9af8"
+}

@@ -44,7 +44,7 @@ PASS only if source SHA256, Git commit, exact installed wheel, cohort membership
 
 ## Status, 25 December 2026
 
-All runs below are local. Nothing here was run on the HPC.
+All runs below are local except the release preflight, which passed on Aqua (job 31190592, 25 December 2026).
 
 ### New finding: the predicted-HB gain is an exposure correction
 The predicted-HB count contains segment length, and the crash models fix the length coefficient at 1 (estimated: 0.52). `hb_search/predicted_hb_control.py` reproduces the published full-year encompassing test exactly (LR 70.43, delta BIC -61.14) and then frees length:
@@ -78,13 +78,13 @@ Grouped seed 63 failed the stability gate, as in PR #16. The clipped fallback wa
 | Sensitivity: fleet mix, coverage propensity, tiers, horizon | NOT_RUN | zero-HB and short segments: see PR #16 diagnostics |
 | HB exposure from measured travel | BLOCKED | no fleet denominator in the prepared table; segment length used |
 | Fail-closed version, wheel hash, start/end check | PASS | `scripts/verify_mcr_release.py`; the committed version had a placeholder PyPI host and could never reach the index |
-| Isolated environment on the HPC | NOT_RUN | `run_mcr_preflight.pbs` is written and syntax-checked only |
+| Isolated environment on the HPC | PASS | `run_mcr_preflight.pbs`, Aqua job 31190592, exit 0: wheel 1.0.231 verified at start and end, RP API test passed, all six SD-recovery cells accepted |
 | RP API on the clean 1.0.231 wheel | PASS | `hb_search.test_hb_proxy_rp_contract`, local |
 | Zero/nonzero SD recovery, 200/500/1000 draws, 5 seeds | PASS | `runs/rp_recovery`, one independent normal RP, n = 2000 |
 | Recovery with a correlated RP block | NOT_RUN | |
 | Bootstrap for variance components | NOT_RUN | chi-bar-square reference in `rp_boundary.py` is used instead |
 | Five-seed structure searches | NOT_RUN | HPC |
-| Receipts name the code that ran | PASS for new tables; the `mcr_provenance.py` change is not in this PR | `_metacount_source.py` runs a local checkout ahead of the wheel; receipts written on the PC before today do not record this and cannot be corrected without a rerun |
+| Receipts name the code that ran | PASS for new tables | `_metacount_source.py` runs a local checkout ahead of the wheel; receipts written on the PC before today do not record this and cannot be corrected without a rerun |
 | Copula dependence with length free | PASS | `runs/copula_exposure_check`; it survives. On covered segments the one-month Kimeldorf LR is 176.9 (fixed) and 264.3 (free), against 673.4 published on all segments |
 | Severity-tier copulas, overlap, proportionality, spec transfer with length free and covered rows only | NOT_RUN | stated as a limitation |
 | Manuscript corrections | DRAFTED, not in this PR | predicted and observed HB separated; votes removed; counts reconciled; cross-K null stated; EB called retrospective; intervention schedule withdrawn; notation and bilevel program in Supplement S1 |
