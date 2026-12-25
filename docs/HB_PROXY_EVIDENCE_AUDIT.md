@@ -41,3 +41,52 @@ The existing `mcr_latest.sh` upgrades a shared Conda environment and permits `UN
 
 ## Evidence gates
 PASS only if source SHA256, Git commit, exact installed wheel, cohort membership, offsets, seeds, fold IDs, convergence, significance and held-out metrics are archived. Mark each test PASS/FAIL/BLOCKED/NOT_RUN. No manuscript claim should be upgraded based on a queued job, passing syntax check or in-sample likelihood improvement.
+
+## Status, 25 December 2026
+
+All runs below are local. Nothing here was run on the HPC.
+
+### New finding: the predicted-HB gain is an exposure correction
+The predicted-HB count contains segment length, and the crash models fix the length coefficient at 1 (estimated: 0.52). `hb_search/predicted_hb_control.py` reproduces the published full-year encompassing test exactly (LR 70.43, delta BIC -61.14) and then frees length:
+
+| Term added | LR | delta BIC | Leave-one-LGA-out delta LL per LGA |
+|---|---|---|---|
+| Predicted HB, length fixed at 1 | 70.4 | -61.1 | +56.8 (11/11) |
+| Free length only, no HB | 2021.9 | -2012.6 | +63.1 (11/11) |
+| Predicted HB, length free | 3.2 (p = 0.07) | +6.1 | -0.8 (4/11) |
+
+The published transfer figure (+61.5, 9/11) comes from the one-month table and the MCR fits; the statsmodels refit gives +56.4 on that table (11/11) and -0.002 (7/11) with length free. On the one-month table the in-sample LR with length free is 13.9 (delta BIC -4.6), so a small in-sample term remains there with no held-out gain.
+
+### Matched four-arm experiment (7,147 covered segments)
+Held-out log-score gain per segment, `runs/proxy_four_arm`:
+
+| Contrast | Random 5-fold (30 repeats) | LGA-grouped (29 of 30 completed) | Leave-one-LGA-out | 95% interval, resampling LGAs |
+|---|---|---|---|---|
+| H0-G0 | +0.0005 (27 positive) | -0.0017 (0) | -0.0017 (4/11) | -0.0047 to +0.0007 |
+| H1-G1 | +0.0024 (30) | +0.0023 (27) | +0.0021 (9/11) | -0.0042 to +0.0067 |
+| G1-G0 | +0.0945 (30) | +0.0976 (29) | +0.0971 (11/11) | +0.0674 to +0.1356 |
+
+Grouped seed 63 failed the stability gate, as in PR #16. The clipped fallback was used in 168 of 1,224 fits, all in the region-held-out schemes.
+
+### Checklist
+| Item | Status | Evidence |
+|---|---|---|
+| Four arms on one cohort and identical folds | PASS | `hb_search/proxy_four_arm.py`; H1-G0 is refused in code |
+| Paired uncertainty, per-LGA results | PASS | table above; `leave_one_lga_out.csv` |
+| Search and imputation inside training folds | NOT_RUN | geometry fixed in advance from a full-data search; only scaling is train-only |
+| Calibration and hotspot capture for the four arms | NOT_RUN | |
+| Sensitivity: fleet mix, coverage propensity, tiers, horizon | NOT_RUN | zero-HB and short segments: see PR #16 diagnostics |
+| HB exposure from measured travel | BLOCKED | no fleet denominator in the prepared table; segment length used |
+| Fail-closed version, wheel hash, start/end check | PASS | `scripts/verify_mcr_release.py`; the committed version had a placeholder PyPI host and could never reach the index |
+| Isolated environment on the HPC | NOT_RUN | `run_mcr_preflight.pbs` is written and syntax-checked only |
+| RP API on the clean 1.0.231 wheel | PASS | `hb_search.test_hb_proxy_rp_contract`, local |
+| Zero/nonzero SD recovery, 200/500/1000 draws, 5 seeds | PASS | `runs/rp_recovery`, one independent normal RP, n = 2000 |
+| Recovery with a correlated RP block | NOT_RUN | |
+| Bootstrap for variance components | NOT_RUN | chi-bar-square reference in `rp_boundary.py` is used instead |
+| Five-seed structure searches | NOT_RUN | HPC |
+| Receipts name the code that ran | PASS for new tables; the `mcr_provenance.py` change is not in this PR | `_metacount_source.py` runs a local checkout ahead of the wheel; receipts written on the PC before today do not record this and cannot be corrected without a rerun |
+| Copula dependence with length free | PASS | `runs/copula_exposure_check`; it survives. On covered segments the one-month Kimeldorf LR is 176.9 (fixed) and 264.3 (free), against 673.4 published on all segments |
+| Severity-tier copulas, overlap, proportionality, spec transfer with length free and covered rows only | NOT_RUN | stated as a limitation |
+| Manuscript corrections | DRAFTED, not in this PR | predicted and observed HB separated; votes removed; counts reconciled; cross-K null stated; EB called retrospective; intervention schedule withdrawn; notation and bilevel program in Supplement S1 |
+
+`mcr_latest.sh` still installs its pin (1.0.227) into the shared environment and still accepts `MCR_ALLOW_UNVERIFIED=1`; the production PBS jobs were not changed.
