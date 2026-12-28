@@ -1,0 +1,14 @@
+#!/bin/bash -l
+#PBS -N hb_de_multiseed
+#PBS -l select=1:ncpus=4:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+: "${HB_DATA:?Set HB_DATA to the canonical cohort CSV}"
+: "${HB_OUT:?Set HB_OUT to a new empty output directory}"
+# Activate an immutable, verified environment BEFORE submitting this job.
+python -m hb_search.report_multiseed_de --data "$HB_DATA" --out-dir "$HB_OUT" \
+  --seeds "${HB_SEEDS:-42,43,44,45,46}" \
+  --maxiter "${HB_MAXITER:-60}" --popsize "${HB_POPSIZE:-15}" \
+  --p-threshold "${HB_P_THRESHOLD:-0.05}"
