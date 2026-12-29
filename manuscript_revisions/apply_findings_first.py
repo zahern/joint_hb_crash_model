@@ -45,7 +45,7 @@ for old, new in replacements.items():
     if text.count(old) != 1:
         raise SystemExit(f'Expected one occurrence of {old!r}; no changes written')
     text = text.replace(old, new)
-# Replace the three overclaims when present; the latest local source already has corrected claims.
+# Replace the three overclaims when present; the latest local source already avoids them.
 for old, new in claims.items():
     if old in text:
         if text.count(old) != 1:
