@@ -1,6 +1,6 @@
 # Findings-first manuscript editing
 
-The original GitHub `preprint_main.tex` is older than the supplied `preprint_main 3.pdf`. The replacement abstract and guarded editing script target the **current accessible main-branch TeX**. Run `python manuscript_revisions/apply_findings_first.py` on this branch, inspect the diff and compile. The script refuses to modify a newer or structurally different abstract. Do not apply it blindly to a later local manuscript.
+The original GitHub `preprint_main.tex` is older than the supplied `preprint_main 3.pdf`. The replacement abstract and guarded editing script target the **current accessible main-branch TeX**. The workflow applies the script on push, and commit `41fa6f5` contains the applied edits. The script is idempotent: when the new abstract and headings are already present it reports that state and exits 0; otherwise it refuses to modify an unexpected abstract. Re-run it only on source with the expected original abstract, and do not apply it blindly to a later local manuscript.
 
 ## Required additional editorial pass
 - Results: remove numerical repetition after Tables 7-10 and 14-18; lead with exposure sensitivity, severity-specific incremental HB and residual dependence, each followed by its table citation.

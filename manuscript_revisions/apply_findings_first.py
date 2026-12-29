@@ -10,31 +10,37 @@ path = root / 'preprint_main.tex'
 with path.open('r', encoding='utf-8', newline='') as handle:
     text = handle.read()
 backup = root / 'preprint_main.before_findings_first.tex'
-if backup.exists():
-    raise SystemExit('Backup exists: refuse to overwrite; inspect the existing revision')
 abstract = (root / 'manuscript_revisions/findings_first_abstract.tex').read_text(encoding='utf-8').strip()
-pattern = r'(?<=\\noindent )[^\r\n]*?(?=\r?\n\s*% ---------- Introduction ----------)'
-# Match the original abstract paragraph without touching surrounding line endings.
-match = re.search(pattern, text, re.S)
-if not match or 'Hard braking passes the information tests' not in match.group(0):
-    raise SystemExit('Expected original abstract not found; no changes written')
-text = text[:match.start()] + abstract + text[match.end():]
 replacements = {
     r'\subsection{Can hard braking predict crashes?}': r'\subsection{Incremental Predictive Contribution of Hard Braking}',
     r'\subsection{Does the relationship transfer geographically?}': r'\subsection{Geographic Transferability of Crash-Risk Predictions}',
     r'\subsection{Is hard braking structurally equivalent to crashes?}': r'\subsection{Structural Differences Between Hard-Braking and Crash Models}',
     r'\subsection{Proxy verdict}': r'\subsection{Synthesis of Surrogate Validity Evidence}',
 }
-for old, new in replacements.items():
-    if text.count(old) != 1:
-        raise SystemExit(f'Expected one occurrence of {old!r}; no changes written')
-    text = text.replace(old, new)
-# Replace the two most consequential overclaims without changing numerical tables.
 claims = {
     'Hard braking adds information to a crash model that geometry and traffic alone do not provide.': 'The contribution of hard braking depends on whether the predictor is observed directly or generated from geometry, and on the treatment of crash exposure.',
     'Hard braking transfers; the calibrated crash model does not.': 'Geographic transfer varies by response, model specification and exposure treatment.',
     'This indicates that the hard-braking signal captures crash-relevant information beyond what the final specification alone explains, providing evidence for hard braking as a crash surrogate.': 'This in-sample result concerns a geometry-predicted braking term and does not establish incremental information from observed braking or validate it as a crash surrogate.',
 }
+if (abstract in text
+        and all(new in text for new in replacements.values())
+        and all(old not in text for old in replacements)
+        and all(old not in text for old in claims)):
+    print('preprint_main.tex already has the findings-first edits; no changes written')
+    raise SystemExit(0)
+if backup.exists():
+    raise SystemExit('Backup exists: refuse to overwrite; inspect the existing revision')
+pattern = r'(?<=\\noindent )[^\r\n]*?(?=\r?\n\s*% ---------- Introduction ----------)'
+# Match the original abstract paragraph without touching surrounding line endings.
+match = re.search(pattern, text, re.S)
+if not match or 'Hard braking passes the information tests' not in match.group(0):
+    raise SystemExit('Expected original abstract not found; no changes written')
+text = text[:match.start()] + abstract + text[match.end():]
+for old, new in replacements.items():
+    if text.count(old) != 1:
+        raise SystemExit(f'Expected one occurrence of {old!r}; no changes written')
+    text = text.replace(old, new)
+# Replace the two most consequential overclaims without changing numerical tables.
 for old, new in claims.items():
     if text.count(old) != 1:
         raise SystemExit(f'Expected one occurrence of claim: {old[:50]}')
