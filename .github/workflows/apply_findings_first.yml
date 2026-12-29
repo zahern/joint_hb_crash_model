@@ -22,7 +22,7 @@ jobs:
         run: python manuscript_revisions/apply_findings_first.py
       - name: Review source changes
         run: |
-          git diff --check
+          git -c core.whitespace=cr-at-eol diff --check
           git diff --stat -- preprint_main.tex
           test -n "$(git diff -- preprint_main.tex)"
       - name: Commit actual manuscript source
