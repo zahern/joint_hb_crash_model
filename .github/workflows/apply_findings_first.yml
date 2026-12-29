@@ -1,0 +1,34 @@
+name: Apply findings-first manuscript revision
+on:
+  push:
+    branches: [edit/findings-first-manuscript-prose]
+    paths:
+      - '.github/workflows/apply_findings_first.yml'
+      - 'manuscript_revisions/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Apply guarded manuscript edits
+        run: python manuscript_revisions/apply_findings_first.py
+      - name: Review source changes
+        run: |
+          git diff --check
+          git diff --stat -- preprint_main.tex
+          test -n "$(git diff -- preprint_main.tex)"
+      - name: Commit actual manuscript source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add preprint_main.tex
+          git commit -m 'docs: apply findings-first revision to preprint manuscript'
+          git push
