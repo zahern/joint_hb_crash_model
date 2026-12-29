@@ -45,6 +45,15 @@ On PBS, export `HB_DATA`, `HB_OUT`, `MCR_EXPECTED_VERSION` and `MCR_EXPECTED_SHA
 
 The command exits 0 only when every requested seed is `ACCEPT`. Any `REJECT` or `FAILED` seed exits 1, but all other seeds still run and `seed_summary.csv`, the plots and `manifest.json` are still written. Failed seeds are not saved under `parts/`, so rerunning with the same output directory and settings retries them. Saved seeds (including `REJECT`) are loaded as-is. The settings hash covers the data SHA-256, covered-row count, candidate list, engine source/version, maxiter, popsize, p-threshold and penalty; parts saved under other settings make resume raise an error. Seeds and responses are not in the hash: saved parts for the requested response and seed are reused, extra saved seeds are ignored, and new seeds are run. An output directory with unrelated files is refused, and a missing code file fails the manifest instead of shortening the hash list. When `MCR_START_RECEIPT` is set, the report requires a passing wheel receipt whose version and SHA-256 match the expected values and the imported wheel, and refuses a source checkout.
 
+## Recorded full run
+
+The full default-settings PBS run (job `31263100.aqua`) ran from a clean checkout of commit `75dd654` into `runs/de_multiseed` on 2026-12-29. It used the PBS defaults with no overrides: seeds `42,43,44,45,46`, `maxiter=80`, `popsize=20`, `workers=4`, and responses `HB_Total` and `ObsCrashes`. The job exited 0 in 00:32:09 wall time.
+
+- All 10 runs were `ACCEPT` on 7,147 covered segments (30 candidates, 10,780 rows total); 0 runs were rejected or failed, and all 10 converged.
+- `HB_Total`: all five seeds selected the same 13 covariates and penalised BIC 101151.689. `ObsCrashes`: all five seeds selected the same 10 covariates and penalised BIC 22574.240.
+- Settings hash `243c65121db53658`. The 10 result rows match the archived five-seed run in `runs/threshold_search` (job `31191878`), which also searched `hb_critical` and used 8 workers.
+- The start and end receipts in `runs/de_multiseed/receipts/31263100.aqua/` are identical and both record `PASS_VERSION_AND_WHEEL` for metacountregressor 1.0.231 with wheel SHA-256 `f7ef9fc87e34229906ae7cbec846bf040cd4ed55887c02f75daf0f94ddec9af8`.
+
 ## Limits
 
 - In-sample search stability only; not held-out validation, not a random-parameter search, and no zero-inflated models.
