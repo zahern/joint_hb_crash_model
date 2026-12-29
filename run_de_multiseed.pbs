@@ -1,0 +1,65 @@
+#!/bin/bash -l
+#PBS -N hb_de_multiseed
+#PBS -l select=1:ncpus=4:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -r n
+# Multi-seed convergence report for the hard-braking total and crash searches
+# (hb_search/report_multiseed_de.py): covered segments only, production 0.10
+# threshold, reusing hb_search.threshold_search. It writes only under HB_OUT
+# and replaces no published result.
+#
+# metacountregressor goes into an environment for this job only, as in
+# run_threshold_search.pbs; the shared conda env is read but never upgraded.
+#
+#   qsub -P FPAXJW8067 -v HB_DATA=$PWD/data_bundle/near_miss_hb_ecf_year.csv,HB_OUT=$PWD/runs/de_multiseed,MCR_EXPECTED_VERSION=1.0.231,MCR_EXPECTED_SHA256=f7ef9fc87e34229906ae7cbec846bf040cd4ed55887c02f75daf0f94ddec9af8 run_de_multiseed.pbs
+#
+# Finished seeds are saved one by one under HB_OUT/parts. If the job is killed,
+# submit the same command again with the same HB_OUT and settings to resume.
+# The report exits nonzero if any seed is REJECT or FAILED; the closing wheel
+# check still runs.
+
+PROJ_DIR="${PROJ_DIR:-/mnt/hpccs01/home/ahernz/test_runs_tours/demand_/paper/Unofficial_Transportation_Research_Board__TRB__LaTeX_template}"
+module purge
+module load Anaconda3/2024.02-1
+conda activate zigenv
+module unload Anaconda3
+set -euo pipefail
+cd "$PROJ_DIR"
+: "${HB_DATA:?Set HB_DATA to the canonical cohort CSV}"
+: "${HB_OUT:?Set HB_OUT to the output directory}"
+: "${MCR_EXPECTED_VERSION:?Set MCR_EXPECTED_VERSION}"
+: "${MCR_EXPECTED_SHA256:?Set MCR_EXPECTED_SHA256}"
+export MCR_EXPECTED_VERSION MCR_EXPECTED_SHA256
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/hb_de_multiseed.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+OUT="$HB_OUT"
+RECEIPTS="$OUT/receipts/${PBS_JOBID:-manual_$(date +%Y%m%d_%H%M%S)}"
+mkdir -p "$RECEIPTS"
+# No source checkout may replace the wheel (_metacount_source.py).
+export METACOUNT_SOURCE="$WORK/no_checkout"
+unset PYTHONPATH
+export JAX_PLATFORMS=cpu PYTHONIOENCODING=utf-8
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+python -m venv --system-site-packages "$WORK/env"
+PY="$WORK/env/bin/python"
+"$PY" -m pip download --quiet --no-deps --only-binary=:all: \
+    --dest "$WORK/wheel" "metacountregressor==$MCR_EXPECTED_VERSION"
+WHEEL="$(ls "$WORK"/wheel/metacountregressor-*.whl)"
+"$PY" -m pip install --quiet --no-deps --ignore-installed "$WHEEL"
+"$PY" scripts/verify_mcr_release.py --receipt "$RECEIPTS/start.json" --wheel "$WHEEL"
+"$PY" -m pip freeze > "$RECEIPTS/pip_freeze.txt"
+export MCR_START_RECEIPT="$RECEIPTS/start.json"
+
+# A REJECT or FAILED seed must not skip the closing package check.
+RC=0
+"$PY" -u -m hb_search.report_multiseed_de --data "$HB_DATA" --out-dir "$OUT" \
+    --seeds "${HB_SEEDS:-42,43,44,45,46}" \
+    --maxiter "${HB_MAXITER:-80}" --popsize "${HB_POPSIZE:-20}" \
+    --workers "${HB_WORKERS:-4}" || RC=$?
+"$PY" scripts/verify_mcr_release.py --receipt "$RECEIPTS/end.json" --wheel "$WHEEL" \
+    --same-as "$RECEIPTS/start.json"
+echo "DE multi-seed report exit=$RC; results in $OUT"
+exit "$RC"
