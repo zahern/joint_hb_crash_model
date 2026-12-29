@@ -26,7 +26,7 @@
 \begin{doublespacing}
 \begin{linenumbers}
 
-\noindent Hard braking passes the information tests and fails the structural-equivalence tests: it carries crash-relevant information about crashes without sharing the data-generating mechanism that produces them. Whether telematics-derived hard-braking events can stand in for crash records is usually argued from correlation; this paper asks the sharper question, whether hard-braking counts and crash counts pass the tests a valid surrogate must pass. Using 10{,}780 road segments in South East Queensland, 30 road-and-traffic variables, 1.4 million severity-stratified hard-braking events in the one-month modelling extract and 14.1 million matched events over fifteen months, both responses are modelled by Negative Binomial count regression and the pair is put through five surrogate-validity tests: feature overlap, coefficient proportionality against a placebo calibration, specification transfer, a Davidson--MacKinnon encompassing test, and bivariate-copula dependence, supplemented by severity-category decomposition, latent-risk correlation, cross-region transferability and a network cross-$K$ location test. The tests disagree, and the disagreement is the finding. Hard braking carries crash-relevant information beyond geometry: it improves the crash model (encompassing LR $=70.4$, $p<0.001$; $\Delta$BIC $\approx-61$; mean $\Delta$LL $=+61.5$ in 9 of 11 local government areas), survives at the severity-category level, and shares a weak but real latent-risk correlation (partial $\rho=0.147$). It fails the structural tests: feature overlap is low (Jaccard $=0.27$), full-model proportionality is moderate ($r=0.69$, $R^2_{\text{prop}}=0.48$), specifications transfer at a penalty (+66.9 and +125.7 BIC), the aggregate copula is null, and the searched specification's near-unit correlation ($r=0.999$) is reproduced by a placebo built from exposure and geometry alone. Hard-braking telematics contains crash-relevant information and improves crash-risk screening, but it does not share the structural model that generates crashes, and should complement rather than replace conventional crash-frequency models.
+\noindent Hard-braking events have been proposed as a continuously observed alternative to sparse crash records for road-safety assessment. Their usefulness depends on whether they contribute independent information about crash risk and whether that information transfers across road environments. This study evaluates road-segment hard-braking and police-reported crash counts in Queensland using independently searched Negative Binomial specifications, exposure-controlled predictive comparisons, geographic transfer tests, structural diagnostics and joint-dependence models. A residual association is identified after accounting for observed road and traffic characteristics. However, the responses select different explanatory structures, and their specifications are not interchangeable. Improvements obtained by adding geometry-predicted braking are largely explained by the imposed crash-exposure specification. Observed braking provides limited incremental predictive information, although stricter severity thresholds offer modest gains in some regional comparisons. Joint count models identify residual dependence without establishing structural or predictive equivalence. Hard braking is therefore supported as a complementary screening indicator rather than a replacement for crash-frequency models. Its contribution is conditional on event severity, exposure measurement and geographic context.
 
 
 % ---------- Introduction ----------
@@ -184,9 +184,9 @@ Specifications were selected by the same automated procedure for both responses,
 
 The evidence is reported in the order the verdict requires. \Cref{sec:predict} asks whether hard braking predicts crashes and answers yes: the predicted hard-braking count improves the crash model (LR $=70.4$, $p<0.001$; $\Delta$BIC $\approx-61$). \Cref{sec:transfer-geo} asks whether that relationship survives a change of region, and it does (9 of 11 local government areas, mean $\Delta$LL $=+61.5$). \Cref{sec:structure} then asks the harder question---whether the two responses are the same phenomenon---and answers no on three independent counts. \Cref{sec:dependence} reports the dependence that survives---null in the pooled test, decisive within every severity tier---\Cref{sec:crossk-results} the spatial test, and \Cref{sec:verdict} weighs the battery.
 
-\subsection{Can hard braking predict crashes?}\label{sec:predict}
+\subsection{Incremental Predictive Contribution of Hard Braking}\label{sec:predict}
 
-Hard braking adds information to a crash model that geometry and traffic alone do not provide. The encompassing test is the sharpest statement of that: adding the model-predicted hard-braking count to the crash specification raises the log-likelihood by enough to cut BIC by $\approx$61 units (LR $=70.4$, $df=1$, $p<0.001$), and the added term is itself significant. The rest of this subsection establishes the two models that test rests on.
+The contribution of hard braking depends on whether the predictor is observed directly or generated from geometry, and on the treatment of crash exposure. The encompassing test is the sharpest statement of that: adding the model-predicted hard-braking count to the crash specification raises the log-likelihood by enough to cut BIC by $\approx$61 units (LR $=70.4$, $df=1$, $p<0.001$), and the added term is itself significant. The rest of this subsection establishes the two models that test rests on.
 
 \subsubsection{Model adequacy}\label{sec:specs}
 
@@ -232,7 +232,7 @@ The consolidated \cref{tab:master_models} reports all three transferability desi
 
 The Davidson--MacKinnon encompassing test asks whether the predicted hard-braking count, taken from the final hard-braking specification, adds explanatory power to the crash predictors. The unrestricted model (crashes $\sim$ final-spec geometry $+$ predicted HB, LL$=-16{,}671$, BIC$=33{,}463$) is compared to the restricted model (crashes $\sim$ final-spec geometry alone, LL$=-16{,}706$, BIC$=33{,}524$) via a likelihood-ratio test.
 
-The LR test is highly significant (LR$=70.4$, $df=1$, $p<0.001$; $\Delta$BIC$=-61.1$), and the predicted-HB term enters the crash model significantly. This indicates that the hard-braking signal captures crash-relevant information beyond what the final specification alone explains, providing evidence for hard braking as a crash surrogate.
+The LR test is highly significant (LR$=70.4$, $df=1$, $p<0.001$; $\Delta$BIC$=-61.1$), and the predicted-HB term enters the crash model significantly. This in-sample result concerns a geometry-predicted braking term and does not establish incremental information from observed braking or validate it as a crash surrogate.
 
 \textbf{Why the magnitude matters.} Sixty-one BIC units on one degree of freedom is decisive by any conventional reading---a ten-unit difference is already treated as very strong---and the added term is a \emph{predicted} count built from geometry, so the gain is not a relabelling of the covariates already in the model. The operational reading is narrow but strong: a crash model that already conditions on 30 road and traffic variables is still measurably better when told how hard vehicles brake on that segment. That is the case for telematics as an input to screening; it is not the case for replacing crash records.
 
@@ -240,9 +240,9 @@ The LR test is highly significant (LR$=70.4$, $df=1$, $p<0.001$; $\Delta$BIC$=-6
 
 \FloatBarrier
 
-\subsection{Does the relationship transfer geographically?}\label{sec:transfer-geo}
+\subsection{Geographic Transferability of Crash-Risk Predictions}\label{sec:transfer-geo}
 
-A signal that only works in the region it was estimated on cannot serve as a screening instrument. Hard braking transfers; the calibrated crash model does not.
+A signal that only works in the region it was estimated on cannot serve as a screening instrument. Geographic transfer varies by response, model specification and exposure treatment.
 
 Leave-one-LGA-out spatial transferability of the crash specification is poor (mean transfer index TI $=-2.116$): the crash model is region-specific. Yet substituting the hard-braking signal improves out-of-sample crash log-likelihood in 9 of 11 LGAs (mean $\Delta$LL $=+61.5$)---the hard-braking proxy travels across regions better than the crash model it augments.
 
@@ -252,7 +252,7 @@ Leave-one-LGA-out spatial transferability of the crash specification is poor (me
 
 \FloatBarrier
 
-\subsection{Is hard braking structurally equivalent to crashes?}\label{sec:structure}
+\subsection{Structural Differences Between Hard-Braking and Crash Models}\label{sec:structure}
 
 Three tests ask whether the two responses are the same phenomenon rather than one carrying information about the other. All three say no.
 
@@ -406,7 +406,7 @@ Because the result depends on how segments are snapped to the graph and on how c
 \input{network_cross_k_sensitivity.tex}
 }{}
 
-\subsection{Proxy verdict}\label{sec:verdict}
+\subsection{Synthesis of Surrogate Validity Evidence}\label{sec:verdict}
 
 \Cref{tab:best_models_summary} consolidates the full model-fit and proxy-validity evidence.
 
