@@ -1,6 +1,8 @@
 # Findings-first manuscript editing
 
-The original GitHub `preprint_main.tex` is older than the supplied `preprint_main 3.pdf`. The replacement abstract and guarded editing script target the **current accessible main-branch TeX**. The workflow applies the script on push, and commit `41fa6f5` contains the applied edits. The script is idempotent: when the new abstract and headings are already present it reports that state and exits 0; otherwise it refuses to modify an unexpected abstract. Re-run it only on source with the expected original abstract, and do not apply it blindly to a later local manuscript.
+`preprint_main.tex` in this branch now matches the latest local manuscript source (825 lines, synced 2026-12-29). The local `main` is two commits ahead of GitHub `main` `49203f5` and has uncommitted manuscript work; the newest source already contains the findings-first abstract, four declarative headings and corrected claims. The PR diff against GitHub `main` therefore carries both the newer local manuscript text and the findings-first edits.
+
+The guarded editing script targets both the older GitHub source and the latest local source. It is idempotent: when the new abstract and headings are already present it reports that state and exits 0; otherwise it accepts either the older or the current original abstract opening, refuses unexpected source, preserves line endings, and writes the original to `preprint_main.before_findings_first.tex.bak`. Re-run it only on source with one of those expected abstract openings, and review the diff before committing.
 
 ## Required additional editorial pass
 - Results: remove numerical repetition after Tables 7-10 and 14-18; lead with exposure sensitivity, severity-specific incremental HB and residual dependence, each followed by its table citation.
@@ -12,4 +14,4 @@ The original GitHub `preprint_main.tex` is older than the supplied `preprint_mai
 - Run `bash check_build.sh` and visually inspect manuscript and supplement PDFs. No build or empirical rerun is claimed by this patch.
 
 ## Rationale
-The abstract should foreground the finding and its qualification, not duplicate numerical results. The current accessible TeX contains an older copula-null claim and stronger predicted-HB proxy language than the supplied newer PDF. The rewrite therefore uses the supported broad conclusion without copying incompatible old numbers.
+The abstract should foreground the finding and its qualification, not duplicate numerical results. The earlier GitHub TeX contained an older copula-null claim and stronger predicted-HB proxy language; the latest local source already revises several of those claims. The rewrite uses the supported broad conclusion without copying incompatible old numbers.

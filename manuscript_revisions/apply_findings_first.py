@@ -1,6 +1,7 @@
 """Apply bounded prose edits to preprint_main.tex; refuse ambiguous matches.
 Run: python manuscript_revisions/apply_findings_first.py
-Original source is preserved as preprint_main.before_findings_first.tex.
+Original source is preserved as preprint_main.before_findings_first.tex.bak.
+Targets both the older GitHub main source and the latest local source.
 """
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ root = Path(__file__).resolve().parent.parent
 path = root / 'preprint_main.tex'
 with path.open('r', encoding='utf-8', newline='') as handle:
     text = handle.read()
-backup = root / 'preprint_main.before_findings_first.tex'
+backup = root / 'preprint_main.before_findings_first.tex.bak'
 abstract = (root / 'manuscript_revisions/findings_first_abstract.tex').read_text(encoding='utf-8').strip()
 replacements = {
     r'\subsection{Can hard braking predict crashes?}': r'\subsection{Incremental Predictive Contribution of Hard Braking}',
@@ -32,19 +33,24 @@ if backup.exists():
     raise SystemExit('Backup exists: refuse to overwrite; inspect the existing revision')
 pattern = r'(?<=\\noindent )[^\r\n]*?(?=\r?\n\s*% ---------- Introduction ----------)'
 # Match the original abstract paragraph without touching surrounding line endings.
+openings = (
+    'Hard braking shows clear residual dependence with crashes',
+    'Hard braking passes the information tests and fails the structural-equivalence tests:',
+)
 match = re.search(pattern, text, re.S)
-if not match or 'Hard braking passes the information tests' not in match.group(0):
+if not match or not any(anchor in match.group(0) for anchor in openings):
     raise SystemExit('Expected original abstract not found; no changes written')
 text = text[:match.start()] + abstract + text[match.end():]
 for old, new in replacements.items():
     if text.count(old) != 1:
         raise SystemExit(f'Expected one occurrence of {old!r}; no changes written')
     text = text.replace(old, new)
-# Replace the two most consequential overclaims without changing numerical tables.
+# Replace the three overclaims when present; the latest local source already has corrected claims.
 for old, new in claims.items():
-    if text.count(old) != 1:
-        raise SystemExit(f'Expected one occurrence of claim: {old[:50]}')
-    text = text.replace(old, new)
+    if old in text:
+        if text.count(old) != 1:
+            raise SystemExit(f'Ambiguous claim anchor: {old[:50]}')
+        text = text.replace(old, new)
 backup.write_bytes(path.read_bytes())
 with path.open('w', encoding='utf-8', newline='') as handle:
     handle.write(text)
