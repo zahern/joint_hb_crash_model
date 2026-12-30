@@ -1,23 +1,21 @@
 \begin{table}[htbp]
 \centering
-\caption{Synthesis of Evidence: Can Hard-Braking Serve as a Crash Proxy?}\label{tab:synthesis}\small
-\begin{tabular}{lr}
-\hline
-Verdict & Evidence\\
-\hline
-CON & Coefficients NOT proportional: r=0.690, $R^2$ = 0.477\\
-NEUT & Searched common set gives near-unit $r$ (0.999, $R^2$ = 0.997), which a placebo built from exposure and geometry reproduces\\
-CON & Low feature overlap: Jaccard=0.267 (4 of 15 shared)\\
-CON & HB spec degrades on crashes: dBIC=+66.9\\
-PRO & Predicted HB encompasses geometry: LR=70.4, p=0.0000\\
-CON & Weak shared latent risk: partial r=0.147\\
-PRO & Aggregate copula rejects independence: mixture dBIC=$-11{,}753$; joint MLE converges $\times$3; identity holds (gap $0.0$)\\
-PRO & HB category Candidate copula rejects independence (LR=4188.9)\\
-PRO & HB category Critical-Likely copula rejects independence (LR=1629.4)\\
-PRO & HB category Extreme copula rejects independence (LR=101.1)\\
-CON & Poor spatial transferability: mean TI=-2.116 (crash model is region-specific)\\
-PRO & HB proxy transfers crash risk: mean dLL=+61.5 (9/11 LGAs)\\
-\hline
+\caption{Synthesis of Evidence by Category: Findings and Supported Reading}\label{tab:synthesis}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\toprule
+Evidence category & Finding & Supported reading\\
+\midrule
+Predictive increment (geometry-predicted) & LR=70.4 with length fixed at 1; LR=3.2 ($p=0.07$) with length free & Exposure correction, not braking\\
+Geographic transfer (geometry-predicted) & 9/11 LGAs with length fixed; 4/11 (mean $\Delta$LL=$-0.8$) with length free & No transferable HB gain\\
+Predictive increment (observed) & All events: $+0.0021$ per covered segment, 9/11 LGAs, interval includes zero. Critical-Likely: $+0.0058$, 10/11 LGAs, interval excludes zero. Outside South East Queensland the total does better & Small gain; the useful threshold differs by region (exploratory)\\
+Association & Partial $\rho=0.147$; Kimeldorf LR=673.4 (264.3 on covered segments, length free) & Yes, modest\\
+Association (by severity) & Candidate LR=683.9, Critical-Likely 496.2, Extreme 67.2 & Yes at every tier, with no clear gradient; margins of the last two carry a caveat\\
+Structural equivalence & Jaccard=0.267 (4 of 15, condensed); with length free, 0.44 for all events and 0.54 for Critical-Likely & Partly; a common core, not one specification\\
+Structural equivalence & $r=0.690$, $R^2=0.477$; the searched $r=0.999$ is reproduced by a placebo & Only moderately\\
+Structural equivalence & $\Delta$BIC=+66.9 (HB to crash), +125.7 (crash to HB); Critical-Likely with length free, +99.1 and +68.9 & No, at either threshold\\
+Association (spatial) & Network cross-$K$: $p=0.112$ at 1 km, $p=0.230$ overall & Not detected\\
+\bottomrule
 \end{tabular}
-\footnotesize{Score: 6 PRO / 5 CON / 1 NEUTRAL / 0 PENDING (identity holds). Verdict: COMPLEMENTARY SIGNAL: mixed evidence - HB augments crash-risk screening but is not a structural surrogate for crash-count models.}
+
+\footnotesize{Rows share data and margins and are not independent, so they are not counted as votes. The severity-tier, overlap, proportionality and specification-transfer rows use the fixed length offset and code uncovered segments as zero hard braking, except where free length is stated.}
 \end{table}

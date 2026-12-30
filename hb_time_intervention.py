@@ -275,7 +275,7 @@ def simple_figure(prof, path):
     ax2.set_ylabel("Risk (events / 10k GPS pts)")
     ax2.set_title("(b) Risk by day: weekends highest", fontsize=10)
     ax2.grid(True, axis="y", alpha=0.3)
-    fig.suptitle("When is hard-braking risk highest? Deploy patrols/VMS Sat-Sun 09:00-16:00",
+    fig.suptitle("Per-exposure hard-braking risk by hour and weekday",
                  fontsize=11, fontweight="bold")
     fig.tight_layout()
     fig.savefig(path, dpi=170)
