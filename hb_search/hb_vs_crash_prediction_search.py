@@ -705,7 +705,8 @@ def _write_encompassing_tex(lr_stat, df_lr, p_lr, geo_fit, nm_fit, fp, out_dir):
         f.write("\\hline\n\\end{tabular}\n")
         f.write("\\footnotesize{Under the fixed length offset, adding the "
                 "geometry-predicted count improves fit. That gain does not "
-                "survive estimating the length coefficient and is not evidence "
+                "survive estimating the length coefficient (manuscript, "
+                "incremental predictive contribution section) and is not evidence "
                 "of incremental information from observed hard braking. "
                 f"Data: {_tex_file(fp.get('data_file'))} "
                 f"(sha256 {str(fp.get('data_sha256'))[:12]}, "

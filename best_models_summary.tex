@@ -2,7 +2,7 @@
 \begin{table}[!ht]
   \centering
   \caption{Summary of Best Models and Proxy-Validity Diagnostics}\label{tab:best_models_summary}\small
-  \begin{tabular}{>{\raggedright\arraybackslash}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}r}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}}
     \toprule
     \multicolumn{3}{c}{\textbf{Model Fit (full-year table, log-length offset, $N = 10{,}780$)}} \\
     \midrule
@@ -49,5 +49,5 @@
   latent risk, copula, cross-LGA transfer) come from the one-month extract (\texttt{near\_miss\_hb\_ecf.csv}).
   The searched proportionality row is not diagnostic: a placebo series generated from the crash model's
   exposure and geometry terms returns the same statistic (\S\ref{sec:coef-prop-note}), so a high $r$ on the
-  retained common terms does not by itself indicate shared mean structure. All four copula rows use the tail-safe IFM likelihood, reject independence, and have zero floored rectangle evaluations; the package joint-MLE wrapper remains a clipped-CDF diagnostic (\cref{tab:joint_mle}).}
+  retained common terms does not by itself indicate shared mean structure. All four copula rows use the tail-safe IFM likelihood, reject independence, and have zero floored rectangle evaluations; the package joint-MLE wrapper remains a clipped-CDF diagnostic (manuscript joint-MLE table).}
 \end{table}

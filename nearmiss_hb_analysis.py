@@ -2100,7 +2100,7 @@ def main():
         "hb_encompassing.tex",
         "Encompassing comparison for geometry-predicted hard braking in the crash model (fixed length offset)",
         "tab:encompassing",
-        "Under the fixed length offset, adding the geometry-predicted count improves fit. That gain does not survive estimating the length coefficient and is not evidence of incremental information from observed hard braking.",
+        "Under the fixed length offset, adding the geometry-predicted count improves fit. That gain does not survive estimating the length coefficient (manuscript, incremental predictive contribution section) and is not evidence of incremental information from observed hard braking.",
     )
 
     # â”€â”€ STEP 7: BIVARIATE LATENT RISK â”€â”€
