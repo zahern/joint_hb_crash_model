@@ -1,7 +1,7 @@
 \begin{table}[htbp]
 \centering
 \caption{Synthesis of Evidence by Category: Findings and Supported Reading}\label{tab:synthesis}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
 \toprule
 Evidence category & Finding & Supported reading\\
 \midrule
@@ -9,13 +9,13 @@ Predictive increment (geometry-predicted) & LR=70.4 with length fixed at 1; LR=3
 Geographic transfer (geometry-predicted) & 9/11 LGAs with length fixed; 4/11 (mean $\Delta$LL=$-0.8$) with length free & No transferable HB gain\\
 Predictive increment (observed) & All events: $+0.0021$ per covered segment, 9/11 LGAs, interval includes zero. Critical-Likely: $+0.0058$, 10/11 LGAs, interval excludes zero. Outside South East Queensland the total does better & Small gain; the useful threshold differs by region (exploratory)\\
 Association & Partial $\rho=0.147$; Kimeldorf LR=673.4 (264.3 on covered segments, length free) & Yes, modest\\
-Association (by severity) & Candidate LR=683.9, Critical-Likely 496.2, Extreme 67.2 & Yes at every tier, with no clear gradient; margins of the last two carry a caveat\\
+Association (by hard-braking tier) & Candidate LR=683.9, Critical-Likely 496.2, Extreme 67.2 & Yes at every tier, with no clear gradient; margins of the last two carry a caveat\\
 Structural equivalence & Jaccard=0.267 (4 of 15, condensed); with length free, 0.44 for all events and 0.54 for Critical-Likely & Partly; a common core, not one specification\\
 Structural equivalence & $r=0.690$, $R^2=0.477$; the searched $r=0.999$ is reproduced by a placebo & Only moderately\\
 Structural equivalence & $\Delta$BIC=+66.9 (HB to crash), +125.7 (crash to HB); Critical-Likely with length free, +99.1 and +68.9 & No, at either threshold\\
 Association (spatial) & Network cross-$K$: $p=0.112$ at 1 km, $p=0.230$ overall & Not detected\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 
-\footnotesize{Rows share data and margins and are not independent, so they are not counted as votes. The severity-tier, overlap, proportionality and specification-transfer rows use the fixed length offset and code uncovered segments as zero hard braking, except where free length is stated.}
+\footnotesize{Rows share data and margins and are not independent, so they are not counted as votes. The hard-braking severity-tier, overlap, proportionality and specification-transfer rows use the fixed length offset and code uncovered segments as zero hard braking, except where free length is stated.}
 \end{table}

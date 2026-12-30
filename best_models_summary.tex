@@ -2,17 +2,17 @@
 \begin{table}[!ht]
   \centering
   \caption{Summary of Best Models and Proxy-Validity Diagnostics}\label{tab:best_models_summary}\small
-  \begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
     \toprule
     \multicolumn{3}{c}{\textbf{Model Fit (full-year table, log-length offset, $N = 10{,}780$)}} \\
     \midrule
-    Model & $\log L$ & BIC \\
+    Model & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$\log L$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{BIC} \\
     \midrule
-    Full geometry $\to$ HB (30 vars, baseline)    & $-55{,}878$ & 112{,}053 \\
-    DE-selected $\to$ HB (14 vars)                & $-56{,}089$ & 112{,}327 \\
+    Full geometry $\to$ HB (30 vars, baseline)    & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-55{,}878$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{112{,}053} \\
+    DE-selected $\to$ HB (14 vars)                & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-56{,}089$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{112{,}327} \\
     \midrule
-    Full geometry $\to$ Crash (30 vars, baseline) & $-16{,}683$ & 33{,}663 \\
-    DE-selected $\to$ Crash (10 vars)             & $-16{,}706$ & 33{,}524 \\
+    Full geometry $\to$ Crash (30 vars, baseline) & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-16{,}683$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{33{,}663} \\
+    DE-selected $\to$ Crash (10 vars)             & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-16{,}706$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{33{,}524} \\
     \midrule
     \multicolumn{3}{c}{\textbf{Proxy-Validity Diagnostics}} \\
     \midrule
@@ -38,7 +38,7 @@
     \midrule
     \multicolumn{3}{c}{\textbf{Hard braking is a weak complementary signal, not a structural surrogate.}} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
 
   \footnotesize{DE = Differential Evolution; MCR = metaheuristic structure search; LR = likelihood ratio;
   TI = Koppelman--Wilmot transferability index; $\Delta$LL = held-out log-likelihood change from adding the predicted count. Length-free and observed-HB rows: \texttt{runs/predicted\_hb\_control}, \texttt{runs/proxy\_four\_arm}, \texttt{runs/threshold\_four\_arm}, \texttt{runs/threshold\_nested}, \texttt{runs/threshold\_search}. Rows are not counted as votes.
