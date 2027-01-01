@@ -3,8 +3,8 @@
   \centering
   \caption{Negative Binomial and exposure-form comparison ($N=10{,}780$)}
   \label{tab:model_form}
-  \small
-  \begin{tabular}{llrrrr}
+  \begin{threeparttable}
+  \begin{tabularx}{\linewidth}{@{}llrrrX@{}}
     \toprule
     \multicolumn{6}{l}{\textbf{A. Poisson versus Negative Binomial}}\\
     Response & Family & $\log L$ & BIC & $k$ & LR vs.\ Poisson \\
@@ -21,6 +21,10 @@
     Log AADT & $-16{,}525.0$ & 33{,}161.3 (12) & \multicolumn{3}{l}{$\Delta$BIC $=-362.7$} \\
     Linear AADT $+$ AADT$\times$speed & $-16{,}634.9$ & 33{,}390.5 (13) & \multicolumn{3}{l}{interaction significant; worse than log AADT} \\
     \bottomrule
-  \end{tabular}
-  \begin{minipage}{0.95\linewidth}\footnotesize Note: Hard-braking rows use the one-month extract used for specification search; crash counts are a static five-year segment total. Likelihood-ratio tests against Poisson are boundary-corrected for a dispersion parameter at zero.\end{minipage}
+  \end{tabularx}
+  \begin{tablenotes}[flushleft]
+  \footnotesize
+  \item Note: Hard-braking rows use the one-month extract used for specification search; crash counts are a static five-year segment total. Likelihood-ratio tests against Poisson are boundary-corrected for a dispersion parameter at zero.
+  \end{tablenotes}
+  \end{threeparttable}
 \end{table}

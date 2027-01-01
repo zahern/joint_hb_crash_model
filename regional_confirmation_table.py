@@ -118,9 +118,9 @@ def build(csv_path):
         r"\centering",
         r"\caption{Transfer of hard-braking gains outside South East Queensland"
         r" ($\times10^{-3}$ per segment)}",
-        r"\label{tab:regional}\small",
-        r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{@{}llrrr@{}}",
+        r"\label{tab:regional}",
+        r"\begin{threeparttable}",
+        r"\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}",
         r"\toprule",
         r"Test & Hard-braking rate & Gain [95\%] & LGAs $>0$ & $p$\\",
         r"\midrule",
@@ -144,9 +144,10 @@ def build(csv_path):
               for i, (tier, _) in enumerate(TIERS)]
     lines += [
         r"\bottomrule",
-        r"\end{tabular}",
-        r"",
-        r"\footnotesize{One-month extract; " + _count(regional_n)
+        r"\end{tabularx}",
+        r"\begin{tablenotes}[flushleft]",
+        r"\footnotesize",
+        r"\item One-month extract; " + _count(regional_n)
         + " covered regional segments in " + str(regional_lgas)
         + " LGAs and " + _count(seq_n)
         + " South East Queensland segments in " + str(seq_lgas)
@@ -154,7 +155,9 @@ def build(csv_path):
         r" the braking rate to the crash model with the length coefficient"
         r" estimated (H1$-$G1). Level re-estimation rescales each arm to the"
         r" crash total of the other regional LGAs. Intervals resample whole"
-        r" LGAs; $p$ is the two-sided sign-flip test.}",
+        r" LGAs; $p$ is the two-sided sign-flip test.",
+        r"\end{tablenotes}",
+        r"\end{threeparttable}",
         r"\end{table}",
     ]
     return "\n".join(lines) + "\n"

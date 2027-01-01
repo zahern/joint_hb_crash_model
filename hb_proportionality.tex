@@ -1,17 +1,22 @@
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering
-\caption{Coefficient proportionality: HB vs crash. The searched rows are correlations on the retained common terms, calibrated against the placebo in Table~\ref{tab:placebo_calibration}.}\label{tab:proportionality}\small
-\begin{tabular}{lr}
-\hline
+\caption{Coefficient proportionality: HB vs crash. The searched rows are correlations on the retained common terms, calibrated against the placebo in \Cref{tab:placebo_calibration}.}\label{tab:proportionality}
+\begin{threeparttable}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
 Statistic & Value\\
-\hline
-Proportionality factor k & 0.5627\\
-Correlation r & 0.6905\\
+\midrule
+Proportionality factor $k$ & 0.5627\\
+Correlation $r$ & 0.6905\\
 Full-model $R^2$ & 0.4772\\
-Searched r (not diagnostic) & 0.9994\\
+Searched $r$ (not diagnostic) & 0.9994\\
 Searched $R^2$ (not diagnostic) & 0.9973\\
-Common sig. features & 3\\
-\hline
-\end{tabular}
-\footnotesize{k = 0.563 (full model), r = 0.999 (searched). The searched r does not survive a placebo calibration: when the two responses share only exposure and geometry, placebo replicates reproduce the statistic at both the fixed-effect and the searched level (Table~\ref{tab:placebo_calibration}). The searched row is therefore neutral, not affirmative.}
+Common significant features & 3\\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item $k = 0.563$ (full model), $r = 0.999$ (searched). The searched $r$ does not survive a placebo calibration: when the two responses share only exposure and geometry, placebo replicates reproduce the statistic at both the fixed-effect and the searched level (\Cref{tab:placebo_calibration}). The searched row is therefore neutral, not affirmative.
+\end{tablenotes}
+\end{threeparttable}
 \end{table}

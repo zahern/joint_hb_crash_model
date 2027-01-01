@@ -84,7 +84,7 @@ DOCS="preprint_main.tex"
 # were added. It is 42 since the findings-first abstract shortened the manuscript.
 expected_pages () {
     case "$1" in
-        preprint_main)   echo 40 ;;
+        preprint_main)   echo 39 ;;
         supplement_main) echo 28 ;;
         *)               echo '' ;;
     esac

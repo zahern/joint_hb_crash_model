@@ -30,5 +30,12 @@ The guarded editing script targets both the older GitHub source and the latest l
 - The marked cross-K equation uses `K_{HB,C}`, `w_i^{HB}`, `w_j^C`, `W_{HB}`, `W_C`, `L_net`, `d_{ij}^{net}` and an indicator notation; the text states the permutation applies to exposure-normalised crash weights (not raw crash counts), preserving exposure scaling, with raw-count robustness retained.
 - Build gate on the synced local sources: `preprint_main` 40 pages, 0 overfull/underfull/undefined/errors; key appendix and Figure 3 pages visually inspected.
 
+## Typographic and cross-reference pass
+
+- Removed the evidence-synthesis figure (coloured boxes/banner) from the manuscript and deleted its image, figure file and generator; the synthesis table remains immediately before the discussion with label `tab:surrogate-evidence`, and the synthesis paragraph now cites it with `\Cref`.
+- New empirical Figure 3 is a two-panel forest plot of held-out predictive gains by severity threshold and leave-one-LGA-out geographic validation, generated from `runs/proxy_four_arm`, `runs/threshold_four_arm` and `runs/regional_confirmation/summary.csv` (`make_predictive_transferability_fig.py`, `hb_predictive_transferability.pdf`), placed in the geographic-transferability results.
+- `preamble.tex` now defines consistent cleveref names; manual `\ref`/`\eqref` references throughout the manuscript, appendices and included tables were replaced with `\Cref`/`\Crefrange`, and all labels resolve with no duplicate labels.
+- Tables use `threeparttable` notes below the tabular block, `tabularx` flexible columns for the main evidence tables, single-spaced table/figure environments, normalised float placement, and no `\FloatBarrier` commands. Wide EB appendix tables are split into labelled crash/hard-braking panels. Build gate passes: 39 pages, 0 overfull/underfull/undefined/errors; key pages visually checked.
+
 ## Rationale
 The abstract should foreground the finding and its qualification, not duplicate numerical results. The earlier GitHub TeX contained an older copula-null claim and stronger predicted-HB proxy language; the latest local source already revises several of those claims. The rewrite uses the supported broad conclusion without copying incompatible old numbers.

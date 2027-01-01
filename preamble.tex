@@ -18,6 +18,21 @@
 \documentclass[letterpaper,8pt]{extarticle}  % "extarticle" gives more global font size options. use 8pt with Montserrat
 \usepackage{import}
 \usepackage{local}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
+% Consistent cross-reference formatting
+\crefname{figure}{Figure}{Figures}
+\Crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{equation}{Equation}{Equations}
+\Crefname{equation}{Equation}{Equations}
+\crefname{section}{Section}{Sections}
+\Crefname{section}{Section}{Sections}
+\crefdefaultlabelformat{#2#1#3}
 \usepackage{placeins}
 \usepackage[left=.65in,top=.65in,bottom=.65in,right=.65in]{geometry}
 \usepackage{amssymb} % \checkmark used in the candidate-variable table

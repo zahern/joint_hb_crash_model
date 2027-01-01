@@ -38,7 +38,7 @@ The two records may correlate, but correlation does not establish that hard brak
 
 This study examines whether telematics-derived hard-braking events can serve as a proxy for crash risk at the road-segment level. It uses independently selected Negative Binomial models for hard-braking and police-reported crash counts, joint dependence estimation, and geographic transferability analysis. The contribution is to distinguish statistical association from surrogate validity: the analysis tests whether the two responses share an explanatory structure, whether hard braking adds incremental predictive value under held-out geographic validation, and whether residual dependence persists after exposure and road characteristics are considered. It also examines whether conclusions depend on hard-braking severity and on the form of road-segment exposure.
 
-The remainder of the paper reviews the evidence on hard braking as a crash indicator (Section~\ref{sec:litreview}), describes the data (Section~\ref{sec:data}), sets out the modelling and validation framework (Section~\ref{sec:methodology}), reports the findings (Section~\ref{sec:results}), and discusses their interpretation and limits (Section~\ref{sec:discussion}). Section~\ref{sec:conclusions} states the conclusions.
+The remainder of the paper reviews the evidence on hard braking as a crash indicator (\Cref{sec:litreview}), describes the data (\Cref{sec:data}), sets out the modelling and validation framework (\Cref{sec:methodology}), reports the findings (\Cref{sec:results}), and discusses their interpretation and limits (\Cref{sec:discussion}). \Cref{sec:conclusions} states the conclusions.
 
 % ---------- Literature and unresolved limitations (within Introduction) ----------
 \subsection{Existing evidence on hard braking as a crash indicator}\label{sec:litreview}
@@ -62,24 +62,22 @@ The analysis uses 10{,}780 road segments in Queensland, Australia, aggregated fr
 
 \subsection{Hard-braking event definitions and coverage}\label{sec:data-hb}
 
-Hard-braking events are derived from a telematics feed covering January 2025 to April 2026. An event is a braking episode that exceeds a deceleration threshold and is accompanied by verified speed loss. Events are classified into three non-overlapping severity tiers: Candidate ($\geq 0.20g$ for heavy vehicles and $\geq 0.27g$ for light vehicles), Critical-Likely ($\geq 0.50g$, or lower deceleration combined with peak-to-peak jerk and speed loss), and Extreme ($\geq 0.75g$, or $\geq 0.60g$ with peak-to-peak jerk $\geq 1.5g/s$). Appendix~\ref{app:hb-construction} gives the complete segmentation and classification rules.
+Hard-braking events are derived from a telematics feed covering January 2025 to April 2026. An event is a braking episode that exceeds a deceleration threshold and is accompanied by verified speed loss. Events are classified into three non-overlapping severity tiers: Candidate ($\geq 0.20g$ for heavy vehicles and $\geq 0.27g$ for light vehicles), Critical-Likely ($\geq 0.50g$, or lower deceleration combined with peak-to-peak jerk and speed loss), and Extreme ($\geq 0.75g$, or $\geq 0.60g$ with peak-to-peak jerk $\geq 1.5g/s$). \Cref{app:hb-construction} gives the complete segmentation and classification rules.
 
 The full-year extract contains 14{,}116{,}580 segment-matched events (54.2\% of the 26{,}024{,}698 events in the vendor feed) over 6{,}624 of the 10{,}780 segments. Coverage is geographic: the full-year extract covers South East Queensland, where 6{,}624 segments have at least one matched event and 523 are observed zeros. The 3{,}633 segments in the rest of the state lie beyond the full-year extract, so their full-year count is unknown rather than zero; a one-month extract covers 2{,}374 of these segments and contains 315{,}506 events. Full-table hard-braking models code the 3{,}633 segments as zero counts for estimation, whereas analyses of observed hard braking exclude them. Segment-level hard-braking rates are normalised by segment length because a fleet travel denominator is not available; this is a relative exposure measure rather than measured vehicle-kilometres.
 
-Table~\ref{tab:segstats} reports descriptive statistics for the analysis sample.
+\Cref{tab:segstats} reports descriptive statistics for the analysis sample.
 
 \input{tab_segstats.tex}
 
-\FloatBarrier
 
 % ---------- Methodology ----------
 \section{Methodology}\label{sec:methodology}
 
-Let $i=1,\ldots,N$ index the 10{,}780 road segments, $m\in\{\mathrm{HB},\mathrm{crash}\}$ index the two count responses, $L_i$ the segment length in kilometres, and $\alpha^{(m)}$ the Negative Binomial overdispersion for response $m$. Table~\ref{stab:notation} collects the notation used in the count models and the specification search; the model definitions and estimation details are given below.
+Let $i=1,\ldots,N$ index the 10{,}780 road segments, $m\in\{\mathrm{HB},\mathrm{crash}\}$ index the two count responses, $L_i$ the segment length in kilometres, and $\alpha^{(m)}$ the Negative Binomial overdispersion for response $m$. \Cref{stab:notation} collects the notation used in the count models and the specification search; the model definitions and estimation details are given below.
 
 \input{tab_notation.tex}
 
-\FloatBarrier
 
 \subsection{Joint modelling framework}\label{sec:model-comparison}\label{sec:model-comparison-local}
 
@@ -146,22 +144,20 @@ The search is a bilevel program: an outer combinatorial choice of variables, par
 \end{align}
 The constraint system $\mathcal{S}$ imposes at least two included variables per response, role--inclusion consistency ($r_j^{(m)}=0\iff z_j^{(m)}=0$), that a heterogeneity-mapping variable cannot itself be mapped, independence nesting at $\theta=0$, and hard-braking severity-tier consistency. Enumerating the feasible set is intractable, $|\mathcal{S}|=(|\mathcal{R}|\,|\mathcal{D}|)^{J}$ per response; a Dantzig--Wolfe-inspired decomposition partitions the problem into the four reported subproblems of variable selection, role search, copula estimation and copula structure search. Analyst restrictions $Z^{+}_m,Z^{-}_m,\bar{\mathcal{R}}_j,\bar{\mathcal{D}}_j$ contract the feasible set further, and every stage inherits the bilevel structure.
 
-The primary feature search is a single continuous evolutionary (differential-evolution) run per response over a binary inclusion mask, with 60 generations, population 15 per candidate gene, mutation in $[0.4,1.4]$, recombination 0.7, early stopping disabled, and seeds 42 (hard braking) and 43 (crashes); its best-so-far penalised BIC trajectories are shown in Figure~\ref{fig:convergence}. A repeated search on covered segments with the length coefficient estimated uses five independent seeds. The role search uses a subsample of $4{,}000$ segments and selects fixed versus random coefficients under the admissibility and significance gates; no random-parameter specification passed those gates, so all reported models are fixed-effect Negative Binomial specifications. Detailed search settings, estimation details and the decomposition progress are given in Appendix~\ref{app:math} and Table~\ref{tab:decomp_conv}; the convergence trace documents search progression but does not certify global optimality.
+The primary feature search is a single continuous evolutionary (differential-evolution) run per response over a binary inclusion mask, with 60 generations, population 15 per candidate gene, mutation in $[0.4,1.4]$, recombination 0.7, early stopping disabled, and seeds 42 (hard braking) and 43 (crashes); its best-so-far penalised BIC trajectories are shown in \Cref{fig:convergence}. A repeated search on covered segments with the length coefficient estimated uses five independent seeds. The role search uses a subsample of $4{,}000$ segments and selects fixed versus random coefficients under the admissibility and significance gates; no random-parameter specification passed those gates, so all reported models are fixed-effect Negative Binomial specifications. Detailed search settings, estimation details and the decomposition progress are given in \Cref{app:math,tab:decomp_conv}; the convergence trace documents search progression but does not certify global optimality.
 
 \input{fig_convergence.tex}
 
-\FloatBarrier
 
 \input{tab_decomp_conv.tex}
 
-\FloatBarrier
 
 \subsection{Assessment of surrogate validity}\label{sec:proxy-method}
 
 Hard braking can serve as a valid proxy for crash frequency only if the two responses share a similar structural relationship with the explanatory variables, and no single statistic establishes that equivalence. The validation framework combines diagnostics from surrogate-endpoint evaluation \citep{Prentice1989SurrogateCriteria,Nikolaou2023AInvestigations} and non-nested hypothesis testing \citep{Davis2025TransferringConsiderations}. Each diagnostic addresses a different evidence category.
 
 \begin{enumerate}
-    \item \textbf{Feature overlap.} The two responses are specified independently over the same candidate variables. The Jaccard index of the selected sets quantifies how far their explanatory structures coincide. The comparison is repeated on covered segments with the length coefficient estimated and with Critical-Likely braking as a third count (Table~\ref{tab:threshold-search}).
+    \item \textbf{Feature overlap.} The two responses are specified independently over the same candidate variables. The Jaccard index of the selected sets quantifies how far their explanatory structures coincide. The comparison is repeated on covered segments with the length coefficient estimated and with Critical-Likely braking as a third count (\Cref{tab:threshold-search}).
     \item \textbf{Coefficient proportionality.} Both responses are regressed on the full 30-variable geometry set. Proportionality is assessed by the correlation of standardised coefficient vectors and
     \begin{equation}
     R^2_{\text{prop}} = 1-\frac{\|\beta_{\text{crash}}-k\beta_{\text{HB}}\|^2}{\|\beta_{\text{crash}}\|^2},
@@ -170,14 +166,14 @@ Hard braking can serve as a valid proxy for crash frequency only if the two resp
     where $k$ is the ordinary least-squares slope through the origin. A placebo calibration generates a hard-braking response from exposure and geometry alone; if it reproduces the statistic, the statistic does not establish a shared generating process.
     \item \textbf{Specification transfer.} The final feature set for each response is applied to the other response. The change in BIC relative to the native specification measures the cost of transfer.
     \item \textbf{Encompassing test.} Predicted hard-braking counts from the final hard-braking specification are added to the crash regression. Because the prediction is a function of geometry and segment length, the test is repeated with the crash length coefficient estimated; only a gain that survives there can be attributed to hard braking rather than to the exposure form.
-    \item \textbf{Residual dependence.} The copula formulation in Section~\ref{sec:model-comparison} is estimated for the aggregate responses, for each hard-braking severity tier and for a latent-risk correlation after removing geometry-driven variation. Residual dependence is interpreted as association, separately from structural or predictive equivalence.
+    \item \textbf{Residual dependence.} The copula formulation in \Cref{sec:model-comparison} is estimated for the aggregate responses, for each hard-braking severity tier and for a latent-risk correlation after removing geometry-driven variation. Residual dependence is interpreted as association, separately from structural or predictive equivalence.
 \end{enumerate}
 
 \subsection{Predictive and geographic validation}\label{sec:validation-designs}
 
 Incremental predictive value is evaluated on geographically held-out observations using four matched arms on the covered segments: G0 (geometry and traffic with the crash length coefficient fixed at one), G1 (the same with the length coefficient estimated), H0 (G0 plus the observed hard-braking rate) and H1 (G1 plus the observed hard-braking rate). The hard-braking rate enters as $\log(1+H_i/L_i)$, where $H_i$ is the observed event count. Models are compared on paired held-out log-score differences, calibration (observed-to-expected ratio and calibration slope) and top-decile crash capture. Random folds, grouped spatial folds and leave-one-local-government-area-out folds are used; intervals resample the held-out areas. The same design is repeated for each hard-braking severity tier and with crash variables selected without the held-out area. Specifications selected on one month are refitted on the full-year telematics table with selection held fixed.
 
-Coefficient proportionality is also tested on covered segments with the length coefficient estimated and across braking thresholds (Table~\ref{tab:dependence-covered}). Residual dependence is evaluated for aggregate counts, for each hard-braking severity tier and for a latent-risk correlation after removing geometry-driven variation.
+Coefficient proportionality is also tested on covered segments with the length coefficient estimated and across braking thresholds (\Cref{tab:dependence-covered}). Residual dependence is evaluated for aggregate counts, for each hard-braking severity tier and for a latent-risk correlation after removing geometry-driven variation.
 
 Spatial correspondence is tested separately from exposure-normalised co-location. Let $w_i^{\mathrm{HB}}$ and $w_j^{\mathrm{C}}$ be the exposure-normalised hard-braking and crash weights, obtained by dividing the observed event and crash counts by the segment's relative exposure $E_i=\mathrm{AADT}_iL_i$. For a road network with total length $L_{\mathrm{net}}$ and shortest-path distance $d_{ij}^{\mathrm{net}}$ between segments, the marked network cross-$K$ function is
 \begin{equation}
@@ -189,14 +185,14 @@ Spatial correspondence is tested separately from exposure-normalised co-location
 \end{equation}
 where $W_{\mathrm{HB}}=\sum_i w_i^{\mathrm{HB}}$, $W_{\mathrm{C}}=\sum_i w_i^{\mathrm{C}}$, and $r$ is the network-distance threshold. The function measures accumulation of exposure-normalised crash and hard-braking weights across segments separated by increasing network distance; shortest-path distances respect the connectivity of the road network rather than Euclidean proximity. Both weights and raw counts are reported: raw-count frequency ratios and decile capture describe screening correspondence, whereas the exposure-normalised cross-$K$ test addresses co-located risk.
 
-Inference uses a random-labelling reference distribution generated by permuting the exposure-normalised crash weights across segment locations while holding the hard-braking weight surface, the road network, and the distribution of crash weights fixed. Because both marks are exposure-normalised rates, exposure enters each segment's weight and the permutation preserves that scaling; the null therefore targets co-location of exposure-adjusted rates rather than raw-count clustering. A raw-count variant is retained as a robustness check. The reported decision is taken at a pre-specified 1-km lag, with a sup-test over lags to 5~km as a global check; snap tolerance and road-network coverage are examined separately (Tables~\ref{tab:crossk-sens-tol} and \ref{tab:crossk-sens-graph}). Network boundaries and normalisation are reported in Appendix~\ref{app:geo}.
+Inference uses a random-labelling reference distribution generated by permuting the exposure-normalised crash weights across segment locations while holding the hard-braking weight surface, the road network, and the distribution of crash weights fixed. Because both marks are exposure-normalised rates, exposure enters each segment's weight and the permutation preserves that scaling; the null therefore targets co-location of exposure-adjusted rates rather than raw-count clustering. A raw-count variant is retained as a robustness check. The reported decision is taken at a pre-specified 1-km lag, with a sup-test over lags to 5~km as a global check; snap tolerance and road-network coverage are examined separately (\Cref{tab:crossk-sens-tol,tab:crossk-sens-graph}). Network boundaries and normalisation are reported in \Cref{app:geo}.
 
 % ---------- Results ----------
 \section{Results}\label{sec:results}
 
 \subsection{Identified crash and hard-braking model structures}\label{sec:identified}
 
-Negative Binomial was preferred to Poisson for both responses, and log-transformed traffic exposure was preferred to linear AADT (Table~\ref{tab:model_form}). The independently selected final specifications and their held-out performance are reported in Table~\ref{tab:model_fit}. The hard-braking specification retained 14 variables and the crash specification 10; every retained coefficient is significant under the admissibility rule (Table~\ref{tab:hb_de_nm}; Table~\ref{tab:hb_de_crash}). These coefficient tables report estimates on the specification-search sample, while Table~\ref{tab:model_fit} reports the corresponding full-year estimates used in the predictive comparisons; the selected feature sets are identical, so the difference is the sample, not the model specification. The selected models provide the baseline for the structural and predictive comparisons below. Appendix~\ref{app:model-discovery} reports the search diagnostics, cross-solver validation and condensed-specification sensitivity.
+Negative Binomial was preferred to Poisson for both responses, and log-transformed traffic exposure was preferred to linear AADT (\Cref{tab:model_form}). The independently selected final specifications and their held-out performance are reported in \Cref{tab:model_fit}. The hard-braking specification retained 14 variables and the crash specification 10; every retained coefficient is significant under the admissibility rule (\Cref{tab:hb_de_nm}; \Cref{tab:hb_de_crash}). These coefficient tables report estimates on the specification-search sample, while \Cref{tab:model_fit} reports the corresponding full-year estimates used in the predictive comparisons; the selected feature sets are identical, so the difference is the sample, not the model specification. The selected models provide the baseline for the structural and predictive comparisons below. \Cref{app:model-discovery} reports the search diagnostics, cross-solver validation and condensed-specification sensitivity.
 
 \input{local_model_comparison.tex}
 
@@ -206,13 +202,12 @@ Negative Binomial was preferred to Poisson for both responses, and log-transform
 
 \input{hb_de_best_crash.tex}
 
-\FloatBarrier
 
 \subsection{Structural differences between the two responses}\label{sec:structure}
 
-The independently selected models revealed substantial differences in the explanatory structures associated with hard braking and crashes. The specifications shared a common core of traffic, speed and intersection variables, but differed in roadside-severity and other terms (Table~\ref{tab:threshold-search}).
+The independently selected models revealed substantial differences in the explanatory structures associated with hard braking and crashes. The specifications shared a common core of traffic, speed and intersection variables, but differed in roadside-severity and other terms (\Cref{tab:threshold-search}).
 
-Coefficient proportionality and specification-transfer analyses provided further evidence against structural equivalence. The full-model proportionality statistic was moderate, and the apparent similarity obtained from selected common coefficients was reproduced when the hard-braking response was regenerated from exposure and geometry alone in a placebo calibration (Tables~\ref{tab:proportionality}, \ref{tab:placebo_calibration} and Figure~\ref{fig:coef_prop}; Table~\ref{tab:spec_transfer}). Neither result therefore establishes a shared generating process. The partial overlap supports commonality in the contributing conditions without establishing that hard braking and crashes can be represented by interchangeable statistical models.
+Coefficient proportionality and specification-transfer analyses provided further evidence against structural equivalence. The full-model proportionality statistic was moderate, and the apparent similarity obtained from selected common coefficients was reproduced when the hard-braking response was regenerated from exposure and geometry alone in a placebo calibration (\Cref{tab:proportionality,tab:placebo_calibration,fig:coef_prop}; \Cref{tab:spec_transfer}). Neither result therefore establishes a shared generating process. The partial overlap supports commonality in the contributing conditions without establishing that hard braking and crashes can be represented by interchangeable statistical models.
 
 \input{tab_threshold_search.tex}
 
@@ -224,11 +219,10 @@ Coefficient proportionality and specification-transfer analyses provided further
 
 \input{hb_specification_transfer.tex}
 
-\FloatBarrier
 
 \subsection{Residual dependence and shared risk}\label{sec:dependence}
 
-Positive residual dependence between hard braking and crashes was identified after accounting for observed road and traffic characteristics. This association persisted under alternative exposure specifications and across the examined hard-braking severity tiers (Tables~\ref{tab:joint_hb_crash} and \ref{tab:dependence-covered}). Among the copula families considered, Frank provided the best aggregate fit, followed by Kimeldorf--Sampson; all families rejected independence (Table~\ref{tab:joint_hb_crash}). The latent-risk correlation was positive after geometry-driven variation was removed (Table~\ref{tab:bivariate_latent}).
+Positive residual dependence between hard braking and crashes was identified after accounting for observed road and traffic characteristics. This association persisted under alternative exposure specifications and across the examined hard-braking severity tiers (\Cref{tab:joint_hb_crash,tab:dependence-covered}). Among the copula families considered, Frank provided the best aggregate fit, followed by Kimeldorf--Sampson; all families rejected independence (\Cref{tab:joint_hb_crash}). The latent-risk correlation was positive after geometry-driven variation was removed (\Cref{tab:bivariate_latent}).
 
 Residual dependence is evidence of shared unobserved influences, not of structural equivalence or predictive substitution. The responses exhibit distinct explanatory structures even though their residuals remain associated.
 
@@ -238,13 +232,12 @@ Residual dependence is evidence of shared unobserved influences, not of structur
 
 \input{tab_dependence_covered.tex}
 
-\FloatBarrier
 
 \subsection{Incremental predictive contribution}\label{sec:predict}
 
-The predictive contribution of hard braking depended strongly on the specification of road-segment exposure. Improvements initially attributed to geometry-predicted braking largely disappeared when segment-length elasticity was estimated rather than imposed, indicating that the apparent contribution arose primarily from exposure misspecification rather than independent braking information (Tables~\ref{tab:encompassing} and \ref{tab:hb-increment}).
+The predictive contribution of hard braking depended strongly on the specification of road-segment exposure. Improvements initially attributed to geometry-predicted braking largely disappeared when segment-length elasticity was estimated rather than imposed, indicating that the apparent contribution arose primarily from exposure misspecification rather than independent braking information (\Cref{tab:encompassing,tab:hb-increment}).
 
-Observed hard-braking events provided a more limited contribution. Total event frequency produced only a small gain that was not reliable under leave-one-area-out validation. The calibration analysis showed that freeing the segment-length coefficient moved observed-to-expected ratios and calibration slopes towards their ideal values, whereas adding observed hard braking changed calibration little; top-decile capture was similar across the matched arms (Table~\ref{tab:hb-metrics}). These findings demonstrate that hard-braking severity and exposure specification are central to its predictive usefulness. Aggregate event frequency alone was not established as a reliable substitute for crash-frequency information.
+Observed hard-braking events provided a more limited contribution. Total event frequency produced only a small gain that was not reliable under leave-one-area-out validation. The calibration analysis showed that freeing the segment-length coefficient moved observed-to-expected ratios and calibration slopes towards their ideal values, whereas adding observed hard braking changed calibration little; top-decile capture was similar across the matched arms (\Cref{tab:hb-metrics}). These findings demonstrate that hard-braking severity and exposure specification are central to its predictive usefulness. Aggregate event frequency alone was not established as a reliable substitute for crash-frequency information.
 
 \input{hb_encompassing.tex}
 
@@ -252,37 +245,35 @@ Observed hard-braking events provided a more limited contribution. Total event f
 
 \input{tab_hb_metrics.tex}
 
-\FloatBarrier
 
 \subsection{Severity-dependent predictive information}\label{sec:severity-predict}
 
-The predictive value of observed hard braking depended on the hard-braking severity tier. In South East Queensland, the Critical-Likely tier was associated with a modest held-out gain, whereas the total event rate did not provide a reliable gain (Table~\ref{tab:hb-threshold}). The advantage of the Critical-Likely tier over the total did not transfer outside South East Queensland, where total hard braking performed better (Table~\ref{tab:regional}). The threshold with the strongest evidence therefore differed between regions, so a single braking threshold cannot be assumed to generalise.
+The predictive value of observed hard braking depended on the hard-braking severity tier. In South East Queensland, the Critical-Likely tier was associated with a modest held-out gain, whereas the total event rate did not provide a reliable gain (\Cref{tab:hb-threshold}). The advantage of the Critical-Likely tier over the total did not transfer outside South East Queensland, where total hard braking performed better (\Cref{tab:regional}). The threshold with the strongest evidence therefore differed between regions, so a single braking threshold cannot be assumed to generalise.
 
 \input{tab_hb_threshold.tex}
 
-\FloatBarrier
 
 \subsection{Geographic transferability}\label{sec:transfer-geo}
 
-Geographic validation revealed that the predictive contribution of hard braking was not uniform across the study area. The relative usefulness of severity-specific measures varied between South East Queensland and other regions: Critical-Likely braking had the larger gain within South East Queensland, whereas total hard braking had the larger gain outside it, limiting the generalisability of a single braking threshold (Tables~\ref{tab:transfer}, \ref{tab:hb-threshold} and~\ref{tab:regional}). A relationship that improves predictions in one region but deteriorates elsewhere has limited value as a general surrogate.
+The incremental predictive contribution of hard-braking observations was found to depend on event severity and geographic context. As shown in \Cref{fig:hb-predictive-transfer}, more restrictive braking classifications provided additional predictive information within South East Queensland. However, their relative advantage was not consistently reproduced in regional Queensland. These differences indicate that the relationship between hard-braking frequency and crash occurrence cannot be represented by a universally transferable severity threshold. Local validation is therefore required before hard-braking observations can be incorporated into operational crash-risk screening (\Cref{tab:transfer,tab:hb-threshold,tab:regional}).
 
-The exposure-normalised spatial analysis likewise did not establish local co-location beyond the tested random-labelling null (Appendix~\ref{app:geo}; Figure~\ref{fig:crossk}; Tables~\ref{tab:crossk}, \ref{tab:crossk-sens-tol} and \ref{tab:crossk-sens-graph}). Aggregate hard-braking frequency corresponded to crash locations, but this agreement largely reflected shared exposure and location rather than co-located risk. The distinction is important for interpreting telematics-based network screening.
+The exposure-normalised spatial analysis likewise did not establish local co-location beyond the tested random-labelling null (\Cref{app:geo,fig:crossk,tab:crossk,tab:crossk-sens-tol,tab:crossk-sens-graph}). Aggregate hard-braking frequency corresponded to crash locations, but this agreement largely reflected shared exposure and location rather than co-located risk. The distinction is important for interpreting telematics-based network screening.
+
+\input{fig_hb_predictive_transferability.tex}
 
 \input{tab_regional_confirmation.tex}
 
 \input{hb_transferability.tex}
 
-\FloatBarrier
-
 \subsection{Synthesis of evidence}\label{sec:verdict}
 
-Table~\ref{tab:synthesis} and Figure~\ref{fig:evidence_synthesis} set out the evidence by category. The diagnostics share data and margins and are not counted as votes. Residual association is positive, structural equivalence is not supported, the predictive increment is small and depends on both hard-braking severity and exposure, and geographic transfer is mixed across regions. Hard braking is therefore supported as a complementary screening indicator rather than a surrogate endpoint.
+The evidence from the structural, predictive and geographic analyses is consolidated in \Cref{tab:surrogate-evidence}.
+
+Residual dependence was identified after conditioning on observed road characteristics, but structural equivalence was not established. The incremental predictive contribution of hard braking depended on event severity and exposure specification, while geographic validation revealed substantial variation in the transferability of these gains.
+
+The combined evidence supports the use of observed hard braking as a complementary road-safety screening indicator rather than a substitute for crash-frequency observations.
 
 \input{hb_synthesis_evidence.tex}
-
-\input{fig_evidence_synthesis.tex}
-
-\FloatBarrier
 
 % ---------- Discussion ----------
 \section{Discussion}\label{sec:discussion}
@@ -311,7 +302,7 @@ Exposure specification should be addressed first: estimating the segment-length 
 
 Several limitations qualify these findings. The telematics observation window is short relative to the five-year crash period, so hard-braking and crash counts are not measured over matching horizons. The matched fleet is dominated by commercial vehicles and may not represent the general vehicle population. The full-year telematics extract covers South East Queensland; the rest of the state is represented by a one-month extract with fewer events. The AADT$\times$length exposure weight is a relative exposure measure rather than measured travel, so per-unit-exposure rates are not directly comparable with registered vehicle-kilometres.
 
-The specification analysis also has limits. The primary feature search is a single-run metaheuristic, although a repeated search with five seeds agreed on the selected variables. The role search used a subsample and was re-validated as a fixed-effect refit; no random-parameter specification passed the admissibility criteria, and the reported models are therefore fixed-effect Negative Binomial. Standard errors may be too small if segment-level heterogeneity is not fully captured. The observed-hard-braking validation covers only the segments with telematics coverage, and the location test conditions on the available road network and snap tolerance. The Empirical-Bayes and time-of-day analyses in Appendix~\ref{app:additional} are descriptive screening layers, not prospective crash forecasts, because crash counts are multi-year totals without timestamps.
+The specification analysis also has limits. The primary feature search is a single-run metaheuristic, although a repeated search with five seeds agreed on the selected variables. The role search used a subsample and was re-validated as a fixed-effect refit; no random-parameter specification passed the admissibility criteria, and the reported models are therefore fixed-effect Negative Binomial. Standard errors may be too small if segment-level heterogeneity is not fully captured. The observed-hard-braking validation covers only the segments with telematics coverage, and the location test conditions on the available road network and snap tolerance. The Empirical-Bayes and time-of-day analyses in \Cref{app:additional} are descriptive screening layers, not prospective crash forecasts, because crash counts are multi-year totals without timestamps.
 
 Finally, the analysis treats crash counts as segment totals without severity disaggregation. The surrogate questions examined here concern count frequency; severity-specific surrogacy and temporal crash prediction remain open.
 
