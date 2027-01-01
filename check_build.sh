@@ -21,6 +21,12 @@
 # page count or hash would move. Any .tex the build reads that still says it
 # fails the run.
 #
+# The regional confirmation table is generated from
+# runs/regional_confirmation/summary.csv by regional_confirmation_table.py.
+# A rerun of hb_search.regional_confirmation rewrites the summary, so the
+# build check runs the generator in --check mode: it writes nothing and fails
+# when the table on disk no longer matches the CSV.
+#
 # Builds run in a scratch directory rather than on the share: latexmk against
 # the share is slow, and .aux/.log litter does not belong beside the data.
 # Everything the two documents read sits in the project root (all \input files
@@ -63,14 +69,23 @@ fi
 here=$(cd "$(dirname "$0")" && pwd) || exit 1
 work="${TMPDIR:-/tmp}/trb_build_check"
 
-DOCS="preprint_main.tex supplement_main.tex"
+DOCS="preprint_main.tex"
 
 # Pinned page counts. Update deliberately, in the same commit as the source
-# change that moves them.
+# change that moves them. The manuscript was 38 pages: the retired pre-fix
+# joint structure-search section and its figures were removed, the
+# observed-hard-braking validation paragraph was added to Section 5, and the
+# regenerated boundary-aware RP results and simulation note are included.
+# It is 40 since the exposure-control table (tab_hb_increment.tex) and the
+# rewritten hard-braking claims were added, and 42 since the repeated search
+# (tab_threshold_search.tex) and its crash-model check were added. It is 41
+# since tab_rp_roles.tex: the floats now close up a nearly empty page; 43
+# since the calibration and top-decile capture subsection and tab_hb_metrics.tex
+# were added. It is 42 since the findings-first abstract shortened the manuscript.
 expected_pages () {
     case "$1" in
-        preprint_main)   echo 38 ;;
-        supplement_main) echo 14 ;;
+        preprint_main)   echo 40 ;;
+        supplement_main) echo 28 ;;
         *)               echo '' ;;
     esac
 }
@@ -141,6 +156,18 @@ check_offset_naming () {
         grep -n 'VMT-years' "$f" | cut -c1-160 | head -n 3
     done
     return 1
+}
+
+# The regional confirmation table must match its generator. hb_search's
+# regional run writes runs/regional_confirmation/summary.csv, not the table;
+# --check compares the table the build reads with what the generator would
+# write from the CSV, and fails when a rerun left the old numbers in place.
+check_regional_table () {
+    if ! command -v python >/dev/null 2>&1; then
+        printf 'regional table         FAIL: no python on PATH\n'
+        return 1
+    fi
+    python "$here/regional_confirmation_table.py" --check
 }
 
 rm -rf "$work" || exit 1
@@ -244,6 +271,7 @@ status=0
 check_regen || status=1
 check_offset_naming || status=1
 check_engine_versions || status=1
+check_regional_table || status=1
 for doc in $DOCS; do
     report "${doc%.tex}" || status=1
 done

@@ -1,0 +1,27 @@
+% Concise notation table moved into the main methodology.
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Notation used in the count models and specification search.}\label{stab:notation}
+  \begin{center}
+    \begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
+      \toprule
+      Symbol & Meaning \\
+      \midrule
+      $i$, $N$ & road segment; number of segments (10{,}780; 7{,}147 with telematics coverage) \\
+      $m$ & response: hard braking (HB) or crashes (crash) \\
+      $j$, $\mathcal{J}$, $J$ & candidate variable, its index set and size ($J=30$) \\
+      $y_i^{(m)}$; $y_i^{\text{HB}}$, $H_i$ & observed count; hard-braking count (two notations for the same quantity) \\
+      $y_{ik}^{\text{HB}}$ & hard-braking count in hard-braking severity tier $k$ \\
+      $x_{ij}$ & standardised explanatory variable \\
+      $L_i$; $E_{H,i}$ & segment length (km), the crash exposure; hard-braking exposure, here also $L_i$ \\
+      $\lambda_i^{(m)}$, $\eta_i^{(m)}$ & Negative Binomial mean; linear predictor without the offset \\
+      $\alpha^{(m)}$ & overdispersion, $\text{Var}(y)=\lambda+\alpha\lambda^2$ \\
+      $\beta_j^{(m)}$; $\mu_j$, $\sigma_j$ & fixed coefficient; mean and standard deviation of a random coefficient \\
+      $\gamma$ & coefficient on $\log(1+H_i/E_{H,i})$ in the crash model \\
+      $z_j$, $r_j$, $d_j$, $\pi$ & inclusion, role, mixing distribution and heterogeneity-in-means mapping \\
+      $\psi$, $C_\theta$, $\theta$ & copula family; copula and its dependence parameter \\
+      $\lambda$ (search), $\alpha_{\text{sig}}$ & penalty per non-significant coefficient (10); significance gate (0.10) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}

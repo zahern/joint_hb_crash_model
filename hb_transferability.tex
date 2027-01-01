@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering
-\caption{Spatial Transferability of the Crash Model and HB Proxy (leave-one-LGA-out)}\label{tab:transfer}\small
+\caption{Leave-one-LGA-out transferability of the crash model and hard-braking proxy}\label{tab:transfer}\small
 \begin{tabular}{lrrrrrr}
 \hline
 LGA & n\_test & LL\_trans & LL\_refit & TI & HB-proxy $\Delta$LL & RMSE\_ratio\\
@@ -18,4 +18,5 @@ Somerset Regional & 45 & -87.2 & -64.6 & -2.290 & +0.4 & 0.067\\
 Sunshine Coast Regional & 1142 & -1551.1 & -1468.3 & -0.404 & +49.9 & 0.218\\
 \hline
 \end{tabular}
+\footnotesize{Columns: held-out log-likelihood under the transferred and refitted crash models; transferability index (TI); held-out log-likelihood change from adding the hard-braking proxy; and RMSE ratio. Negative TI indicates transferred performance below the refitted reference.}
 \end{table}

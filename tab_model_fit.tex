@@ -1,0 +1,16 @@
+% Compact model-fit and held-out performance table for the main text.
+\begin{table}[!ht]
+  \centering
+  \caption{Selected Negative Binomial models: fit and held-out performance}
+  \label{tab:model_fit}
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Response & Variables & $k$ & $\log L$ & BIC & Held-out $\rho$ & LGA $\rho$ & LGA folds $>$ base \\
+    \midrule
+    Hard braking & 14 & 16 & $-56{,}089$ & 112{,}327 & 0.404 & 0.624 & 7/11 \\
+    Crashes & 10 & 12 & $-16{,}706$ & 33{,}524 & 0.497 & 0.564 & 10/11 \\
+    \bottomrule
+  \end{tabular}
+  \begin{minipage}{0.95\linewidth}\footnotesize Note: Full-year telematics table ($N=10{,}780$) with a log segment-length offset. Held-out $\rho$ is the mean rank correlation over random 5-fold cross-validation; LGA $\rho$ and LGA folds are from leave-one-LGA-out fits, where folds $>$ base counts folds in which each response's own model beats an intercept-only baseline. The hard-braking model's temporal rank correlation is 0.417; the crash response is a static multi-year total and has no temporal counterpart.\end{minipage}
+\end{table}

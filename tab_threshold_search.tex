@@ -32,5 +32,5 @@ Crash variables fitted to it ($\Delta$BIC) & $+254.1$ & $+68.9$ & \\
 \bottomrule
 \end{tabular}
 
-\footnotesize{7{,}147 covered segments; segment length is in every model with an estimated coefficient. Differential evolution over the 30 candidates of \Cref{tab:candidate-vars}, with the penalised BIC of the published search. Every winner was refitted with \texttt{metacountregressor} (version recorded in \texttt{runs/threshold\_search/manifest.json}) and gave the same log-likelihood. $\Delta$BIC is measured against the variables selected for the count being fitted. Selection used all covered segments, so the table compares specifications and is not held-out evidence.}
+\footnotesize{7{,}147 covered segments; segment length is included in every model with an estimated coefficient. Selection used the penalised BIC over the 30 candidate variables, with five independent seeds; every winner was replicated across all seeds. $\Delta$BIC is measured against the variables selected for the count being fitted. Selection used all covered segments, so the table compares specifications and is not held-out evidence.}
 \end{table}

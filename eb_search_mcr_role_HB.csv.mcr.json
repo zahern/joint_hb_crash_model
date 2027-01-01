@@ -1,0 +1,9 @@
+{
+  "artifact": "eb_search_mcr_role_HB.csv",
+  "producer": "eb_searched_rp.py",
+  "mcr_version": "1.0.227",
+  "recorded_utc": "2026-12-21T06:27:33Z",
+  "python": "3.12.10",
+  "host": "QUT5CD345C4P8",
+  "job": ""
+}
