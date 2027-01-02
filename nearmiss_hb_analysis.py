@@ -2098,9 +2098,9 @@ def main():
          ["delta BIC", f"{enc['bic_u'] - enc['bic_r']:+.2f}"]],
         ["Statistic", "Value"],
         "hb_encompassing.tex",
-        "Encompassing Test: does predicted HB encompass geometry in predicting crashes?",
+        "Encompassing comparison for geometry-predicted hard braking in the crash model (fixed length offset)",
         "tab:encompassing",
-        "Significant p-value means predicted HB provides information beyond geometry alone.",
+        "Under the fixed length offset, adding the geometry-predicted count improves fit. That gain does not survive estimating the length coefficient (manuscript, incremental predictive contribution section) and is not evidence of incremental information from observed hard braking.",
     )
 
     # â”€â”€ STEP 7: BIVARIATE LATENT RISK â”€â”€
@@ -2326,13 +2326,31 @@ def main():
                      "Evidence": ver}]).to_csv(
         os.path.join(OUTPUT_DIR, "hb_proxy_evidence.csv"), index=False)
 
+    # Display categories only: internal PRO/CON tags drive the tally above,
+    # but the manuscript table groups rows by evidence category and does not
+    # present the tally as a vote.
+    def _category(msg):
+        m = msg.lower()
+        if any(k in m for k in ("copula", "latent risk")):
+            return "Association"
+        if any(k in m for k in ("proportional", "overlap", "spec")):
+            return "Structural equivalence"
+        if any(k in m for k in ("transfer", "spatial")):
+            return "Geographic transfer"
+        if "encompass" in m:
+            return "Predictive increment"
+        return "Structural equivalence"
+
     _save_tex_table(
-        [[tag, msg] for tag, msg, _ in evidence],
-        ["Verdict", "Evidence"],
+        [[_category(msg), msg] for _tag, msg, _ in evidence],
+        ["Evidence category", "Evidence"],
         "hb_synthesis_evidence.tex",
-        "Synthesis of Evidence: Can Hard-Braking Serve as a Crash Proxy?",
+        "Synthesis of Evidence by Category: Association, Structural Equivalence, Predictive Increment and Geographic Transfer",
         "tab:synthesis",
-        f"Score: {pro} PRO / {con} CON. Verdict: {ver}.",
+        "Rows are grouped by evidence category and are not tallied as votes. "
+        "Hard braking is a complementary screening signal: it remains "
+        "associated with crashes after conditioning on geometry, but it is "
+        "not a structural surrogate for crash-count models.",
     )
 
     print(f"\n  All outputs in: {OUTPUT_DIR}")

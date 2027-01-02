@@ -1,0 +1,9 @@
+{
+  "artifact": "eb_searched_spf.tex",
+  "producer": "eb_searched_rp.py",
+  "mcr_version": "1.0.227",
+  "recorded_utc": "2026-12-18T02:08:05Z",
+  "python": "3.12.14",
+  "host": "cpu1n042",
+  "job": "30884088.aqua"
+}

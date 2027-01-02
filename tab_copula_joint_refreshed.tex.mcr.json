@@ -1,0 +1,9 @@
+{
+  "artifact": "tab_copula_joint_refreshed.tex",
+  "producer": "copula_refresh.py",
+  "mcr_version": "1.0.227",
+  "recorded_utc": "2026-12-23T01:18:19Z",
+  "python": "3.12.10",
+  "host": "QUT5CD345C4P8",
+  "job": ""
+}

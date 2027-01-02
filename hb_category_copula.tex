@@ -1,14 +1,15 @@
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering
-\caption{Severity-tier copula dependence vs.\ crashes (Kimeldorf, stabilised IFM, $N=10{,}780$) --- PROVISIONAL pending rectangle-identity check}\label{tab:cat_copula}\small
+\caption{Hard-braking severity-tier copula dependence vs.\ total crashes (Kimeldorf, stabilised IFM, $N=10{,}780$)}\label{tab:cat_copula}\small
 \begin{tabular}{lrrrrrr}
 \hline
 Category & theta & LL joint & BIC joint & BIC indep & LR stat & p\\
 \hline
-Candidate & 3.5466 & -79587.3 & 159406.8 & 163586.4 & 4188.9 & 0.00e+00\\
-Critical-Likely & 6.0427 & -28370.3 & 56972.8 & 58592.9 & 1629.4 & 0.00e+00\\
-Extreme & 0.5000 & -22982.3 & 46196.7 & 46288.5 & 101.1 & 0.00e+00\\
+Candidate & 0.8980 & -65217.0 & 130684.7 & 131359.3 & 683.9 & 0.00e+00\\
+Critical-Likely & 1.2579 & -24112.2 & 48475.1 & 48962.0 & 496.2 & 0.00e+00\\
+Extreme & 1.0976 & -17975.3 & 36201.4 & 36259.3 & 67.2 & 2.22e-16\\
 \hline
 \end{tabular}
-\footnotesize{Nominal LRs shown; shares the rectangle machinery held provisional in the text --- not counted as evidence until \texttt{run\_copula\_identity.pbs} lands.}
+
+\footnotesize{Significant p-value means the HB category and crashes share dependence. Shared floor for both likelihoods; floored rectangle evaluations: Candidate=0, Critical-Likely=0, Extreme=0.}
 \end{table}

@@ -1,0 +1,23 @@
+% Detailed search settings retained in Appendix A.
+\begin{table}[!ht]
+  \caption{Hyperparameters of all searches, estimators and validation mechanisms in the procedure.}\label{stab:hyperparams}
+  \begin{center}
+    \begin{tabular}{p{0.30\linewidth}p{0.62\linewidth}}
+      \toprule
+      Component & Hyperparameters \\
+      \midrule
+      GA variable selection (SP1, single run, no restarts) & 60 generations; population 15 per candidate gene; mutation $\in[0.4,1.4]$; recombination 0.7; no polishing, early-stopping disabled; penalty $\lambda=10$ per coefficient with $p>0.10$; seeds 42 (hard braking) / 43 (crashes) \\
+      Repeated GA search (covered segments, length coefficient estimated) & as above with 80 generations, population 20 per gene and seeds 42--46 for each of three counts (all hard braking, Critical-Likely, crashes); winners refitted with \texttt{metacountregressor} \\
+      Optimiser policy & single-run GA (differential evolution) and single-start structure search only; SA with restarts is not used \\
+      MCR role search (SP2, single start, no restarts) & single-start search over roles $\bar{\mathcal{R}}=\{0,1,2,3\}$; subsample $N=4{,}000$; NB dispersion retained; single latent class \\
+      Random-parameter refits & $R=200$ draws per random parameter; L-BFGS-B, max 5{,}000 iterations; SEs from JAX Hessian (fallback: scipy) \\
+      Copula IFM (SP3) & margins fixed at univariate MLEs; full-interval bounded profile over $\theta$ per family (Frank, Gaussian, Kimeldorf--Sampson, Joe) under the tail-safe rectangle likelihood \\
+      Package joint-MLE wrapper / structure search (SP4) & \texttt{BivariateCopulaNB} with clipped internal CDF: diagnostic only (BIC above independence); earlier structure-search scores retired \\
+      Conditional prediction & crash-count support $K$ adaptive: per-segment NB CDF $\geq 1-10^{-6}$, hard cap 200 ($K\leq60$ in reported runs) \\
+      Empirical Bayes & Hauer moment dispersion $\hat\alpha$; posterior weight $w=1/(1+\hat\alpha\hat\lambda)$; reference prior weighted by its own moment dispersion; 5-fold CV, seed 42 \\
+      Metropolis random walk (random-walk validation) & 600 steps; $T=5$ BIC units; symmetric single-variable toggle; profile energy (Poisson IRLS + moment $\alpha$) with $\lambda=10$ penalty \\
+      Intervention scheduler & top fraction 0.10 (floor: 16 of 168 cells); gate: $\Delta$LL$>0$, $\geq60\%$ positive folds, coefficient stability $\geq2$; shape-robustness threshold $\rho\geq0.90$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}

@@ -1,6 +1,6 @@
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering
-\caption{Bivariate Latent Risk: shared unobserved risk between HB and crashes}\label{tab:bivariate_latent}\small
+\caption{Residual correlation between hard-braking and crash counts}\label{tab:bivariate_latent}\small
 \begin{tabular}{lr}
 \hline
 Statistic & Value\\
@@ -10,5 +10,6 @@ Partial Spearman rho (after geo) & 0.1473\\
 Partial p-value & 2.49e-53\\
 \hline
 \end{tabular}
-\footnotesize{Partial correlation controls for geometry; positive => shared latent risk.}
+
+\footnotesize{Raw and partial Spearman correlations; the partial correlation removes geometry-driven variation.}
 \end{table}

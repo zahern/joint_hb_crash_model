@@ -1,0 +1,9 @@
+{
+  "artifact": "hb_bivariate_copula.tex",
+  "producer": "nearmiss_hb_analysis.py",
+  "mcr_version": "1.0.227",
+  "recorded_utc": "2026-12-23T00:51:46Z",
+  "python": "3.12.10",
+  "host": "QUT5CD345C4P8",
+  "job": ""
+}

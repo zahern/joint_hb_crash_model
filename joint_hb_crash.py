@@ -13,7 +13,7 @@ Pipeline (all on the AADT x length exposure weight, see exposure.py):
 Outputs (out-dir): joint_hb_crash.csv/.tex (tab:joint_hb_crash),
 joint_linkage.csv/.tex (tab:joint_linkage).
 
-Usage (HPC): python -u joint_hb_crash.py [--rp] [--resume]
+Usage (HPC): python -u joint_hb_crash.py [--joint-mle]
 """
 import os, sys
 
@@ -24,12 +24,14 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.6")
 import argparse
 import numpy as np
 import pandas as pd
+import mcr_provenance as MP
 from scipy import stats as scipy_stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _metacount_source import METACOUNT_SOURCE
 from nearmiss_hb_analysis import fit_model, _rebuild_mu
 from copula_rp_tiers import fit_ifm, fit_mixture, _margins, NAMES
+import copula_numerics as cn
 from exposure import OFF, LABEL_TEX, add_exposure_offsets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,13 +91,9 @@ def main():
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--out-dir", default=HERE)
     ap.add_argument("--spec-csv", default=SPEC_CSV)
-    ap.add_argument("--draws", type=int, default=200)
-    ap.add_argument("--rp", action="store_true",
-                    help="Also fit RP margins and report RP copula rows")
     ap.add_argument("--joint-mle", action="store_true",
                     help="Also run package-native joint MLE "
                          "(BivariateCopulaNB: both margins + copula together)")
-    ap.add_argument("--resume", action="store_true")
     a = ap.parse_args()
     OUT = a.out_dir
     check_mcr_version()
@@ -119,48 +117,8 @@ def main():
           f"CR: LL={m_cr['ll']:.1f} BIC={m_cr['bic']:.1f} k={m_cr['k']}",
           flush=True)
 
-    margin_sets = [("fixed", m_hb, m_cr)]
-    if a.rp:
-        from run_rp_check import HB_RDM, HB_RDM_COR, CR_RDM, CR_RDM_COR
-        import pickle
-        ckpt = os.path.join(OUT, "margins_joint_ckpt.pkl")
-        m_hb_r = m_cr_r = None
-        if a.resume and os.path.isfile(ckpt):
-            try:
-                with open(ckpt, "rb") as pf:
-                    saved = pickle.load(pf)
-                if saved.get("draws") == a.draws:
-                    m_hb_r, m_cr_r = saved["hb"], saved["cr"]
-                    print(f"Resumed RP margins from {ckpt}.", flush=True)
-            except Exception as e:
-                print(f"Checkpoint load FAILED ({e}); refitting.", flush=True)
-        if m_hb_r is None:
-            for draws in ([a.draws] if a.draws <= 100 else [a.draws, 100]):
-                try:
-                    print(f"Fitting RP margins (draws_R={draws}) ...", flush=True)
-                    m_hb_r = fit_model(df, hb_feats, "HB_Total", OFF,
-                                       label="J-HBr", rdm_terms=HB_RDM,
-                                       rdm_cor_terms=HB_RDM_COR, draws_R=draws)
-                    m_cr_r = fit_model(df, cr_feats, "ObsCrashes", OFF,
-                                       label="J-CRr", rdm_terms=CR_RDM,
-                                       rdm_cor_terms=CR_RDM_COR, draws_R=draws)
-                    try:
-                        with open(ckpt, "wb") as pf:
-                            pickle.dump({"hb": m_hb_r, "cr": m_cr_r,
-                                         "draws": draws}, pf)
-                    except Exception as e:
-                        print(f"Checkpoint save FAILED ({e}).", flush=True)
-                    break
-                except Exception as e:
-                    print(f"RP draws_R={draws} FAILED: {e}", flush=True)
-                    m_hb_r = m_cr_r = None
-        if m_hb_r is not None:
-            margin_sets.append(("RP", m_hb_r, m_cr_r))
-        else:
-            print("WARNING: RP margins unavailable; fixed only.", flush=True)
-
-    # ---- 2+3. JOINT copulas + LINKAGE per margin set ----
-    for tag, mh_m, mc_m in margin_sets:
+    # ---- 2+3. JOINT copulas + LINKAGE on the fixed margins ----
+    for tag, mh_m, mc_m in [("fixed", m_hb, m_cr)]:
         M = _margins(df, mh_m, mc_m, "HB_Total")
         rows = []
         for key in ["frank", "normal", "kimeldorf", "joe"]:
@@ -198,8 +156,15 @@ def main():
         print(f"[{tag}] residual Spearman rho={rho:.3f} p={p_rho:.4g} "
               f"(n={int(ok.sum())})", flush=True)
 
-        suf = "" if tag == "fixed" else "_rp"
+        suf = ""
         if rows:
+            # Issue #8: stop before writing if either likelihood hit the floor.
+            cn.gate_or_exit(
+                rows, f"joint_hb_crash[{tag}]", name_key="model",
+                outputs=[os.path.join(OUT, f"joint_hb_crash{suf}.csv"),
+                         os.path.join(OUT, f"joint_hb_crash{suf}.tex"),
+                         os.path.join(OUT, f"joint_linkage{suf}.csv"),
+                         os.path.join(OUT, f"joint_linkage{suf}.tex")])
             jd = pd.DataFrame(rows)
             jd.to_csv(os.path.join(OUT, f"joint_hb_crash{suf}.csv"), index=False)
             with open(os.path.join(OUT, f"joint_hb_crash{suf}.tex"), "w") as f:
@@ -213,13 +178,11 @@ def main():
                     th = r_['theta'] if isinstance(r_['theta'], str) else f"{r_['theta']:.3f}"
                     f.write(f"      {r_['model']} & {th} & {r_['ll']:,.1f} & {r_['dBIC']:+,.1f} & {r_['lr']:,.1f} & {r_['lr_p']:.4g} \\\\\n")
                 f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
-                f.write(f"  \\emph{{Note:}} Margins are the best-spec NB fits (HB {len(hb_feats)}, crash {len(cr_feats)} vars; {LABEL_TEX}). Floored evals: "
-                        + ", ".join(f"{mname}={ncl}" for mname, ncl in
-                                    ((r_['model'] if isinstance(r_['model'], str) else r_['model'],
-                                      int(r_['nclip']) if 'nclip' in r_ and pd.notna(r_['nclip']) else 0)
-                                     for _, r_ in jd.iterrows())) + ".\n")
+                f.write(f"  \\emph{{Note:}} Margins are the best-spec NB fits (HB {len(hb_feats)}, crash {len(cr_feats)} vars; {LABEL_TEX}). All models have zero floored rectangle evaluations.\n")
                 f.write("\\end{table}\n")
 
+        MP.stamp_tex(os.path.join(OUT, f"joint_hb_crash{suf}.tex"),
+                     "joint_hb_crash.py")
         best = min(rows, key=lambda r: r["bic"]) if rows else None
         link = pd.DataFrame([{
             "margins": tag, "n": M["n"],
@@ -232,9 +195,9 @@ def main():
         }])
         link.to_csv(os.path.join(OUT, f"joint_linkage{suf}.csv"), index=False)
         with open(os.path.join(OUT, f"joint_linkage{suf}.tex"), "w") as f:
-            f.write("% Auto-generated by joint_hb_crash.py (linkage verdict)\n")
+            f.write("% Auto-generated by joint_hb_crash.py (joint dependence summary)\n")
             f.write("\\begin{table}[!ht]\n")
-            f.write(f"  \\caption{{HB--crash linkage verdict ({tag} margins)}}\\label{{tab:joint_linkage{suf}}}\n")
+            f.write(f"  \\caption{{Joint dependence summary on fixed margins ({tag})}}\\label{{tab:joint_linkage{suf}}}\n")
             f.write("  \\begin{center}\n    \\begin{tabular}{lr}\n      \\toprule\n")
             f.write("      Quantity & Value \\\\\n      \\midrule\n")
             r0 = link.iloc[0]
@@ -243,10 +206,13 @@ def main():
             f.write(f"      LR $p$ & {r0['lr_p']:.4g} \\\\\n")
             f.write(f"      Residual Spearman $\\rho$ & {r0['resid_spearman']:.3f} ($p={r0['resid_p']:.4g}$) \\\\\n")
             f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
-            verdict = ("dependence + shared rank signal" if (r0['lr_p'] < 0.05 and r0['resid_p'] < 0.05)
-                       else "mixed/weak linkage (see copula and residual rows)")
-            f.write(f"  \\emph{{Note:}} $N={int(r0['n']):,}$ segments, {LABEL_TEX}. Reading: {verdict}.\n")
+            reading = ("positive residual dependence; association, not proof of structural or predictive equivalence"
+                       if (r0['lr_p'] < 0.05 and r0['resid_p'] < 0.05)
+                       else "mixed or weak residual dependence; see copula and residual rows")
+            f.write(f"  \\emph{{Note:}} $N={int(r0['n']):,}$ segments, {LABEL_TEX}. Reading: {reading}.\n")
             f.write("\\end{table}\n")
+        MP.stamp_tex(os.path.join(OUT, f"joint_linkage{suf}.tex"),
+                     "joint_hb_crash.py")
         print(f"Wrote joint_hb_crash{suf} + joint_linkage{suf} (.tex/.csv).",
               flush=True)
 
@@ -323,6 +289,8 @@ def main():
                         f.write("      \\bottomrule\n    \\end{tabular}\n  \\end{center}\n")
                         f.write("  \\emph{Note:} Both NB margins and the copula dependence estimated together (joint MLE, " + LABEL_TEX + ").\n")
                         f.write("\\end{table}\n")
+                    MP.stamp_tex(os.path.join(OUT, "joint_mle.tex"),
+                                 "joint_hb_crash.py")
                     print(f"Wrote joint_mle (.tex/.csv): {len(mj_ok)} rows.",
                           flush=True)
             else:

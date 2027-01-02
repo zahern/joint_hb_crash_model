@@ -1,0 +1,18 @@
+% Cross-solver validation: SparseEA-AGDS (full N=10,780 sample).
+\begin{table}[!ht]
+  \centering
+  \caption{SparseEA-AGDS vs.\ DE benchmarks (full $N=10{,}780$ sample, penalised BIC).}\label{tab:sparseaagds_vs_de}
+  \small
+  \begin{tabular}{lrrrrrc}
+    \toprule
+    Response / solver & \#vars & LL & BIC & $k$ & penalised BIC & insig. \\
+    \midrule
+    HB, DE benchmark & 14 & $-48{,}811.41$ & $97{,}771.38$ & 16 & $97{,}771.38$ & 0/14 \\
+    HB, SparseEA-AGDS & 14 & $-48{,}811.41$ & $97{,}771.38$ & 16 & $97{,}771.38$ & 0/14 \\
+    Crash, DE benchmark & 10 & $-16{,}706.32$ & $33{,}524.07$ & 12 & $33{,}524.07$ & 0/10 \\
+    Crash, SparseEA-AGDS & 11 & $-16{,}704.76$ & $33{,}530.23$ & 13 & $33{,}533.23$ & 1/11 \\
+    \bottomrule
+  \end{tabular}
+
+\begin{minipage}{0.95\linewidth}\footnotesize Note: Source \texttt{sparseaagds\_vs\_de.csv}. HB masks are identical to DE; the crash DE benchmark wins by 9.1 penalised-BIC units, so only the DE coefficients are reported in the main text.\end{minipage}
+\end{table}

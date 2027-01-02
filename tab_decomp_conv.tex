@@ -1,0 +1,19 @@
+% Search-stage progression table moved into the main methodology.
+\begin{table}[!ht]
+  \footnotesize
+  \caption{Decomposition-level progress of the sequential specification search. Stage objectives differ in definition (all-segment penalised BIC; subsample BIC for SP2; joint copula BIC for SP3--SP4) and are not comparable across rows; hard-braking and crash BICs are on different likelihood scales and are not comparable across columns.}\label{tab:decomp_conv}
+  \begin{center}
+    \begin{tabular}{llrrl}
+      \toprule
+      Stage & Objective & Hard braking & Crash & Outcome \\
+      \midrule
+      SP0 & BIC, exhaustive 30-var baseline & 97{,}863 & 33{,}663 & $k=32$ each \\
+      SP1 & Penalised BIC, GA variable selection (single run) & 97{,}771 & 33{,}524 & fully significant; plateau by gen.\ $\approx$18/27 \\
+      SP2 & BIC, role search ($N=4{,}000$ subsample) & 35{,}242.5 & 12{,}134.2 & subsample-only; not comparable to SP0/SP1 \\
+      SP2$'$ & BIC, searched spec.\ refit (full $N$) & 95{,}782 & 32{,}426 & $k=26/19$; $-2{,}081/-1{,}237$ vs SP0 \\
+      SP3 & Joint BIC, tail-safe IFM copula & 130{,}631--131{,}295 & --- & zero floored rows; identity holds \\
+      SP4 & Joint BIC, Joe structure search & --- & --- & retired (clipped-CDF scores) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}

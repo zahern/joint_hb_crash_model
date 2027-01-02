@@ -2,49 +2,52 @@
 \begin{table}[!ht]
   \centering
   \caption{Summary of Best Models and Proxy-Validity Diagnostics}\label{tab:best_models_summary}\small
-  \begin{tabular}{lrr}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
     \toprule
     \multicolumn{3}{c}{\textbf{Model Fit (full-year table, log-length offset, $N = 10{,}780$)}} \\
     \midrule
-    Model & $\log L$ & BIC \\
+    Model & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$\log L$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{BIC} \\
     \midrule
-    Full geometry $\to$ HB (30 vars, baseline)    & $-55{,}878$ & 112{,}053 \\
-    DE-selected $\to$ HB (14 vars)                & $-56{,}089$ & 112{,}327 \\
+    Full geometry $\to$ HB (30 vars, baseline)    & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-55{,}878$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{112{,}053} \\
+    DE-selected $\to$ HB (14 vars)                & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-56{,}089$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{112{,}327} \\
     \midrule
-    Full geometry $\to$ Crash (30 vars, baseline) & $-16{,}683$ & 33{,}663 \\
-    DE-selected $\to$ Crash (10 vars)             & $-16{,}706$ & 33{,}524 \\
+    Full geometry $\to$ Crash (30 vars, baseline) & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-16{,}683$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{33{,}663} \\
+    DE-selected $\to$ Crash (10 vars)             & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.28\linewidth}}{$-16{,}706$} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{0.19\linewidth}}{33{,}524} \\
     \midrule
     \multicolumn{3}{c}{\textbf{Proxy-Validity Diagnostics}} \\
     \midrule
-    Diagnostic & Statistic & Verdict \\
+    Diagnostic & Statistic & Evidence category \\
     \midrule
-    Encompassing (predicted HB $\to$ crash model) & LR $= 70.4$, $p < 0.001$ & \textbf{PRO} \\
-    $\Delta$BIC (encompassing)                    & $-61.1$ & \textbf{PRO} \\
-    Coefficient proportionality (full models)     & $r = 0.69$, $R^2 = 0.48$ & CON \\
-    Coefficient proportionality (searched, placebo-calibrated) & $r = 1.00$, $R^2 = 0.99$; placebo reproduces & NEUTRAL \\
-    Feature overlap (Jaccard)                     & $J = 0.267$ (4/15) & CON \\
-    Spec transfer: HB $\to$ Crash ($\Delta$BIC)   & $+66.9$ & CON \\
-    Spec transfer: Crash $\to$ HB ($\Delta$BIC)   & $+125.7$ & CON \\
-    Shared latent risk (partial $\rho$)           & $0.147$ ($p < 10^{-53}$) & Weak PRO \\
-    Aggregate copula (mixture $\Delta$BIC $=-11{,}753$; joint MLE $\times$3 conv.; Gumbel joint best) & identity holds (gap $0.0$) & \textbf{PRO} \\
-    Category copula: Candidate                    & LR $= 4{,}189$, $p < 0.001$ & \textbf{PRO} \\
-    Category copula: Critical-Likely              & LR $= 1{,}629$, $p < 0.001$ & \textbf{PRO} \\
-    Category copula: Extreme                      & LR $= 101$, $p < 0.001$ & \textbf{PRO} \\
-    Spatial transfer (mean TI, crash model)       & $-2.12$ & CON \\
-    HB proxy cross-LGA ($\Delta$LL, 9/11 LGAs)   & $+61.5$ & \textbf{PRO} \\
+    Predicted HB, length fixed at 1               & LR $= 70.4$; $\Delta$BIC $= -61.1$ & Predictive increment \\
+    Predicted HB, length free                     & LR $= 3.2$, $p = 0.07$; $\Delta$BIC $= +6.1$ & Predictive increment \\
+    Predicted HB across LGAs, length free         & $\Delta$LL $= -0.8$ per LGA; 4/11 & Geographic transfer \\
+    All observed HB, across LGAs, length free     & $+0.0021$ per segment; 9/11 LGAs & Predictive increment \\
+    Critical-Likely HB, across LGAs, length free  & $+0.0058$ per segment; 10/11 LGAs & Predictive increment \\
+    Shared latent risk (partial $\rho$)           & $0.147$ ($p < 10^{-53}$) & Association \\
+    Aggregate copula (Kimeldorf)                  & LR $= 673.4$; covered, length free: $264.3$ & Association \\
+    Category copula: Candidate                    & LR $= 683.9$, $p < 0.001$ & Association \\
+    Category copula: Critical-Likely              & LR $= 496.2$, $p < 0.001$; margin caveat & Association \\
+    Category copula: Extreme                      & LR $= 67.2$, $p < 0.001$; margin caveat & Association \\
+    Feature overlap (condensed; Critical-Likely, length free) & $J = 0.267$; $0.54$ & Structural equivalence \\
+    Coefficient proportionality (full models)     & $r = 0.69$, $R^2 = 0.48$ & Structural equivalence \\
+    Coefficient proportionality (searched)        & $r = 1.00$; placebo reproduces & Structural equivalence \\
+    Spec transfer: HB $\to$ Crash ($\Delta$BIC)   & $+66.9$; Critical-Likely $+99.1$ & Structural equivalence \\
+    Spec transfer: Crash $\to$ HB ($\Delta$BIC)   & $+125.7$ & Structural equivalence \\
+    Spatial transfer (mean TI, crash model)       & $-2.12$ & Geographic transfer \\
+    Network cross-$K$ (1 km; sup-test)            & $p = 0.112$; $p = 0.230$ & Association \\
     \midrule
-    \multicolumn{3}{c}{\textbf{Verdict: 8 PRO (1 weak) / 5 CON / 1 NEUTRAL / 0 PENDING (identity holds; rectangle joint-vs-independence valid)}} \\
-    \multicolumn{3}{c}{\textbf{Hard braking is a complementary screening signal, not a structural surrogate.}} \\
+    \multicolumn{3}{c}{\textbf{Hard braking is a weak complementary signal, not a structural surrogate.}} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
+
   \footnotesize{DE = Differential Evolution; MCR = metaheuristic structure search; LR = likelihood ratio;
-  TI = Koppelman--Wilmot transferability index; $\Delta$LL = log-likelihood improvement from adding HB proxy.
+  TI = Koppelman--Wilmot transferability index; $\Delta$LL = held-out log-likelihood change from adding the predicted count. Length-free and observed-HB rows: \texttt{runs/predicted\_hb\_control}, \texttt{runs/proxy\_four\_arm}, \texttt{runs/threshold\_four\_arm}, \texttt{runs/threshold\_nested}, \texttt{runs/threshold\_search}. Rows are not counted as votes.
   Model-fit, encompassing and specification-transfer rows are estimated on the full-year table
   (\texttt{near\_miss\_hb\_ecf\_year.csv}, sha256 \texttt{9f7d7f4963a3}, $N=10{,}780$, 14{,}116{,}580 hard-braking events);
   the DE-selected hard-braking set sits 274 BIC above the exhaustive baseline on 16 fewer parameters, and the
-  DE-selected crash set 139 BIC below its baseline. Remaining diagnostic rows (proportionality, overlap,
+  DE-selected crash set 139 BIC below its baseline. Except for the length-free figures (full-year table, 7{,}147 covered segments), the remaining diagnostic rows (proportionality, overlap,
   latent risk, copula, cross-LGA transfer) come from the one-month extract (\texttt{near\_miss\_hb\_ecf.csv}).
-  The searched proportionality row is scored NEUTRAL: a placebo series generated from the crash model's
+  The searched proportionality row is not diagnostic: a placebo series generated from the crash model's
   exposure and geometry terms returns the same statistic (\S\ref{sec:coef-prop-note}), so a high $r$ on the
-  retained common terms does not by itself indicate shared mean structure.}
+  retained common terms does not by itself indicate shared mean structure. All four copula rows use the tail-safe IFM likelihood, reject independence, and have zero floored rectangle evaluations; the package joint-MLE wrapper remains a clipped-CDF diagnostic (manuscript joint-MLE table).}
 \end{table}

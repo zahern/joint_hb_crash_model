@@ -1,0 +1,9 @@
+{
+  "artifact": "copula_identity.csv",
+  "producer": "copula_identity_check.py",
+  "mcr_version": "1.0.227",
+  "recorded_utc": "2026-12-22T23:06:12Z",
+  "python": "3.12.10",
+  "host": "QUT5CD345C4P8",
+  "job": ""
+}
