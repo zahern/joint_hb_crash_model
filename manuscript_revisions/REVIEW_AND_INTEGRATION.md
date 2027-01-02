@@ -37,5 +37,9 @@ The guarded editing script targets both the older GitHub source and the latest l
 - `preamble.tex` now defines consistent cleveref names; manual `\ref`/`\eqref` references throughout the manuscript, appendices and included tables were replaced with `\Cref`/`\Crefrange`, and all labels resolve with no duplicate labels.
 - Tables use `threeparttable` notes below the tabular block, `tabularx` flexible columns for the main evidence tables, single-spaced table/figure environments, normalised float placement, and no `\FloatBarrier` commands. Wide EB appendix tables are split into labelled crash/hard-braking panels. Build gate passes: 39 pages, 0 overfull/underfull/undefined/errors; key pages visually checked.
 
+## Final layout cleanup
+
+- All table notes were moved below their tabular blocks (34 table files), eliminating notes that ran beside table rows. Table captions are centred above their tables via `\captionsetup[table]{justification=centering,singlelinecheck=true}`; table/figure content remains single-spaced. The appendix hyperparameter table no longer uses an unnecessary smaller font. Build gate passes: 39 pages, 0 overfull/underfull/undefined/errors; representative main and appendix table pages were visually checked.
+
 ## Rationale
 The abstract should foreground the finding and its qualification, not duplicate numerical results. The earlier GitHub TeX contained an older copula-null claim and stronger predicted-HB proxy language; the latest local source already revises several of those claims. The rewrite uses the supported broad conclusion without copying incompatible old numbers.
